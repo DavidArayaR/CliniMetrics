@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="es-CL"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes — Clínicas Finanzas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00467D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B5E9E',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#EAF1FF',
+        'on-primary-tint': '#00315B',
+        'secondary': '#49626D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CCE7F4',
+        'on-secondary-container': '#1B343E',
+        'tertiary': '#004B5E',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#00647D',
+        'on-tertiary-container': '#FFFFFF',
+        'sidebar': '#0F2933',
+        'on-sidebar': '#F1F5F9',
+        'sidebar-muted': '#94A3B8',
+        'sidebar-hover': '#163A47',
+        'sidebar-active': '#1B495B',
+        'sidebar-border': '#1E4250',
+        'background': '#F6F8FB',
+        'on-background': '#0B1C30',
+        'surface': '#F6F8FB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E8EEF5',
+        'surface-container-high': '#DCE5F0',
+        'on-surface': '#0B1C30',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'error': '#BF0715',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'clinic-smpt': '#1D4ED8',
+        'clinic-smpt-bg': '#DBEAFE',
+        'clinic-mvys': '#0F766E',
+        'clinic-cms': '#6D28D9',
+        'clinic-prosalud': '#B45309',
+        'clinic-mvys-bg': '#CCFBF1',
+        'clinic-cms-bg': '#EDE9FE',
+        'clinic-prosalud-bg': '#FEF3C7',
+        'collab-user-a': '#2563EB',
+        'collab-user-b': '#047857',
+        'collab-user-c': '#B45309',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+        'sidebar-width': '230px',
+        'sidebar-collapsed': '64px',
+        'topbar-height': '52px',
+      },
+      fontFamily: {
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Afacad Flux"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-xl': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    aside[data-collapsed="true"] { width: 64px; }
+    aside[data-collapsed="true"] .sidebar-label,
+    aside[data-collapsed="true"] .sidebar-section-title,
+    aside[data-collapsed="true"] .sidebar-brand-text,
+    aside[data-collapsed="true"] .sidebar-user-meta { display: none; }
+    aside[data-collapsed="true"] .sidebar-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    aside[data-collapsed="true"] .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+    aside[data-collapsed="true"] .sidebar-user { justify-content: center; padding-left: 0; padding-right: 0; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- BARRA LATERAL IZQUIERDA (SHELL GLOBAL) -->
+    <aside id="app-sidebar" data-collapsed="false" class="w-sidebar-width shrink-0 min-h-[1024px] bg-sidebar text-on-sidebar border-r border-sidebar-border flex flex-col justify-between transition-[width] duration-surface-enter ease-surface-enter z-30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="sidebar-brand h-topbar-height px-gutter-lg flex items-center gap-gutter-md border-b border-sidebar-border">
+          <div class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_hospital</span>
+          </div>
+          <div class="sidebar-brand-text min-w-0">
+            <div class="font-headline text-title-md text-on-sidebar leading-tight" data-design-text-token="title-md">Clínicas Finanzas</div>
+            <div class="font-body text-body-sm text-sidebar-muted leading-tight" data-design-text-token="body-sm">Gestión operacional</div>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="px-gutter-sm py-gutter-md space-y-gutter-lg overflow-y-auto">
+          <div>
+            <div class="sidebar-section-title px-gutter-sm mb-gutter-xs font-body text-label-sm text-sidebar-muted uppercase tracking-wider" data-design-text-token="label-sm">Principal</div>
+            <ul class="space-y-0.5">
+              <li><a href="../inicio/Inicio.html" title="Inicio" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Inicio</span></a></li>
+              <li><a href="../planilla-de-gastos/PlanillaDeGastos.html" title="Planilla de gastos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">table_chart</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Planilla de gastos</span></a></li>
+              <li><a href="../historial-de-gastos/HistorialDeGastos.html" title="Historial de gastos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">receipt_long</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Historial de gastos</span></a></li>
+              <li><a href="../estadisticas/Estadisticas.html" title="Estadísticas" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">monitoring</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Estadísticas</span></a></li>
+              <li><a href="../reportes/Reportes.html" title="Reportes" aria-current="page" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm bg-sidebar-active text-on-sidebar border-l-2 border-primary-tint"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">summarize</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Reportes</span></a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="sidebar-section-title px-gutter-sm mb-gutter-xs font-body text-label-sm text-sidebar-muted uppercase tracking-wider" data-design-text-token="label-sm">Gestión</div>
+            <ul class="space-y-0.5">
+              <li><a href="#presupuestos" title="Presupuestos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">account_balance_wallet</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Presupuestos</span></a></li>
+              <li><a href="#gastos-recurrentes" title="Gastos recurrentes" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">autorenew</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Gastos recurrentes</span></a></li>
+              <li><a href="#integraciones" title="Integraciones" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">hub</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Integraciones</span></a></li>
+              <li><a href="#historial-cambios" title="Historial de cambios" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">history</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Historial de cambios</span></a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="sidebar-section-title px-gutter-sm mb-gutter-xs font-body text-label-sm text-sidebar-muted uppercase tracking-wider" data-design-text-token="label-sm">Administración</div>
+            <ul class="space-y-0.5">
+              <li><a href="#usuarios" title="Usuarios e invitaciones" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">group</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Usuarios e invitaciones</span></a></li>
+              <li><a href="#clinicas" title="Clínicas y centros" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">domain</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Clínicas y centros</span></a></li>
+              <li><a href="#categorias" title="Categorías" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">category</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Categorías</span></a></li>
+              <li><a href="#correos" title="Correos automáticos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">mail</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Correos automáticos</span></a></li>
+              <li><a href="#configuracion" title="Configuración" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Configuración</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="border-t border-sidebar-border p-gutter-sm">
+        <button type="button" title="Cuenta: David Araya" class="sidebar-user w-full flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm hover:bg-sidebar-hover transition-colors duration-state-change text-left">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-label-md shrink-0" data-design-text-token="label-md">DA</span>
+            <div class="sidebar-user-meta min-w-0">
+              <div class="font-body text-label-md text-on-sidebar leading-tight" data-design-text-token="label-md">David Araya</div>
+              <div class="font-body text-body-sm text-sidebar-muted leading-tight" data-design-text-token="body-sm">Administrador</div>
+            </div>
+          </div>
+          <span class="sidebar-user-meta material-symbols-outlined text-[18px] text-sidebar-muted" aria-hidden="true">unfold_more</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- BARRA SUPERIOR (52px) -->
+      <header class="h-topbar-height bg-surface-container-lowest border-b border-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button id="toggle-sidebar-btn" type="button" aria-label="Contraer o expandir barra lateral" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_open</span>
+          </button>
+          <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
+          <h1 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Reportes</h1>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <label class="sr-only" for="topbar-clinic-select">Clínica</label>
+          <select id="topbar-clinic-select" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="all">Todas las clínicas</option>
+            <option value="smpt">SMPT</option>
+            <option value="mvys">MVyS</option>
+            <option value="cms">CMS</option>
+            <option value="prosalud">Prosalud</option>
+          </select>
+
+          <label class="sr-only" for="topbar-period-select">Periodo</label>
+          <select id="topbar-period-select" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="2026-12">Dic 2026</option>
+            <option value="2026-11">Nov 2026</option>
+            <option value="2026-10">Oct 2026</option>
+          </select>
+
+          <div class="hidden sm:flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-success-container text-on-success-container">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="En línea" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span class="font-body text-label-sm" data-design-text-token="label-sm">En línea</span>
+          </div>
+
+          <button type="button" aria-label="Notificaciones (3 sin leer)" class="relative inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary font-mono text-[10px] font-semibold">3</span>
+          </button>
+
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0" title="David Araya" data-design-text-token="label-md">DA</span>
+        </div>
+      </header>
+
+      <!-- ÁREA PRINCIPAL DE CONTENIDO -->
+      <main class="flex-1 p-page-margin space-y-gutter-xl">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Generación de reportes</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Configura reportes personalizados, previsualiza el consolidado y exporta o envía por correo</p>
+          </div>
+        </div>
+
+        <!-- CONFIGURACIÓN + VISTA PREVIA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Panel izquierdo: Parámetros del reporte -->
+          <section class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm space-y-gutter-lg">
+            <header class="border-b border-outline-variant pb-gutter-sm">
+              <h3 class="font-headline text-title-md text-on-surface">Parámetros del reporte</h3>
+            </header>
+
+            <!-- Clínicas -->
+            <div>
+              <div class="font-body text-label-md text-on-surface mb-gutter-sm">Clínicas incluidas</div>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">SMPT</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">MVyS</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">CMS</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">Prosalud</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Categorías -->
+            <div>
+              <div class="font-body text-label-md text-on-surface mb-gutter-sm">Categorías</div>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">Publicidad (Meta / Google Ads)</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">Mensajes masivos — SNW (WhatsApp API)</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">CRM — WhatsApp API</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-sm border border-outline-variant bg-surface-container-low/40 cursor-pointer">
+                  <input type="checkbox" checked class="rounded-xs text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-on-surface">Otros — Personalizado</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Periodo -->
+            <div>
+              <label for="report-period" class="block font-body text-label-md text-on-surface mb-gutter-xs">Periodo del reporte</label>
+              <select id="report-period" class="w-full h-9 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface">
+                <option>01/12/2026 – 18/12/2026 (Mes en curso)</option>
+                <option>18/12/2026 (Cierre diario)</option>
+                <option>01/11/2026 – 30/11/2026 (Noviembre 2026)</option>
+              </select>
+            </div>
+
+            <!-- Exportación -->
+            <div class="space-y-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <div class="font-body text-label-md text-on-surface">Exportar archivo</div>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <button type="button" class="h-9 px-gutter-sm rounded-sm bg-primary text-on-primary hover:bg-primary-container font-body text-label-md flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">picture_as_pdf</span>
+                  <span>PDF</span>
+                </button>
+                <button type="button" class="h-9 px-gutter-sm rounded-sm border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-body text-label-md flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_view</span>
+                  <span>Excel</span>
+                </button>
+                <button type="button" class="h-9 px-gutter-sm rounded-sm border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-body text-label-md flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">csv</span>
+                  <span>CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Envío por correo -->
+            <div class="space-y-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <label for="report-email" class="block font-body text-label-md text-on-surface">Enviar por correo</label>
+              <div class="flex gap-gutter-sm">
+                <input id="report-email" type="email" value="directorio@clinicasfinanzas.cl" class="flex-1 h-9 px-gutter-sm rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface">
+                <button type="button" class="h-9 px-gutter-md rounded-sm border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-body text-label-md flex items-center gap-1.5 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                  <span>Enviar</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Panel derecho: Vista previa del documento -->
+          <section aria-label="Vista previa del reporte" class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded shadow-sm overflow-hidden">
+            <header class="px-gutter-lg py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+              <span class="font-body text-label-md text-on-surface">Vista previa · Formato ejecutivo</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">Pág. 1 de 1</span>
+            </header>
+
+            <div class="p-gutter-xl space-y-gutter-lg bg-surface-container-lowest">
+              <!-- Encabezado del reporte -->
+              <div class="flex items-start justify-between border-b-2 border-primary pb-gutter-md">
+                <div>
+                  <div class="font-headline text-headline-md text-primary">Clínicas Finanzas</div>
+                  <div class="font-body text-body-md text-on-surface">Reporte Consolidado de Gastos Operacionales</div>
+                </div>
+                <div class="text-right font-mono text-mono-sm text-on-surface-variant">
+                  <div>Periodo: 01/12/2026 – 18/12/2026</div>
+                  <div>Emitido: 18/12/2026 14:35</div>
+                  <div>Moneda: CLP</div>
+                </div>
+              </div>
+
+              <!-- Resumen del documento -->
+              <div class="grid grid-cols-3 gap-gutter-md">
+                <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant">
+                  <div class="font-body text-body-sm text-on-surface-variant">Total ejecutado</div>
+                  <div class="font-mono text-mono-lg text-on-surface tabular-nums">$24.680.000</div>
+                </div>
+                <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant">
+                  <div class="font-body text-body-sm text-on-surface-variant">Confirmado</div>
+                  <div class="font-mono text-mono-lg text-success tabular-nums">$23.040.000</div>
+                </div>
+                <div class="p-gutter-md rounded-sm bg-surface-container-low border border-outline-variant">
+                  <div class="font-body text-body-sm text-on-surface-variant">Por confirmar</div>
+                  <div class="font-mono text-mono-lg text-warning tabular-nums">$1.640.000</div>
+                </div>
+              </div>
+
+              <!-- Tabla vista previa -->
+              <table class="w-full border-collapse text-left">
+                <thead class="border-b border-outline-variant bg-surface-container-low">
+                  <tr>
+                    <th class="px-gutter-sm py-1.5 font-body text-label-sm text-on-surface-variant">Clínica</th>
+                    <th class="px-gutter-sm py-1.5 font-body text-label-sm text-on-surface-variant text-right">Publicidad</th>
+                    <th class="px-gutter-sm py-1.5 font-body text-label-sm text-on-surface-variant text-right">Mens. masivos</th>
+                    <th class="px-gutter-sm py-1.5 font-body text-label-sm text-on-surface-variant text-right">CRM y Otros</th>
+                    <th class="px-gutter-sm py-1.5 font-body text-label-sm text-on-surface-variant text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant font-mono text-mono-sm">
+                  <tr>
+                    <td class="px-gutter-sm py-2 font-body text-label-md text-on-surface">SMPT</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$6.160.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$1.640.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$1.320.000</td>
+                    <td class="px-gutter-sm py-2 text-right font-semibold tabular-nums">$9.120.000</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-sm py-2 font-body text-label-md text-on-surface">MVyS</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$4.450.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$1.185.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$1.205.000</td>
+                    <td class="px-gutter-sm py-2 text-right font-semibold tabular-nums">$6.840.000</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-sm py-2 font-body text-label-md text-on-surface">CMS</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$3.210.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$1.220.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$750.000</td>
+                    <td class="px-gutter-sm py-2 text-right font-semibold tabular-nums">$5.180.000</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-sm py-2 font-body text-label-md text-on-surface">Prosalud</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$2.222.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$891.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$427.000</td>
+                    <td class="px-gutter-sm py-2 text-right font-semibold tabular-nums">$3.540.000</td>
+                  </tr>
+                </tbody>
+                <tfoot class="border-t-2 border-outline-variant bg-surface-container-low font-mono text-mono-sm font-bold">
+                  <tr>
+                    <td class="px-gutter-sm py-2 font-body text-label-md">Total general</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$16.042.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$4.936.000</td>
+                    <td class="px-gutter-sm py-2 text-right tabular-nums">$3.702.000</td>
+                    <td class="px-gutter-sm py-2 text-right text-primary tabular-nums">$24.680.000</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- HISTORIAL DE REPORTES GENERADOS -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded shadow-sm overflow-hidden">
+          <header class="px-gutter-lg py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+            <h3 class="font-headline text-title-md text-on-surface">Historial de reportes generados</h3>
+            <span class="font-body text-body-sm text-on-surface-variant">Últimos 4 reportes</span>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Fecha / Hora</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Reporte</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Clínicas</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Formato</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Generado por</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Estado</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-sm text-on-surface-variant uppercase tracking-wider text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant text-body-md">
+                <tr class="hover:bg-surface-container-low/60">
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">18/12/2026 09:00</td>
+                  <td class="px-gutter-md py-2 font-body text-body-md">Cierre diario 17/12/2026</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm text-on-surface-variant">Todas (4)</td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm">PDF</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm">David Araya</td>
+                  <td class="px-gutter-md py-2"><span class="px-1.5 py-0.5 rounded-xs bg-success-container text-on-success-container font-body text-label-sm">Enviado</span></td>
+                  <td class="px-gutter-md py-2 text-right">
+                    <button type="button" title="Descargar" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">download</span></button>
+                    <button type="button" title="Reenviar por correo" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">forward_to_inbox</span></button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60">
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">15/12/2026 18:30</td>
+                  <td class="px-gutter-md py-2 font-body text-body-md">Consolidado Semanal Sem. 50</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm text-on-surface-variant">SMPT, MVyS</td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm">Excel</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm">Carla Muñoz</td>
+                  <td class="px-gutter-md py-2"><span class="px-1.5 py-0.5 rounded-xs bg-primary-tint text-on-primary-tint font-body text-label-sm">Descargado</span></td>
+                  <td class="px-gutter-md py-2 text-right">
+                    <button type="button" title="Descargar" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">download</span></button>
+                    <button type="button" title="Reenviar por correo" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">forward_to_inbox</span></button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60">
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">01/12/2026 08:15</td>
+                  <td class="px-gutter-md py-2 font-body text-body-md">Cierre Mensual Noviembre 2026</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm text-on-surface-variant">Todas (4)</td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm">PDF</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm">David Araya</td>
+                  <td class="px-gutter-md py-2"><span class="px-1.5 py-0.5 rounded-xs bg-success-container text-on-success-container font-body text-label-sm">Enviado</span></td>
+                  <td class="px-gutter-md py-2 text-right">
+                    <button type="button" title="Descargar" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">download</span></button>
+                    <button type="button" title="Reenviar por correo" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">forward_to_inbox</span></button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60">
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums">30/11/2026 19:00</td>
+                  <td class="px-gutter-md py-2 font-body text-body-md">Detalle Mensajería SNW Nov 2026</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm text-on-surface-variant">CMS, Prosalud</td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm">CSV</td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm">Javier Rojas</td>
+                  <td class="px-gutter-md py-2"><span class="px-1.5 py-0.5 rounded-xs bg-primary-tint text-on-primary-tint font-body text-label-sm">Descargado</span></td>
+                  <td class="px-gutter-md py-2 text-right">
+                    <button type="button" title="Descargar" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">download</span></button>
+                    <button type="button" title="Reenviar por correo" class="p-1 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[16px]">forward_to_inbox</span></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      if (sidebar && toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          const isCollapsed = sidebar.getAttribute('data-collapsed') === 'true';
+          sidebar.setAttribute('data-collapsed', isCollapsed ? 'false' : 'true');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

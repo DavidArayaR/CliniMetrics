@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planilla de gastos · CliniMetrics</title>
+<!-- vendor-css -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>CliniMetrics<strong>Planilla de gastos</strong></aside>
+<main>
+<h1>Planilla de gastos</h1>
+<h2>Registro diario de gastos</h2>
+<div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+<time></time><span><span id="engine"></span> · Datos ficticios · Sin persistencia</span>
+<output id="link">Conectando</output><output id="state"></output>
+</div>
+<p>Selecciona una celda para editar. Tab avanza, Enter confirma y Esc cancela. Pega columnas de detalle y monto en pesos enteros.</p>
+<div tabindex="0" id="grid" aria-label="Gastos de prueba"></div>
+</main>
+<!-- vendor-js -->
+<script src="rules.js"></script>
+<script src="grid.js"></script>
+</body></html>

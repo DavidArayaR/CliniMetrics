@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="es-CL"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estadísticas — Clínicas Finanzas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00467D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B5E9E',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#EAF1FF',
+        'on-primary-tint': '#00315B',
+        'secondary': '#49626D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CCE7F4',
+        'on-secondary-container': '#1B343E',
+        'tertiary': '#004B5E',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#00647D',
+        'on-tertiary-container': '#FFFFFF',
+        'sidebar': '#0F2933',
+        'on-sidebar': '#F1F5F9',
+        'sidebar-muted': '#94A3B8',
+        'sidebar-hover': '#163A47',
+        'sidebar-active': '#1B495B',
+        'sidebar-border': '#1E4250',
+        'background': '#F6F8FB',
+        'on-background': '#0B1C30',
+        'surface': '#F6F8FB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E8EEF5',
+        'surface-container-high': '#DCE5F0',
+        'on-surface': '#0B1C30',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'error': '#BF0715',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'clinic-smpt': '#1D4ED8',
+        'clinic-smpt-bg': '#DBEAFE',
+        'clinic-mvys': '#0F766E',
+        'clinic-cms': '#6D28D9',
+        'clinic-prosalud': '#B45309',
+        'clinic-mvys-bg': '#CCFBF1',
+        'clinic-cms-bg': '#EDE9FE',
+        'clinic-prosalud-bg': '#FEF3C7',
+        'collab-user-a': '#2563EB',
+        'collab-user-b': '#047857',
+        'collab-user-c': '#B45309',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+        'sidebar-width': '230px',
+        'sidebar-collapsed': '64px',
+        'topbar-height': '52px',
+      },
+      fontFamily: {
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Afacad Flux"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-xl': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    aside[data-collapsed="true"] { width: 64px; }
+    aside[data-collapsed="true"] .sidebar-label,
+    aside[data-collapsed="true"] .sidebar-section-title,
+    aside[data-collapsed="true"] .sidebar-brand-text,
+    aside[data-collapsed="true"] .sidebar-user-meta { display: none; }
+    aside[data-collapsed="true"] .sidebar-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    aside[data-collapsed="true"] .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+    aside[data-collapsed="true"] .sidebar-user { justify-content: center; padding-left: 0; padding-right: 0; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- BARRA LATERAL IZQUIERDA (SHELL GLOBAL) -->
+    <aside id="app-sidebar" data-collapsed="false" class="w-sidebar-width shrink-0 min-h-[1024px] bg-sidebar text-on-sidebar border-r border-sidebar-border flex flex-col justify-between transition-[width] duration-surface-enter ease-surface-enter z-30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="sidebar-brand h-topbar-height px-gutter-lg flex items-center gap-gutter-md border-b border-sidebar-border">
+          <div class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_hospital</span>
+          </div>
+          <div class="sidebar-brand-text min-w-0">
+            <div class="font-headline text-title-md text-on-sidebar leading-tight" data-design-text-token="title-md">Clínicas Finanzas</div>
+            <div class="font-body text-body-sm text-sidebar-muted leading-tight" data-design-text-token="body-sm">Gestión operacional</div>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="px-gutter-sm py-gutter-md space-y-gutter-lg overflow-y-auto">
+          <div>
+            <div class="sidebar-section-title px-gutter-sm mb-gutter-xs font-body text-label-sm text-sidebar-muted uppercase tracking-wider" data-design-text-token="label-sm">Principal</div>
+            <ul class="space-y-0.5">
+              <li>
+                <a href="../inicio/Inicio.html" title="Inicio" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+                  <span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Inicio</span>
+                </a>
+              </li>
+              <li>
+                <a href="../planilla-de-gastos/PlanillaDeGastos.html" title="Planilla de gastos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">table_chart</span>
+                  <span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Planilla de gastos</span>
+                </a>
+              </li>
+              <li>
+                <a href="../historial-de-gastos/HistorialDeGastos.html" title="Historial de gastos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">receipt_long</span>
+                  <span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Historial de gastos</span>
+                </a>
+              </li>
+              <li>
+                <a href="../estadisticas/Estadisticas.html" title="Estadísticas" aria-current="page" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm bg-sidebar-active text-on-sidebar border-l-2 border-primary-tint">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">monitoring</span>
+                  <span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Estadísticas</span>
+                </a>
+              </li>
+              <li>
+                <a href="../reportes/Reportes.html" title="Reportes" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">summarize</span>
+                  <span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Reportes</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="sidebar-section-title px-gutter-sm mb-gutter-xs font-body text-label-sm text-sidebar-muted uppercase tracking-wider" data-design-text-token="label-sm">Gestión</div>
+            <ul class="space-y-0.5">
+              <li><a href="#presupuestos" title="Presupuestos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">account_balance_wallet</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Presupuestos</span></a></li>
+              <li><a href="#gastos-recurrentes" title="Gastos recurrentes" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">autorenew</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Gastos recurrentes</span></a></li>
+              <li><a href="#integraciones" title="Integraciones" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">hub</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Integraciones</span></a></li>
+              <li><a href="#historial-cambios" title="Historial de cambios" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">history</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Historial de cambios</span></a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="sidebar-section-title px-gutter-sm mb-gutter-xs font-body text-label-sm text-sidebar-muted uppercase tracking-wider" data-design-text-token="label-sm">Administración</div>
+            <ul class="space-y-0.5">
+              <li><a href="#usuarios" title="Usuarios e invitaciones" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">group</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Usuarios e invitaciones</span></a></li>
+              <li><a href="#clinicas" title="Clínicas y centros" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">domain</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Clínicas y centros</span></a></li>
+              <li><a href="#categorias" title="Categorías" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">category</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Categorías</span></a></li>
+              <li><a href="#correos" title="Correos automáticos" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">mail</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Correos automáticos</span></a></li>
+              <li><a href="#configuracion" title="Configuración" class="sidebar-nav-item flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span><span class="sidebar-label font-body text-label-md" data-design-text-token="label-md">Configuración</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="border-t border-sidebar-border p-gutter-sm">
+        <button type="button" title="Cuenta: David Araya" class="sidebar-user w-full flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-sm hover:bg-sidebar-hover transition-colors duration-state-change text-left">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-label-md shrink-0" data-design-text-token="label-md">DA</span>
+            <div class="sidebar-user-meta min-w-0">
+              <div class="font-body text-label-md text-on-sidebar leading-tight" data-design-text-token="label-md">David Araya</div>
+              <div class="font-body text-body-sm text-sidebar-muted leading-tight" data-design-text-token="body-sm">Administrador</div>
+            </div>
+          </div>
+          <span class="sidebar-user-meta material-symbols-outlined text-[18px] text-sidebar-muted" aria-hidden="true">unfold_more</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENEDOR DERECHO -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- BARRA SUPERIOR (52px) -->
+      <header class="h-topbar-height bg-surface-container-lowest border-b border-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button id="toggle-sidebar-btn" type="button" aria-label="Contraer o expandir barra lateral" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_open</span>
+          </button>
+          <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
+          <h1 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Estadísticas</h1>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <label class="sr-only" for="topbar-clinic-select">Clínica</label>
+          <select id="topbar-clinic-select" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="all">Todas las clínicas</option>
+            <option value="smpt">SMPT</option>
+            <option value="mvys">MVyS</option>
+            <option value="cms">CMS</option>
+            <option value="prosalud">Prosalud</option>
+          </select>
+
+          <label class="sr-only" for="topbar-period-select">Periodo</label>
+          <select id="topbar-period-select" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="2026-12">Dic 2026</option>
+            <option value="2026-11">Nov 2026</option>
+            <option value="2026-10">Oct 2026</option>
+          </select>
+
+          <div class="hidden sm:flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-success-container text-on-success-container">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="En línea" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span class="font-body text-label-sm" data-design-text-token="label-sm">En línea</span>
+          </div>
+
+          <button type="button" aria-label="Notificaciones (3 sin leer)" class="relative inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary font-mono text-[10px] font-semibold">3</span>
+          </button>
+
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0" title="David Araya" data-design-text-token="label-md">DA</span>
+        </div>
+      </header>
+
+      <!-- ÁREA PRINCIPAL DE CONTENIDO -->
+      <main class="flex-1 p-page-margin space-y-gutter-lg">
+        <!-- Encabezado y controles -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Estadísticas y análisis financiero</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Comparativa de periodos, estacionalidad diaria y conciliación de costos · 01/12/2026 – 18/12/2026</p>
+          </div>
+
+          <div class="inline-flex items-center p-0.5 bg-surface-container-low rounded-sm border border-outline-variant" role="group" aria-label="Granularidad temporal">
+            <button type="button" class="granularity-btn px-gutter-md py-1 rounded-xs bg-surface-container-lowest text-on-surface shadow-sm font-body text-label-sm cursor-pointer">Diario</button>
+            <button type="button" class="granularity-btn px-gutter-md py-1 rounded-xs text-on-surface-variant hover:text-on-surface font-body text-label-sm cursor-pointer">Semanal</button>
+            <button type="button" class="granularity-btn px-gutter-md py-1 rounded-xs text-on-surface-variant hover:text-on-surface font-body text-label-sm cursor-pointer">Mensual</button>
+            <button type="button" class="granularity-btn px-gutter-md py-1 rounded-xs text-on-surface-variant hover:text-on-surface font-body text-label-sm cursor-pointer">Anual</button>
+          </div>
+        </div>
+
+        <!-- Barra de filtros -->
+        <section aria-label="Filtros de estadísticas" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <select aria-label="Periodo principal" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-mono text-mono-sm text-on-surface">
+              <option>01/12/2026 – 18/12/2026</option>
+              <option>01/11/2026 – 30/11/2026</option>
+              <option>Año 2026</option>
+            </select>
+            <select aria-label="Comparar con" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-md text-on-surface">
+              <option>Comparar: Nov 2026 (01/11–18/11)</option>
+              <option>Comparar: Dic 2025 (01/12–18/12)</option>
+              <option>Sin comparación</option>
+            </select>
+            <select aria-label="Clínica" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-md text-on-surface">
+              <option>Todas las clínicas</option>
+              <option>SMPT</option>
+              <option>MVyS</option>
+              <option>CMS</option>
+              <option>Prosalud</option>
+            </select>
+            <select aria-label="Categoría" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-md text-on-surface">
+              <option>Todas las categorías</option>
+              <option>Publicidad</option>
+              <option>Mensajes masivos</option>
+              <option>CRM</option>
+              <option>Otros</option>
+            </select>
+            <select aria-label="Plataforma" class="h-8 pl-gutter-sm pr-gutter-xl rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-md text-on-surface">
+              <option>Todas las plataformas</option>
+              <option>Meta Ads</option>
+              <option>Google Ads</option>
+              <option>SNW (WhatsApp API)</option>
+              <option>WhatsApp API (CRM)</option>
+              <option>Personalizado</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Tira de KPIs comparativos -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="font-body text-label-md text-on-surface-variant">Periodo actual vs anterior</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-xl text-on-surface tabular-nums">$24.680.000</span>
+              <span class="font-mono text-mono-sm bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-xs tabular-nums">-4,2%</span>
+            </div>
+            <div class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Nov 2026: $25.762.000</div>
+          </article>
+
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="font-body text-label-md text-on-surface-variant">Promedio diario</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-xl text-on-surface tabular-nums">$1.371.111</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">18 días</span>
+            </div>
+            <div class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Máximo: $1.680.000 (10/12)</div>
+          </article>
+
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="font-body text-label-md text-on-surface-variant">Tasa de confirmación</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-xl text-on-surface tabular-nums">93,4%</span>
+              <span class="font-mono text-mono-sm bg-warning-container text-on-warning-container px-gutter-sm py-0.5 rounded-xs tabular-nums">6,6% est.</span>
+            </div>
+            <div class="font-mono text-mono-sm text-on-surface-variant tabular-nums">$23.040.000 confirmados</div>
+          </article>
+
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <div class="font-body text-label-md text-on-surface-variant">Mensajes masivos — SNW (WhatsApp API)</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-xl text-on-surface tabular-nums">$4.936.000</span>
+              <span class="font-mono text-mono-sm text-primary bg-primary-tint px-gutter-sm py-0.5 rounded-xs tabular-nums">20,0%</span>
+            </div>
+            <div class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Por clínica · Separado de CRM</div>
+          </article>
+        </section>
+
+        <!-- GRÁFICOS PRINCIPALES -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+          <!-- Comparación entre periodos -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-headline-sm text-on-surface">Comparación entre periodos</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Diciembre 2026 (azul) vs Noviembre 2026 (gris)</p>
+              </div>
+              <div class="flex items-center gap-gutter-md text-body-sm">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-primary"></span>Dic 2026</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-outline"></span>Nov 2026</span>
+              </div>
+            </header>
+            <div class="w-full h-52">
+              <svg viewBox="0 0 560 190" class="w-full h-full" role="img" aria-label="Comparación de gastos diarios entre diciembre y noviembre">
+                <line x1="48" y1="20" x2="544" y2="20" stroke="#E2E8F0" stroke-dasharray="3 3"></line>
+                <line x1="48" y1="65" x2="544" y2="65" stroke="#E2E8F0" stroke-dasharray="3 3"></line>
+                <line x1="48" y1="110" x2="544" y2="110" stroke="#E2E8F0" stroke-dasharray="3 3"></line>
+                <line x1="48" y1="150" x2="544" y2="150" stroke="#E2E8F0"></line>
+                <text x="42" y="24" text-anchor="end" fill="#475569" font-family="Source Code Pro" font-size="10">$1.8M</text>
+                <text x="42" y="69" text-anchor="end" fill="#475569" font-family="Source Code Pro" font-size="10">$1.4M</text>
+                <text x="42" y="114" text-anchor="end" fill="#475569" font-family="Source Code Pro" font-size="10">$1.0M</text>
+                <text x="42" y="154" text-anchor="end" fill="#475569" font-family="Source Code Pro" font-size="10">$600K</text>
+                <!-- Nov 2026 -->
+                <polyline fill="none" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" points="56,78 112,70 168,85 224,62 280,58 336,74 392,68 448,60 504,72 532,69"></polyline>
+                <!-- Dic 2026 -->
+                <polyline fill="none" stroke="#00467D" stroke-width="2.4" points="56,92 112,74 168,68 224,78 280,62 336,72 392,66 448,74 504,79 532,75"></polyline>
+                <text x="56" y="172" text-anchor="middle" fill="#475569" font-family="Source Code Pro" font-size="10">Día 01</text>
+                <text x="168" y="172" text-anchor="middle" fill="#475569" font-family="Source Code Pro" font-size="10">Día 05</text>
+                <text x="280" y="172" text-anchor="middle" fill="#475569" font-family="Source Code Pro" font-size="10">Día 10</text>
+                <text x="392" y="172" text-anchor="middle" fill="#475569" font-family="Source Code Pro" font-size="10">Día 14</text>
+                <text x="532" y="172" text-anchor="middle" fill="#00467D" font-family="Source Code Pro" font-size="10" font-weight="700">Día 18</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Mapa de calor mensual -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-headline-sm text-on-surface">Mapa de calor mensual</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Intensidad de gasto diario · Diciembre 2026</p>
+              </div>
+              <div class="flex items-center gap-1 text-body-sm text-on-surface-variant">
+                <span>Menor</span>
+                <span class="w-3 h-3 rounded-xs bg-surface-container-low border border-outline-variant"></span>
+                <span class="w-3 h-3 rounded-xs bg-primary-tint"></span>
+                <span class="w-3 h-3 rounded-xs bg-secondary-container"></span>
+                <span class="w-3 h-3 rounded-xs bg-primary-container"></span>
+                <span>Mayor</span>
+              </div>
+            </header>
+
+            <div class="grid grid-cols-7 gap-1.5 text-center">
+              <div class="font-body text-label-sm text-on-surface-variant pb-1">Lu</div>
+              <div class="font-body text-label-sm text-on-surface-variant pb-1">Ma</div>
+              <div class="font-body text-label-sm text-on-surface-variant pb-1">Mi</div>
+              <div class="font-body text-label-sm text-on-surface-variant pb-1">Ju</div>
+              <div class="font-body text-label-sm text-on-surface-variant pb-1">Vi</div>
+              <div class="font-body text-label-sm text-on-surface-variant pb-1">Sá</div>
+              <div class="font-body text-label-sm text-on-surface-variant pb-1">Do</div>
+
+              <!-- Dic 2026 empieza Martes 01/12 -->
+              <div class="h-9 rounded-xs bg-surface"></div>
+              <div class="h-9 rounded-xs bg-primary-tint flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-tint">01</span></div>
+              <div class="h-9 rounded-xs bg-secondary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-secondary-container">02</span></div>
+              <div class="h-9 rounded-xs bg-secondary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-secondary-container">03</span></div>
+              <div class="h-9 rounded-xs bg-primary-tint flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-tint">04</span></div>
+              <div class="h-9 rounded-xs bg-primary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-container">05</span></div>
+              <div class="h-9 rounded-xs bg-primary flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary">06</span></div>
+
+              <div class="h-9 rounded-xs bg-secondary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-secondary-container">07</span></div>
+              <div class="h-9 rounded-xs bg-primary-tint flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-tint">08</span></div>
+              <div class="h-9 rounded-xs bg-primary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-container">09</span></div>
+              <div class="h-9 rounded-xs bg-primary flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary">10</span></div>
+              <div class="h-9 rounded-xs bg-secondary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-secondary-container">11</span></div>
+              <div class="h-9 rounded-xs bg-primary-tint flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-tint">12</span></div>
+              <div class="h-9 rounded-xs bg-primary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-container">13</span></div>
+
+              <div class="h-9 rounded-xs bg-primary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-container">14</span></div>
+              <div class="h-9 rounded-xs bg-secondary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-secondary-container">15</span></div>
+              <div class="h-9 rounded-xs bg-primary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-primary-container">16</span></div>
+              <div class="h-9 rounded-xs bg-secondary-container flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-secondary-container">17</span></div>
+              <div class="h-9 rounded-xs bg-secondary-container ring-2 ring-primary flex flex-col items-center justify-center"><span class="font-mono text-mono-sm text-on-secondary-container font-bold">18</span></div>
+              <div class="h-9 rounded-xs bg-surface-container-low border border-dashed border-outline-variant flex items-center justify-center"><span class="font-mono text-mono-sm text-on-surface-variant">19</span></div>
+              <div class="h-9 rounded-xs bg-surface-container-low border border-dashed border-outline-variant flex items-center justify-center"><span class="font-mono text-mono-sm text-on-surface-variant">20</span></div>
+            </div>
+          </article>
+
+          <!-- Gastos estimados frente a confirmados por clínica -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-headline-sm text-on-surface">Estimados frente a confirmados</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Conciliación por clínica · Dic 2026</p>
+              </div>
+              <div class="flex items-center gap-gutter-md text-body-sm">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-success"></span>Confirmado</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-warning"></span>Estimado</span>
+              </div>
+            </header>
+            <div class="space-y-gutter-md">
+              <div>
+                <div class="flex justify-between text-body-sm mb-1">
+                  <span class="font-body text-label-md text-on-surface">SMPT ($9.120.000)</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">94,1% conf. · 5,9% est.</span>
+                </div>
+                <div class="w-full h-3 bg-surface-container-low rounded-xs overflow-hidden flex">
+                  <div class="bg-success h-full" style="width: 94.1%"></div>
+                  <div class="bg-warning h-full" style="width: 5.9%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-body-sm mb-1">
+                  <span class="font-body text-label-md text-on-surface">MVyS ($6.840.000)</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">92,5% conf. · 7,5% est.</span>
+                </div>
+                <div class="w-full h-3 bg-surface-container-low rounded-xs overflow-hidden flex">
+                  <div class="bg-success h-full" style="width: 92.5%"></div>
+                  <div class="bg-warning h-full" style="width: 7.5%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-body-sm mb-1">
+                  <span class="font-body text-label-md text-on-surface">CMS ($5.180.000)</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">93,8% conf. · 6,2% est.</span>
+                </div>
+                <div class="w-full h-3 bg-surface-container-low rounded-xs overflow-hidden flex">
+                  <div class="bg-success h-full" style="width: 93.8%"></div>
+                  <div class="bg-warning h-full" style="width: 6.2%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-body-sm mb-1">
+                  <span class="font-body text-label-md text-on-surface">Prosalud ($3.540.000)</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">92,4% conf. · 7,6% est.</span>
+                </div>
+                <div class="w-full h-3 bg-surface-container-low rounded-xs overflow-hidden flex">
+                  <div class="bg-success h-full" style="width: 92.4%"></div>
+                  <div class="bg-warning h-full" style="width: 7.6%"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Evolución de costos de mensajería -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h3 class="font-headline text-headline-sm text-on-surface">Evolución de Mensajes masivos — SNW (WhatsApp API)</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Por clínica (separado de CRM) · Acumulado $4.936.000</p>
+              </div>
+              <span class="font-mono text-mono-sm text-clinic-mvys tabular-nums">258.400 mensajes</span>
+            </header>
+            <div class="w-full h-44">
+              <svg viewBox="0 0 560 165" class="w-full h-full" role="img" aria-label="Evolución diaria de Mensajes masivos — SNW (WhatsApp API)">
+                <line x1="48" y1="25" x2="544" y2="25" stroke="#E2E8F0" stroke-dasharray="3 3"></line>
+                <line x1="48" y1="75" x2="544" y2="75" stroke="#E2E8F0" stroke-dasharray="3 3"></line>
+                <line x1="48" y1="125" x2="544" y2="125" stroke="#E2E8F0"></line>
+                <text x="42" y="29" text-anchor="end" fill="#475569" font-family="Source Code Pro" font-size="10">$350K</text>
+                <text x="42" y="79" text-anchor="end" fill="#475569" font-family="Source Code Pro" font-size="10">$250K</text>
+                <text x="42" y="129" text-anchor="end" fill="#475569" font-family="Source Code Pro" font-size="10">$150K</text>
+                <polygon fill="#CCFBF1" points="56,125 56,88 124,78 192,65 260,82 328,58 396,64 464,72 532,76 532,125"></polygon>
+                <polyline fill="none" stroke="#0F766E" stroke-width="2.2" points="56,88 124,78 192,65 260,82 328,58 396,64 464,72 532,76"></polyline>
+                <text x="56" y="148" text-anchor="middle" fill="#475569" font-family="Source Code Pro" font-size="10">01/12</text>
+                <text x="192" y="148" text-anchor="middle" fill="#475569" font-family="Source Code Pro" font-size="10">06/12</text>
+                <text x="328" y="148" text-anchor="middle" fill="#475569" font-family="Source Code Pro" font-size="10">11/12</text>
+                <text x="532" y="148" text-anchor="middle" fill="#0F766E" font-family="Source Code Pro" font-size="10" font-weight="700">18/12</text>
+              </svg>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar-btn');
+      if (sidebar && toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          const isCollapsed = sidebar.getAttribute('data-collapsed') === 'true';
+          sidebar.setAttribute('data-collapsed', isCollapsed ? 'false' : 'true');
+        });
+      }
+      document.querySelectorAll('.granularity-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.granularity-btn').forEach(b => {
+            b.className = b === btn
+              ? 'granularity-btn px-gutter-md py-1 rounded-xs bg-surface-container-lowest text-on-surface shadow-sm font-body text-label-sm cursor-pointer'
+              : 'granularity-btn px-gutter-md py-1 rounded-xs text-on-surface-variant hover:text-on-surface font-body text-label-sm cursor-pointer';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

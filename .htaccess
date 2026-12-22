@@ -1,0 +1,2 @@
+# El proyecto se sirve con Uvicorn. No publicar código ni configuración en Apache.
+Require all denied

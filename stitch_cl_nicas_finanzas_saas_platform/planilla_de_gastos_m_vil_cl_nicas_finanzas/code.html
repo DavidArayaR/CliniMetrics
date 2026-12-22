@@ -1,0 +1,490 @@
+<!DOCTYPE html><html lang="es-CL"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planilla de gastos (Móvil) — Clínicas Finanzas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00467D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B5E9E',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#EAF1FF',
+        'on-primary-tint': '#00315B',
+        'secondary': '#49626D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CCE7F4',
+        'on-secondary-container': '#1B343E',
+        'tertiary': '#004B5E',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#00647D',
+        'on-tertiary-container': '#FFFFFF',
+        'sidebar': '#0F2933',
+        'on-sidebar': '#F1F5F9',
+        'sidebar-muted': '#94A3B8',
+        'sidebar-hover': '#163A47',
+        'sidebar-active': '#1B495B',
+        'sidebar-border': '#1E4250',
+        'background': '#F6F8FB',
+        'on-background': '#0B1C30',
+        'surface': '#F6F8FB',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E8EEF5',
+        'surface-container-high': '#DCE5F0',
+        'on-surface': '#0B1C30',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'error': '#BF0715',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'clinic-smpt': '#1D4ED8',
+        'clinic-smpt-bg': '#DBEAFE',
+        'clinic-mvys': '#0F766E',
+        'clinic-cms': '#6D28D9',
+        'clinic-prosalud': '#B45309',
+        'clinic-mvys-bg': '#CCFBF1',
+        'clinic-cms-bg': '#EDE9FE',
+        'clinic-prosalud-bg': '#FEF3C7',
+        'collab-user-a': '#2563EB',
+        'collab-user-b': '#047857',
+        'collab-user-c': '#B45309',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+        'sidebar-width': '230px',
+        'sidebar-collapsed': '64px',
+        'topbar-height': '52px',
+      },
+      fontFamily: {
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Afacad Flux"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-xl': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    dialog::backdrop { background: rgba(11, 28, 48, 0.45); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- BARRA SUPERIOR MÓVIL -->
+    <header class="h-topbar-height bg-surface-container-lowest border-b border-outline-variant px-gutter-md flex items-center justify-between gap-gutter-sm sticky top-0 z-30">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Abrir menú" class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface hover:bg-surface-container-low cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+        <h1 class="font-headline text-title-md text-on-surface truncate">Planilla de gastos</h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span role="status" aria-label="En línea" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-body text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+          <span>En línea</span>
+        </span>
+        <button type="button" aria-label="Notificaciones (3 sin leer)" class="relative inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+          <span class="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary font-mono text-[9px] font-semibold flex items-center justify-center">3</span>
+        </button>
+        <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-sm shrink-0">DA</span>
+      </div>
+    </header>
+
+    <!-- DRAWER LATERAL MÓVIL -->
+    <div id="mobile-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+      <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-on-surface/45"></div>
+      <aside class="relative w-72 max-w-[85vw] min-h-[884px] bg-sidebar text-on-sidebar border-r border-sidebar-border flex flex-col justify-between z-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+        <div class="flex flex-col overflow-y-auto">
+          <div class="h-topbar-height px-gutter-md flex items-center justify-between border-b border-sidebar-border shrink-0">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">local_hospital</span></div>
+              <div>
+                <div class="font-headline text-title-md text-on-sidebar leading-tight">Clínicas Finanzas</div>
+                <div class="font-body text-body-sm text-sidebar-muted leading-tight">Gestión operacional</div>
+              </div>
+            </div>
+            <button id="mobile-drawer-close" type="button" aria-label="Cerrar menú" class="w-8 h-8 rounded-sm flex items-center justify-center text-sidebar-muted hover:text-on-sidebar cursor-pointer"><span class="material-symbols-outlined text-[20px]">close</span></button>
+          </div>
+          <nav aria-label="Navegación principal" class="px-gutter-sm py-gutter-md space-y-gutter-md">
+            <div>
+              <div class="px-gutter-sm mb-1 font-body text-label-sm text-sidebar-muted uppercase tracking-wider">Principal</div>
+              <ul class="space-y-0.5">
+                <li><a href="../inicio-movil/InicioMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-body text-label-md">Inicio</span></a></li>
+                <li><a href="../planilla-de-gastos-movil/PlanillaDeGastosMovil.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm bg-sidebar-active text-on-sidebar border-l-2 border-primary-tint"><span class="material-symbols-outlined text-[18px]">table_chart</span><span class="font-body text-label-md">Planilla de gastos</span></a></li>
+                <li><a href="../historial-de-gastos-movil/HistorialDeGastosMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="font-body text-label-md">Historial de gastos</span></a></li>
+                <li><a href="../estadisticas-movil/EstadisticasMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">monitoring</span><span class="font-body text-label-md">Estadísticas</span></a></li>
+                <li><a href="../reportes-movil/ReportesMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">summarize</span><span class="font-body text-label-md">Reportes</span></a></li>
+              </ul>
+            </div>
+            <div>
+              <div class="px-gutter-sm mb-1 font-body text-label-sm text-sidebar-muted uppercase tracking-wider">Gestión</div>
+              <ul class="space-y-0.5">
+                <li><a href="../presupuestos-movil/PresupuestosMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span><span class="font-body text-label-md">Presupuestos</span></a></li>
+                <li><a href="../gastos-recurrentes-movil/GastosRecurrentesMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">autorenew</span><span class="font-body text-label-md">Gastos recurrentes</span></a></li>
+                <li><a href="../integraciones-movil/IntegracionesMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">hub</span><span class="font-body text-label-md">Integraciones</span></a></li>
+                <li><a href="../historial-de-cambios-movil/HistorialDeCambiosMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">history</span><span class="font-body text-label-md">Historial de cambios</span></a></li>
+              </ul>
+            </div>
+            <div>
+              <div class="px-gutter-sm mb-1 font-body text-label-sm text-sidebar-muted uppercase tracking-wider">Administración</div>
+              <ul class="space-y-0.5">
+                <li><a href="../usuarios-e-invitaciones-movil/UsuariosEInvitacionesMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">group</span><span class="font-body text-label-md">Usuarios e invitaciones</span></a></li>
+                <li><a href="../clinicas-y-centros-movil/ClinicasYCentrosMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">domain</span><span class="font-body text-label-md">Clínicas y centros</span></a></li>
+                <li><a href="../categorias-movil/CategoriasMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">category</span><span class="font-body text-label-md">Categorías</span></a></li>
+                <li><a href="../correos-automaticos-movil/CorreosAutomaticosMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">mail</span><span class="font-body text-label-md">Correos automáticos</span></a></li>
+                <li><a href="../configuracion-movil/ConfiguracionMovil.html" class="flex items-center gap-gutter-md px-gutter-sm py-2 rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-on-sidebar"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-body text-label-md">Configuración</span></a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+        <div class="border-t border-sidebar-border p-gutter-sm">
+          <div class="flex items-center gap-gutter-md p-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-label-md shrink-0">DA</span>
+            <div>
+              <div class="font-body text-label-md text-on-sidebar">David Araya</div>
+              <div class="font-body text-body-sm text-sidebar-muted">Administrador</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <main class="flex-1 p-gutter-md pb-20 space-y-gutter-md">
+      <!-- ENCABEZADO Y FECHA -->
+      <section class="space-y-gutter-sm">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-headline text-headline-md text-on-surface">Registro diario</h2>
+          <div class="inline-flex items-center bg-surface-container-lowest border border-outline-variant rounded-sm overflow-hidden">
+            <button type="button" aria-label="Día anterior" class="w-7 h-7 flex items-center justify-center text-on-surface-variant border-r border-outline-variant"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>
+            <span class="px-2 font-mono text-mono-sm text-on-surface tabular-nums">18/12/2026</span>
+            <button type="button" aria-label="Día siguiente" class="w-7 h-7 flex items-center justify-center text-on-surface-variant border-l border-outline-variant"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="inline-flex items-center justify-center gap-1.5 h-9 px-gutter-sm rounded-sm bg-surface-container-lowest text-on-surface border border-outline-variant font-body text-label-md cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">send</span>
+            <span>Enviar reporte</span>
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-1.5 h-9 px-gutter-sm rounded-sm bg-primary text-on-primary font-body text-label-md cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>Registrar gasto</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- FILTROS COMPACTOS -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-sm space-y-gutter-sm">
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5" role="group" aria-label="Filtro por clínica">
+          <button type="button" class="px-2.5 py-1 rounded-xs bg-primary text-on-primary font-body text-label-sm shrink-0">Todas</button>
+          <button type="button" class="px-2.5 py-1 rounded-xs bg-surface-container-low text-on-surface-variant font-body text-label-sm shrink-0">SMPT</button>
+          <button type="button" class="px-2.5 py-1 rounded-xs bg-surface-container-low text-on-surface-variant font-body text-label-sm shrink-0">MVyS</button>
+          <button type="button" class="px-2.5 py-1 rounded-xs bg-surface-container-low text-on-surface-variant font-body text-label-sm shrink-0">CMS</button>
+          <button type="button" class="px-2.5 py-1 rounded-xs bg-surface-container-low text-on-surface-variant font-body text-label-sm shrink-0">Prosalud</button>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <select aria-label="Categoría" class="h-8 px-2 rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-sm text-on-surface">
+            <option>Todas las categorías</option>
+            <option>Publicidad</option>
+            <option>Mensajes masivos</option>
+            <option>CRM</option>
+            <option>Otros</option>
+          </select>
+          <select aria-label="Visualización" class="h-8 px-2 rounded-sm border border-outline-variant bg-surface-container-lowest font-body text-label-sm text-on-surface">
+            <option>Vista: Diaria</option>
+            <option>Vista: Mensual</option>
+            <option>Vista: Anual</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 3 TARJETAS DE RESUMEN DEL DÍA -->
+      <section aria-label="Resumen del día" class="grid grid-cols-3 gap-gutter-sm">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-sm shadow-sm">
+          <div class="font-body text-[11px] text-on-surface-variant">Corte</div>
+          <div class="font-mono text-mono-md text-on-surface tabular-nums font-semibold">$920.000</div>
+        </article>
+        <article class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-sm shadow-sm">
+          <div class="font-body text-[11px] text-on-surface-variant">Por pagar</div>
+          <div class="font-mono text-mono-md text-on-surface tabular-nums font-semibold">$330.000</div>
+        </article>
+        <article class="bg-surface-container-lowest border border-primary/40 rounded p-gutter-sm shadow-sm">
+          <div class="font-body text-[11px] text-primary font-medium">Total día</div>
+          <div class="font-mono text-mono-md text-primary tabular-nums font-semibold">$1.250.000</div>
+        </article>
+      </section>
+
+      <!-- BARRA COLABORATIVA MÓVIL -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded shadow-sm overflow-hidden">
+        <div class="px-gutter-md py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="flex -space-x-1.5">
+              <span class="w-6 h-6 rounded-full bg-collab-user-a text-on-primary border-2 border-surface-container-lowest flex items-center justify-center font-headline text-[10px] font-bold">DA</span>
+              <span class="w-6 h-6 rounded-full bg-collab-user-b text-on-primary border-2 border-surface-container-lowest flex items-center justify-center font-headline text-[10px] font-bold">CM</span>
+              <span class="w-6 h-6 rounded-full bg-collab-user-c text-on-primary border-2 border-surface-container-lowest flex items-center justify-center font-headline text-[10px] font-bold">JR</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant">3 activos</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select aria-label="Estado de sincronización" class="h-7 px-2 rounded-xs border border-outline-variant bg-surface-container-lowest font-body text-[11px] text-on-surface">
+              <option>Guardado</option>
+              <option>Guardando...</option>
+              <option>Pendiente</option>
+              <option>Sin conexión</option>
+              <option>Sincronizando...</option>
+              <option>Conflicto</option>
+            </select>
+            <button id="open-conflict-btn" type="button" class="h-7 px-2 rounded-xs border border-error/40 bg-error-container text-on-error-container font-body text-[11px] cursor-pointer">Conflicto</button>
+          </div>
+        </div>
+
+        <!-- LISTA DE TARJETAS DE GASTOS (ADAPTACIÓN MÓVIL) -->
+        <div class="divide-y divide-outline-variant">
+          <article class="p-gutter-md space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs bg-clinic-smpt-bg text-clinic-smpt font-body text-label-sm shrink-0">SMPT</span>
+                <span class="font-body text-body-md text-on-surface font-medium truncate">Publicidad - Meta Ads</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-xs bg-success-container text-on-success-container font-body text-[11px] shrink-0">Confirmado</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-surface-container-low/60 rounded-sm p-2 text-center">
+              <div><div class="font-body text-[11px] text-on-surface-variant">Corte</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$210.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Por pagar</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$60.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Total (21,6%)</div><div class="font-mono text-mono-sm text-primary font-semibold tabular-nums">$270.000</div></div>
+            </div>
+          </article>
+
+          <article class="p-gutter-md space-y-2 bg-primary-tint/20 border-l-2 border-collab-user-a">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs bg-clinic-smpt-bg text-clinic-smpt font-body text-label-sm shrink-0">SMPT</span>
+                <span class="font-body text-body-md text-on-surface font-medium truncate">Publicidad - Google Ads</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-xs bg-collab-user-a text-on-primary font-body text-[10px] shrink-0">Editando: Tú</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-surface-container-lowest rounded-sm p-2 border border-collab-user-a/40 text-center">
+              <div><div class="font-body text-[11px] text-on-surface-variant">Corte</div><div class="font-mono text-mono-sm text-on-surface tabular-nums font-semibold">$140.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Por pagar</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$40.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Total (14,4%)</div><div class="font-mono text-mono-sm text-primary font-semibold tabular-nums">$180.000</div></div>
+            </div>
+          </article>
+
+          <article class="p-gutter-md space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs bg-clinic-mvys-bg text-clinic-mvys font-body text-label-sm shrink-0">MVyS</span>
+                <span class="font-body text-body-md text-on-surface font-medium truncate">Publicidad - Meta Ads</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-xs bg-success-container text-on-success-container font-body text-[11px] shrink-0">Confirmado</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-surface-container-low/60 rounded-sm p-2 text-center">
+              <div><div class="font-body text-[11px] text-on-surface-variant">Corte</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$125.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Por pagar</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$35.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Total (12,8%)</div><div class="font-mono text-mono-sm text-primary font-semibold tabular-nums">$160.000</div></div>
+            </div>
+          </article>
+
+          <article class="p-gutter-md space-y-2 bg-success-container/15 border-l-2 border-collab-user-b">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs bg-clinic-mvys-bg text-clinic-mvys font-body text-label-sm shrink-0">MVyS</span>
+                <span class="font-body text-body-md text-on-surface font-medium truncate">Publicidad - Google Ads</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-xs bg-collab-user-b text-on-primary font-body text-[10px] shrink-0">Carla Muñoz</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-surface-container-lowest rounded-sm p-2 border border-collab-user-b/40 text-center">
+              <div><div class="font-body text-[11px] text-on-surface-variant">Corte</div><div class="font-mono text-mono-sm text-on-surface tabular-nums font-semibold">$85.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Por pagar</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$25.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Total (8,8%)</div><div class="font-mono text-mono-sm text-primary font-semibold tabular-nums">$110.000</div></div>
+            </div>
+          </article>
+
+          <article class="p-gutter-md space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs bg-clinic-cms-bg text-clinic-cms font-body text-label-sm shrink-0">CMS</span>
+                <span class="font-body text-body-md text-on-surface font-medium truncate">Publicidad - Meta Ads</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-xs bg-success-container text-on-success-container font-body text-[11px] shrink-0">Confirmado</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-surface-container-low/60 rounded-sm p-2 text-center">
+              <div><div class="font-body text-[11px] text-on-surface-variant">Corte</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$90.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Por pagar</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$30.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Total (9,6%)</div><div class="font-mono text-mono-sm text-primary font-semibold tabular-nums">$120.000</div></div>
+            </div>
+          </article>
+
+          <article class="p-gutter-md space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs bg-clinic-smpt-bg text-clinic-smpt font-body text-label-sm shrink-0">SMPT</span>
+                <span class="font-body text-body-md text-on-surface font-medium truncate">Mensajes masivos — SNW (WhatsApp API)</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-xs bg-primary-tint text-on-primary-tint font-body text-[11px] shrink-0">Automático SNW</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-surface-container-low/60 rounded-sm p-2 text-center">
+              <div><div class="font-body text-[11px] text-on-surface-variant">Corte</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$32.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Por pagar</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$18.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Total (4,0%)</div><div class="font-mono text-mono-sm text-primary font-semibold tabular-nums">$50.000</div></div>
+            </div>
+          </article>
+
+          <article class="p-gutter-md space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs bg-clinic-prosalud-bg text-clinic-prosalud font-body text-label-sm shrink-0">Prosalud</span>
+                <span class="font-body text-body-md text-on-surface font-medium truncate">CRM — WhatsApp API</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-xs bg-success-container text-on-success-container font-body text-[11px] shrink-0">Confirmado</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-surface-container-low/60 rounded-sm p-2 text-center">
+              <div><div class="font-body text-[11px] text-on-surface-variant">Corte</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$22.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Por pagar</div><div class="font-mono text-mono-sm text-on-surface tabular-nums">$8.000</div></div>
+              <div><div class="font-body text-[11px] text-on-surface-variant">Total (2,4%)</div><div class="font-mono text-mono-sm text-primary font-semibold tabular-nums">$30.000</div></div>
+            </div>
+          </article>
+        </div>
+
+        <footer class="px-gutter-md py-gutter-sm bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+          <span class="font-body text-label-md text-on-surface">Total general (15 filas)</span>
+          <span class="font-mono text-mono-md text-primary font-bold tabular-nums">$1.250.000</span>
+        </footer>
+      </section>
+    </main>
+
+    <!-- MODAL DE CONFLICTO -->
+    <dialog id="conflict-modal" class="rounded bg-surface-container-lowest border border-outline-variant shadow-lg w-[92vw] max-w-sm p-0">
+      <div class="px-gutter-md py-gutter-sm border-b border-outline-variant flex items-center justify-between">
+        <h3 class="font-headline text-title-md text-on-surface">Conflicto de edición</h3>
+        <button id="close-conflict-btn" type="button" class="text-on-surface-variant cursor-pointer"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <div class="p-gutter-md space-y-gutter-sm text-body-sm">
+        <p class="text-on-surface-variant">Celda <strong>MVyS · Google Ads (Gasto de corte)</strong> modificada simultáneamente:</p>
+        <div class="p-2 rounded-sm bg-surface-container-low border border-outline-variant flex justify-between">
+          <span>Tu valor (David Araya)</span><strong class="font-mono">$80.000</strong>
+        </div>
+        <div class="p-2 rounded-sm bg-success-container/40 border border-success/40 flex justify-between">
+          <span>Carla Muñoz (14:32)</span><strong class="font-mono">$85.000</strong>
+        </div>
+      </div>
+      <div class="px-gutter-md py-gutter-sm border-t border-outline-variant flex justify-end gap-2">
+        <button data-close-conflict type="button" class="h-8 px-3 rounded-sm border border-outline-variant font-body text-label-sm cursor-pointer">Conservar mío</button>
+        <button data-close-conflict type="button" class="h-8 px-3 rounded-sm bg-primary text-on-primary font-body text-label-sm cursor-pointer">Aceptar $85.000</button>
+      </div>
+    </dialog>
+
+    <!-- BARRA INFERIOR MÓVIL -->
+    <nav aria-label="Accesos rápidos" class="fixed bottom-0 inset-x-0 z-30 h-14 bg-surface-container-lowest border-t border-outline-variant flex items-center justify-around px-1">
+      <a href="../inicio-movil/InicioMovil.html" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">dashboard</span>
+        <span class="font-body text-[11px]">Inicio</span>
+      </a>
+      <a href="../planilla-de-gastos-movil/PlanillaDeGastosMovil.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-primary">
+        <span class="material-symbols-outlined text-[20px]">table_chart</span>
+        <span class="font-body text-[11px] font-semibold">Planilla</span>
+      </a>
+      <a href="../historial-de-gastos-movil/HistorialDeGastosMovil.html" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+        <span class="font-body text-[11px]">Historial</span>
+      </a>
+      <a href="../estadisticas-movil/EstadisticasMovil.html" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">monitoring</span>
+        <span class="font-body text-[11px]">Estadísticas</span>
+      </a>
+      <button id="bottom-more-btn" type="button" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-on-surface-variant cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">apps</span>
+        <span class="font-body text-[11px]">Más</span>
+      </button>
+    </nav>
+  </div>
+  <script>
+    (function () {
+      const drawer = document.getElementById('mobile-drawer');
+      const open = () => drawer.classList.remove('hidden');
+      const close = () => drawer.classList.add('hidden');
+      document.getElementById('mobile-menu-btn')?.addEventListener('click', open);
+      document.getElementById('bottom-more-btn')?.addEventListener('click', open);
+      document.getElementById('mobile-drawer-close')?.addEventListener('click', close);
+      document.getElementById('mobile-drawer-backdrop')?.addEventListener('click', close);
+      const modal = document.getElementById('conflict-modal');
+      document.getElementById('open-conflict-btn')?.addEventListener('click', () => modal?.showModal());
+      document.getElementById('close-conflict-btn')?.addEventListener('click', () => modal?.close());
+      document.querySelectorAll('[data-close-conflict]').forEach(b => b.addEventListener('click', () => modal?.close()));
+    })();
+  </script>
+
+
+</body></html>

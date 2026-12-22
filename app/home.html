@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/modules/theme.js?v=3"></script>
+<link rel="icon" type="image/svg+xml" href="/modules/clinimetrics.svg">
+<title>Inicio · CliniMetrics</title>
+<link rel="stylesheet" href="/modules/style.css">
+<link rel="stylesheet" href="/modules/stitch.css?v=5">
+<link rel="stylesheet" href="/modules/sheet.css?v=4">
+<link rel="stylesheet" href="/modules/views.css?v=6">
+<link rel="stylesheet" href="/modules/theme.css?v=2">
+<link rel="stylesheet" href="/modules/examples.css?v=1">
+<link rel="alternate" data-font media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap">
+<link rel="alternate" data-font media="print" onload="this.media='all';document.fonts.load('18px &quot;Material Symbols Outlined&quot;').then(f=>{if(f.length)document.documentElement.classList.add('symbols')})" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;display=block">
+<script>
+window.addEventListener("load",()=>{
+  for(const link of document.querySelectorAll("link[data-font]"))link.rel="stylesheet";
+},{once:true});
+</script>
+<body>
+<div id="shade" hidden></div>
+<aside id="sidebar">
+  <div class="brand"><img class="brandMark" src="/modules/clinimetrics.svg" alt="" width="32" height="32"><div>CliniMetrics<small>Gestión financiera</small></div><button id="dismiss" data-icon="close" aria-label="Cerrar menú"></button></div>
+  <nav aria-label="Principal"></nav>
+  <a id="examplesLink" href="?demo=1" target="_blank" rel="noopener" data-icon="table_chart" title="Ver ejemplos en otra pestaña">Ver ejemplos</a>
+  <footer><button id="identity"><span class="avatar"></span><span class="person"><b id="userName">Mi cuenta</b><small id="permission">Comprobando permisos</small></span></button>
+  <button id="logout" aria-label="Salir" title="Cerrar sesión" data-icon="logout"></button></footer>
+</aside>
+<main>
+<header>
+  <button id="menu" aria-expanded="false" aria-label="Menú" aria-controls="sidebar" data-icon="menu_open"></button><h1>Inicio</h1>
+  <div id="selectors"><select id="center" aria-label="Clínica"></select><input id="month" aria-label="Periodo" type="month" required></div>
+  <span id="connection">Conectando</span>
+  <button id="themeToggle" type="button" aria-label="Modo oscuro" aria-pressed="false">
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path class="moon" d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/>
+      <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+    </svg>
+  </button>
+  <button id="alerts" aria-label="Avisos" title="Avisos" data-icon="notifications"></button>
+  <button id="profile" class="avatar" aria-label="Perfil" title="Perfil"></button>
+</header>
+<div id="examplesBar" hidden>
+  <strong>Datos ficticios · Solo lectura</strong>
+  <select id="examplesCount" aria-label="Cantidad de gastos de ejemplo">
+    <option value="40">40 gastos hoy</option><option value="120">120 gastos hoy</option><option value="400">400 gastos hoy</option>
+  </select>
+  <a href="/">Salir de ejemplos</a>
+</div>
+<div id="workspace">
+<div class="titleRow"><div><h2 id="heading">Resumen general</h2><p id="message" role="status">Cargando…</p></div><div class="row" id="actions"></div></div>
+<div id="sheetFilters"></div>
+<div id="status" class="row"><span id="presence">Participantes pendientes</span><span id="sync">Sin cambios pendientes</span></div>
+<output id="notice" role="alert"></output>
+<div id="summary" hidden><article><span data-icon="fact_check" data-short="Corte">Gasto de corte</span><strong></strong></article><article><span data-icon="schedule">Por pagar</span><strong></strong></article><article><span data-icon="payments">Total del día</span><strong></strong></article></div>
+<dialog id="invites" hidden aria-labelledby="inviteTitle">
+<div class="dialogTitle"><h3 id="inviteTitle">Invitar nuevo usuario</h3><button type="button" id="closeInvite" data-icon="close" aria-label="Cerrar invitación"></button></div>
+<form id="invite">
+<div class="row">
+<label>Correo electrónico<input name="email" type="email" required maxlength="254"></label>
+<label>Rol<select name="role"><option value="viewer">Consulta</option><option value="editor">Editor</option><option value="admin">Administrador</option></select></label>
+</div>
+<fieldset><legend>Clínicas autorizadas</legend><div class="row" id="scope"></div></fieldset>
+<output id="inviteStatus" role="status"></output>
+<div class="row dialogActions"><button type="button" id="cancelInvite">Cancelar</button><button type="submit" class="primary">Enviar invitación</button></div>
+</form>
+</dialog>
+<section id="module" hidden></section>
+</div></main>
+<dialog id="standardDialog"><form method="dialog"><h2 id="title"></h2><p id="body"></p><div class="row"><button value="cancel">Cerrar</button><button id="confirm" value="ok">Confirmar</button></div></form></dialog>
+<script src="/modules/stitch.js?v=9"></script>
+<script defer src="/modules/catalog.js?v=5"></script>
+<script defer src="/modules/sync.js?v=6"></script>
+<script defer src="/modules/settings.js?v=2"></script>
+<script defer src="/modules/grid.js?v=4"></script>
+<script defer src="/modules/overview.js?v=6"></script>
+<script defer src="/modules/snw.js?v=5"></script>
+<script defer src="/modules/periods.js?v=5"></script>
+<script defer src="/modules/recurring.js?v=4"></script>
+<script defer src="/modules/reports.js?v=7"></script>
+<script defer src="/modules/mail.js?v=4"></script>
+<script defer src="/modules/budgets.js?v=6"></script>
+<script defer src="/modules/imports.js?v=4"></script>
+<script defer src="/modules/views.js?v=4"></script>
+<script defer src="/modules/sheet.js?v=5"></script>
+<script defer src="/modules/daily.js?v=9"></script>
+<script defer src="/modules/history.js?v=4"></script>
+<script>
+const demoMode=new URLSearchParams(location.search).get("demo")==="1";
+let examples;
+function apiFetch(...args){
+  if(demoMode)throw Error("Los ejemplos son de solo lectura.");
+  return fetch(...args);
+}
+const failedModules=[];
+window.addEventListener("error",event=>{
+  if(event.target instanceof HTMLScriptElement)failedModules.push(new URL(event.target.src).pathname.split("/").pop());
+},true);
+const $=s=>document.querySelector(s);
+const groups={
+  Principal:["Inicio","Planilla de gastos","Historial de gastos","Estadísticas","Reportes"],
+  Gestión:["Presupuestos","Importación histórica","Gastos recurrentes","Integraciones","Historial de cambios"],
+  Administración:["Usuarios e invitaciones","Clínicas y centros","Categorías","Correos automáticos","Configuración"]
+};
+const roles={admin:"Administrador",editor:"Editor",viewer:"Consulta"};
+const clp=new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP"});
+let profile, socket, generation=0, retry;
+// La conexión, los borradores y las escrituras siempre pertenecen a un centro real.
+let activeId="",preferredScope=null;
+const consolidatedViews=new Set(["dashboard","table_chart","receipt_long","monitoring","summarize","account_balance_wallet","hub"]);
+const allSelected=()=>center.value==="all";
+function populateCenters(){
+  const list=profile.centers;
+  if(!list.some(c=>String(c.id)===activeId))activeId=list.length?String(list[0].id):"";
+  center.replaceChildren(...list.map(c=>new Option(c.code,c.id)));
+  if(list.length)center.prepend(new Option("Todas las clínicas","all"));
+  center.value=activeId;
+}
+function applyScope(view){
+  const supported=consolidatedViews.has(view);
+  const option=center.querySelector('[value="all"]');
+  if(option)option.disabled=!supported;
+  const useAll=preferredScope??["table_chart","account_balance_wallet","hub"].includes(view);
+  center.value=supported&&useAll?"all":activeId;
+  center.title=supported?"Filtrar por clínica":"Esta sección requiere una clínica específica";
+}
+const center=$("#center"), month=$("#month"), modal=$("#standardDialog");
+function dialog(title,body,confirm=false){
+  $("#title").textContent=title; $("#body").textContent=body;
+  $("#confirm").hidden=!confirm; modal.returnValue="cancel"; modal.showModal();
+}
+function menu(open){
+  $("#shade").hidden=!open;
+  $("aside").classList.toggle("open",open);
+  $("#menu").setAttribute("aria-expanded",String(open));
+}
+$("#menu").onclick=()=>{
+  if(matchMedia("(max-width:850px)").matches)menu(!$("aside").classList.contains("open"));
+  else {
+    const narrow=document.body.classList.toggle("narrow");
+    $("#menu").setAttribute("aria-expanded",String(!narrow));
+  }
+};
+$("#shade").onclick=$("#dismiss").onclick=()=>menu(false);
+$("#identity").onclick=()=>$("#profile").click();
+matchMedia("(max-width:850px)").onchange=()=>menu(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
+for(const [group,items] of Object.entries(groups)){
+  const label=document.createElement("small");label.textContent=group;$("nav").append(label);
+  for(const item of items){
+    const a=document.createElement("a");a.textContent=item;a.title=item;a.dataset.icon=views[item][0];a.setAttribute("aria-label",item);a.href="#"+encodeURIComponent(item);
+    a.dataset.admin=String(group==="Administración"||["Historial de cambios","Gastos recurrentes","Importación histórica"].includes(item));
+    a.onclick=()=>menu(false);$("nav").append(a);
+  }
+}
+$("#logout").onclick=()=>dialog("Cerrar sesión","¿Quieres salir de CliniMetrics?",true);
+modal.onclose=async()=>{
+  if(modal.returnValue!=="ok")return;
+  try{const r=await apiFetch("/api/logout",{method:"POST"});if(!r.ok)throw Error();location.replace("/access")}
+  catch{$("#notice").textContent="No se pudo cerrar la sesión."}
+};
+$("#profile").onclick=()=>profile&&dialog(profile.name,profile.email+" · "+$("#permission").textContent);
+$("#alerts").onclick=async()=>{
+  const id=center.value,period=month.value,lines=[$("#notice").textContent].filter(Boolean);
+  if(id&&period)try{
+    const clinics=allSelected()?profile.centers:profile.centers.filter(c=>String(c.id)===id);
+    const results=await Promise.all(clinics.map(c=>get("centers/"+c.id+"/budgets?month="+period+"-01")));
+    if(id!==center.value||period!==month.value)return;
+    results.forEach((data,i)=>{
+      const prefix=clinics[i].code+" · ";
+      for(const item of data.items)if(item.alerts.length)lines.push(prefix+item.name+" · "+(item.span==="year"?"Anual":"Mensual")+" · "+item.alerts.join(" %, ")+" %");
+      lines.push(...data.warnings.map(w=>prefix+w));
+    });
+  }catch{lines.push("No se pudieron actualizar los avisos.")}
+  dialog("Avisos",lines.join("\n")||"Sin avisos pendientes.");
+};
+async function get(path){
+  if(demoMode)return examples.read(path);
+  const response=await apiFetch("/api/"+path,{cache:"no-store",headers:profile?{"X-CF-User":String(profile.id)}:{}});
+  if(response.status===401){location.replace("/access");throw Error("Sesión vencida")}
+  if(!response.ok)throw Error(response.status===403?"No tienes permiso para consultar este centro.":"No se pudieron cargar los datos.");
+  return (await response.json()).data;
+}
+// El WebSocket sigue a la clínica seleccionada. Revisar también las demás en el consolidado.
+let refreshingAll=false;
+setInterval(async()=>{
+  const refresh=$("#module").refreshAll;
+  if(demoMode||!refresh||refreshingAll||document.hidden)return;
+  refreshingAll=true;
+  try{await refresh()}
+  catch{if(refresh===$("#module").refreshAll)$("#notice").textContent="No se pudo actualizar el consolidado."}
+  finally{refreshingAll=false}
+},15000);
+function clearData(){
+  $("#sheetFilters").replaceChildren();
+  $("#sheetFilters").after($("#status"));
+  $("#sheetNav")?.remove();$("#scopeToggle")?.remove();
+
+  $(".titleRow>div").append($("#message"));
+  $(".dateNav")?.remove();
+  if($("#invites").open)$("#invites").close();
+  $("#module").refreshAll=null;
+  $("#module").dispose?.();$("#module").dispose=null;
+  $("#module").refresh=null;$("#module").hidden=true;$("#module").replaceChildren();
+  $("#actions").replaceChildren();$("#module").className="";
+  generation++;$("#summary").hidden=true;
+  for(const node of document.querySelectorAll("article strong"))node.textContent="";
+}
+async function render(){
+  clearData();
+  $("#invites").hidden=true;
+  const current=generation;
+  const chosen=profile?.centers.find(c=>String(c.id)===activeId);
+  if(!chosen){$("#message").textContent="No tienes centros asignados.";return}
+  $("#permission").textContent=roles[chosen.role];
+  const links=Array.from(document.querySelectorAll("nav a"));
+  const link=links.find(a=>a.hash===location.hash)||links[0];
+  for(const a of links){
+    a.hidden=a.dataset.admin==="true"&&chosen.role!=="admin";
+    a.toggleAttribute("aria-current",a===link);
+  }
+  $("h1").textContent=link.textContent;
+  document.title=(demoMode?"Ejemplos · ":"")+link.textContent+" · CliniMetrics";
+  document.body.dataset.view=views[link.textContent][0];
+  $("#examplesLink").href="?demo=1"+link.hash;
+  applyScope(document.body.dataset.view);
+  $("#heading").textContent=views[link.textContent][1];viewLayout(link.textContent);
+  $("#message").textContent="";
+  $("#status").hidden=link.textContent!=="Planilla de gastos";
+  if(!$("#status").hidden)$("#sync").textContent=demoMode?"Solo lectura":pending.size?"Cambios pendientes":"Todos los cambios guardados";
+  for(const label of document.querySelectorAll("nav small")){
+    label.hidden=label.textContent==="Administración"&&chosen.role!=="admin";
+  }
+  if(link.textContent==="Planilla de gastos")$("#summary").hidden=true;
+  if(link.hidden){$("#message").textContent="No tienes permiso para entrar a esta sección.";return}
+  if(link.textContent==="Importación histórica")return importsView(chosen,current).catch(e=>$("#message").textContent=e.message);
+  if(link.textContent==="Presupuestos")return budgetView(chosen,current).catch(e=>$("#message").textContent=e.message);
+  if(["Estadísticas","Reportes"].includes(link.textContent))return statsView(chosen,current,link.textContent==="Reportes").catch(e=>$("#message").textContent=e.message);
+  if(link.textContent==="Gastos recurrentes")return recurringView(chosen,current).catch(e=>$("#message").textContent=e.message);
+  if(link.textContent==="Correos automáticos")return mailView(chosen,current).catch(e=>$("#message").textContent=e.message);
+  if(link.textContent==="Integraciones")return snwPanel(chosen,current).catch(e=>$("#message").textContent=e.message);
+  if(link.textContent==="Historial de gastos")return ledger(chosen,current).catch(e=>$("#message").textContent=e.message);
+  if(link.textContent==="Historial de cambios")return historyView(chosen,current);
+  if(["Clínicas y centros","Categorías","Planilla de gastos"].includes(link.textContent)){
+    return moduleView(link.textContent,chosen,current);
+  }
+  if(link.textContent==="Usuarios e invitaciones"){
+    $("#message").textContent="El enlace vence en 48 horas y solo se puede utilizar una vez.";
+    $("#invites").hidden=false;
+    if(!demoMode)action("Invitar usuario","add",()=>{
+      $("#inviteStatus").textContent="";
+      $("#invites").showModal();
+    },true);
+    teamView(chosen,current);
+    $("#scope").replaceChildren();
+    for(const c of profile.centers.filter(c=>c.role==="admin")){
+      const label=document.createElement("label"),box=document.createElement("input");
+      box.type="checkbox";box.name="centers";box.value=c.id;box.checked=c.id===chosen.id;
+      label.append(box,c.code);$("#scope").append(label);
+    }
+    return;
+  }
+  if(link.textContent==="Configuración")return settingsView(chosen);
+  if(!month.value){$("#message").textContent="Selecciona un periodo.";return}
+  return dashboard(chosen,current).catch(e=>{if(current===generation)$("#message").textContent=e.message});
+}
+const cursors=new Map(),sequences=new Map();
+function orderedEvents(id,batch){
+  const seen=new Map(),result=[];
+  let gap=false;
+  for(const ev of [...batch].sort((a,b)=>a.id-b.id)){
+    const key=id+"/"+ev.period;
+    const old=seen.get(key)??sequences.get(key)??0;
+    if(ev.id<=(cursors.get(id)||0)||ev.seq<=old)continue;
+    if(ev.seq!==old+1)gap=true;
+    seen.set(key,ev.seq);result.push(ev);
+  }
+  return {seen,result,gap};
+}
+async function receive(ws,id,packet){
+  if(ws!==socket||activeId!==id)return;
+  const {seen,result,gap}=orderedEvents(id,packet.events);
+  if(!result.length)return;
+  if(gap)result.push({entity:"catalog"},{entity:"movement",period:month.value});
+  if(result.some(e=>e.entity==="centers"))await refreshCenters();
+  if(ws!==socket||activeId!==id)return;
+  const refresh=$("#module").refresh;
+  if(refresh)await refresh(result);
+  else if($("#invites").hidden||result.some(e=>e.entity==="centers"))await render();
+  for(const [key,seq] of seen)sequences.set(key,seq);
+  cursors.set(id,Math.max(...result.map(e=>e.id||0)));
+}
+function connect(){
+  if(demoMode){
+    $("#presence").textContent="Vista de ejemplo";
+    $("#connection").textContent="Demo";
+    return;
+  }
+  clearTimeout(retry);
+  if(socket)socket.close();
+  $("#presence").textContent="Sin participantes";
+  if(!activeId){$("#connection").textContent="Sin centro";return}
+  $("#connection").textContent="Conectando";
+  const ws=socket=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/api/centers/"+activeId+"/events?after="+(cursors.get(activeId)||0));
+  ws.onmessage=e=>{
+    if(ws!==socket)return;
+    $("#connection").textContent="En línea";
+    const packet=JSON.parse(e.data);
+    liveLocks=packet.locks||[];paintLocks();
+    if(!ws.synced){ws.synced=true;retryQueue(activeId)}
+    const people=$("#presence");people.replaceChildren();
+    for(const user of packet.presence){
+      const badge=node("span",user.name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase(),"collaborator");
+      badge.title=user.name;
+      badge.style.background=["#00467d","#0f766e","#6d28d9","#b45309"][people.childElementCount%4];
+      people.append(badge);
+    }
+    const count=packet.presence.length;
+    people.append(node("span",count+(count===1?" usuario activo":" usuarios activos"),"peopleCount"));
+    if(packet.events.length){
+      const id=activeId;
+      ws.queue=(ws.queue||Promise.resolve()).then(()=>receive(ws,id,packet)).catch(()=>{
+        if(ws===socket){
+          $("#notice").textContent="No se pudo actualizar la vista. Reconectando…";
+          ws.close();
+        }
+      });
+    }
+  };
+  ws.onclose=e=>{
+    if(ws!==socket)return;
+    $("#connection").textContent="Sin conexión";$("#presence").textContent="Sin participantes";
+    if(e.code===1008){
+      clearData();document.querySelectorAll("dialog[open]").forEach(box=>box.close());
+      $("#invites").hidden=true;$("#message").textContent="Acceso revocado o sesión vencida.";
+      $("#permission").textContent="Sin acceso";return;
+    }
+    state("Sin conexión · Se conservan los borradores");retry=setTimeout(connect,3000);
+  };
+}
+$("#cancelInvite").onclick=$("#closeInvite").onclick=()=>$("#invites").close();
+$("#invite").onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.target,values=new FormData(form);
+  const centers=values.getAll("centers").map(Number);
+  if(!centers.length){$("#inviteStatus").textContent="Selecciona una clínica.";return}
+  const button=form.querySelector("button[type=submit]");
+  const email=values.get("email"),role=values.get("role");
+  button.disabled=true;
+  $("#inviteStatus").textContent="Enviando invitación…";$("#notice").textContent="";
+  try{
+    const response=await apiFetch("/api/invitations",{method:"POST",headers:{"Content-Type":"application/json","X-CF-User":String(profile.id)},
+      body:JSON.stringify({email,role,centers})});
+    if(!response.ok)throw Error(({403:"Permisos insuficientes.",409:"La cuenta ya existe.",503:"Correo no disponible."})[response.status]||"No se pudo enviar la invitación.");
+    $("#invites").close();state("Invitación enviada");
+    if(!$("#invites").hidden)panel.refresh?.([]);
+    if(form.elements.email.value===email)form.elements.email.value="";
+  }catch(error){
+    $("#inviteStatus").textContent=error.message;
+    state("Invitación sin enviar");
+  }finally{button.disabled=false}
+};
+center.onchange=async()=>{
+  const next=center.value;
+  preferredScope=next==="all";
+  if(preferredScope||next===activeId)return render();
+  if(!profile.centers.some(c=>String(c.id)===next))return;
+  activeId=next;
+  clearData();
+  try{await recover(next)}catch{}
+  if(activeId===next){connect();render()}
+};
+month.onchange=render;
+window.onhashchange=render;
+window.addEventListener("DOMContentLoaded",async()=>{
+  try{
+    if(failedModules.length||typeof views==="undefined"||typeof moduleView!=="function"||typeof daily!=="function"||typeof historyView!=="function"){
+      $("#message").textContent="No se cargaron los módulos. Reinicia el servidor y actualiza la página. "+failedModules.join(", ");
+      return;
+    }
+    if(demoMode){
+      examples=await import("/modules/examples.js?v=2");
+      examples.setup();
+    }
+    profile=await get("me");
+    loadPreferences();
+    $("#userName").textContent=profile.name;
+    for(const badge of document.querySelectorAll(".avatar"))badge.textContent=profile.name.split(/\s+/).slice(0,2).map(v=>v[0]).join("").toUpperCase();
+    $("#connection").dataset.state="connecting";
+    new MutationObserver(()=>$("#connection").dataset.state=$("#connection").textContent==="En línea"?"online":"offline").observe($("#connection"),{childList:true});
+    if(!profile.centers.length)$("#status").hidden=true;
+    month.value=(await get("health")).date.slice(0,7);
+    populateCenters();
+    if(activeId)try{await recover(activeId)}catch{}
+    connect();render();
+  }catch(e){$("#message").textContent=e.message}
+});
+</script>
+</html>

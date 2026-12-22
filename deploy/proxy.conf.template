@@ -1,0 +1,8 @@
+# Incluir en un VirtualHost dedicado con TLS y mod_proxy_http con soporte de Upgrade.
+ProxyRequests Off
+ProxyPreserveHost On
+RequestHeader unset X-Forwarded-For
+RequestHeader set X-Forwarded-Proto "https"
+LimitRequestBody 2097152
+ProxyPass "/" "http://127.0.0.1:BACKEND_PORT/" upgrade=websocket retry=0
+ProxyPassReverse "/" "http://127.0.0.1:BACKEND_PORT/"

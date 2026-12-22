@@ -1,0 +1,61 @@
+import os
+import secrets
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from app.main import create_app
+from app.configuration import seed, runtime, dpapi
+from app.database import Settings, connect
+
+
+def verify_configuration(cfg):
+    assert cfg.env == "test" and cfg.db_name == "cf_test"
+    with patch.dict(os.environ, {"CF_SMTP_HOST":"smtp.example.invalid","CF_PUBLIC_URL":cfg.public_url},clear=True):
+        seed(cfg)
+    admin = TestClient(create_app(cfg))
+    other = TestClient(create_app(cfg))
+    for client,email,pwd in [(admin,"test","SoloPrueba_1024"),(other,"editor","Edicion_Prueba_123")]:
+        assert client.post("/api/login",json=dict(email=email+"@example.invalid",password=pwd)).is_success
+    assert other.get("/api/settings").status_code==403
+    prefs = dict(theme="dark",compact=True)
+    assert other.put("/api/me/preferences",json=prefs).is_success
+    assert other.get("/api/me").json()["data"]["preferences"]==prefs
+    assert admin.get("/api/me").json()["data"]["preferences"]!=prefs
+    assert other.put("/api/me/preferences",json=dict(prefs,user_id=1)).status_code==422
+    settings = admin.get("/api/settings").json()["data"]
+    assert settings["smtp_host"]=="smtp.example.invalid"
+    del settings["has_token"],settings["has_password"]
+    assert other.put("/api/settings",json=settings).status_code==403
+    secret=secrets.token_hex(24)
+    try:
+        assert dpapi(dpapi(b"test"),True)==b"test"
+        protection=dpapi
+        print("OK: DPAPI de la cuenta actual")
+    except RuntimeError:
+        store={}
+        def protection(value,decrypt=False):
+            if decrypt:
+                return store[value]
+            key=secrets.token_bytes(32)
+            store[key]=value
+            return key
+        print("DPAPI no disponible en esta cuenta de pruebas. Protector simulado.")
+    with patch("app.configuration.dpapi",side_effect=protection):
+        changed=dict(settings,smtp_password=secret,snw_token=secret,reports_enabled=True,snw_actor=1)
+        response=admin.put("/api/settings",json=changed)
+        assert response.is_success and secret not in response.text,response.status_code
+        assert admin.put("/api/settings",json=settings).status_code==409
+        assert secret not in admin.get("/api/settings").text
+        with connect(cfg) as db,db.cursor() as cur:
+            cur.execute("SELECT smtp_password,snw_token FROM app_settings")
+            assert all(secret.encode() not in v for v in cur.fetchone())
+        with patch.dict(os.environ, {"CF_SMTP_HOST":"ignored.invalid"},clear=True):
+            seed(cfg)
+            assert Settings.from_env().smtp_host!="ignored.invalid"
+        loaded=runtime(cfg)
+        assert loaded.smtp_host=="smtp.example.invalid" and loaded.reports_enabled
+        assert loaded.smtp_password.get_secret_value()==secret==loaded.snw_token.get_secret_value()
+        settings["version"]+=1
+        assert admin.put("/api/settings",json=dict(settings,smtp_host="other.invalid")).status_code==409
+        assert admin.put("/api/settings",json=dict(settings,clear_password=True,clear_token=True)).is_success
+        assert not runtime(cfg).smtp_password.get_secret_value()
+    print("OK: preferencias por usuario, permisos, configuración compartida y persistencia")
