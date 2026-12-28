@@ -91,7 +91,8 @@ def routes(cfg):
                  JOIN categories k ON k.id=m.category_id JOIN channels h ON h.id=m.channel_id
                  WHERE m.center_id=a.center_id AND m.status='active' AND h.whatsapp_api
                  AND m.effective_date BETWEEN r.start_day AND r.end_day
-                 AND ((a.system_code='SNW' AND m.origin='snw') OR (a.system_code='CRM' AND k.code='crm')))
+                 AND ((a.system_code='SNW' AND (m.origin='snw' OR (m.origin='meta' AND k.snw_only)))
+                      OR (a.system_code='CRM' AND k.code='crm')))
                 FROM meta_receipts r LEFT JOIN meta_accounts a ON a.waba=r.waba
                 LEFT JOIN centers c ON c.id=a.center_id
                 WHERE (%s IS NULL OR (r.received>=%s AND r.received<%s))

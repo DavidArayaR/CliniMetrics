@@ -251,7 +251,12 @@ El arranque normal con `.\iniciar.ps1` comprueba las migraciones y carga la conf
 2. Accede como administrador global a Configuración → Meta API. Usa HTTPS o desarrollo local. Desactiva la inspección de solicitudes de tu túnel antes de introducir secretos. No guardes el token en Git ni en el navegador. Para reemplazarlo, introduce el nuevo y guarda. El campo vacío conserva el anterior. Eliminarlo detiene las consultas locales, sin revocar el permiso en Meta.
 3. Guarda el token de usuario del sistema con acceso a las cuentas y permiso `whatsapp_business_management`. La versión inicial es `v27.0`. Los WABA ID se mantienen como texto y se asocian a clínica y sistema. Estas asociaciones son compartidas con los recibos de Gmail. No se requieren los números de teléfono ni el identificador del portafolio para consultar directamente una cuenta completa.
 4. Selecciona hasta 31 días y pulsa Probar conexiones. El servidor consulta `id,currency` y `pricing_analytics` con costo y volumen por WABA. Muestra los importes en su moneda original, sin agregar IVA ni convertir divisas. Una cuenta que responde sin datos se distingue de una cuenta sin permisos.
-5. Para comprobar el consumo del día actual de Chile cada hora, marca Consultar costos cada hora y guarda. La primera consulta empieza dentro de un minuto con el servidor activo. Vuelve a entrar en Configuración para ver la última lectura automática. La prueba manual no cambia el horario. Se conserva únicamente la última lectura programada. Ninguna de las consultas crea gastos, confirma pagos ni reemplaza la integración SNW.
+5. Marca «Actualizar la planilla cada hora» y pulsa «Guardar Meta API». Si la consulta horaria ya estaba activa, también escribirá gastos al reiniciar con esta versión. El servidor revisa hoy y ayer según la hora de Chile. La primera consulta vence dentro de un minuto si no hay una lectura reciente.
+6. Para recuperar otras fechas, selecciona un intervalo de hasta 31 días y pulsa «Actualizar planilla». «Probar conexiones» solo consulta. Ninguna acción manual cambia el horario automático.
+
+Cada WABA genera como máximo una fila de Meta API por día. El consumo en CLP se redondea a pesos y se registra en «Por pagar», descontando lo ya pagado, sin añadir IVA. Una nueva consulta actualiza el acumulado y conserva «Pagado». El consumo no confirma un cargo bancario.
+
+Revisa el detalle de la sincronización si faltan filas. Se omiten otras monedas, períodos cerrados, gastos confirmados y conflictos con otra fuente para la misma clínica, fecha, categoría y canal. Si SNW ya registró el consumo, se conserva esa fila. Si Meta llegó primero, el envío de SNW queda para revisión.
 
 ## Recibos de WhatsApp en Gmail
 

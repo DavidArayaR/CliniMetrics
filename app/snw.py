@@ -79,6 +79,11 @@ def ingest(cfg,item):
                 return defer("REVIEW_REQUIRED")
         if lock_period(cur,center,period)=="closed":
             return defer("PERIOD_CLOSED")
+        cur.execute("""SELECT m.id FROM movements m JOIN categories k ON k.id=m.category_id
+                       WHERE m.center_id=%s AND m.effective_date=%s AND m.status='active'
+                       AND m.origin='meta' AND k.snw_only LIMIT 1 FOR UPDATE""",(center,item.effective_date))
+        if cur.fetchone():
+            return defer("REVIEW_REQUIRED")
         cur.execute("""SELECT k.id,h.id,k.name,h.name FROM catalog a JOIN categories k ON k.id=a.category_id
                        JOIN channels h ON h.id=a.channel_id WHERE a.center_id=%s AND a.active AND k.active
                        AND h.active AND k.snw_only AND h.whatsapp_api""",(center,))

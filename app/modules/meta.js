@@ -24,13 +24,20 @@ async function metaSettings(root,gmail){
     KEY:"No se pudo leer el token",
     FORMAT:"Respuesta incompleta de Meta"
   };
+  const outcomes={
+    CREATED:"Nuevo gasto",UPDATED:"Actualizado",UNCHANGED:"Sin cambios",ZERO:"Sin cargo",
+    NOT_CLP:"Moneda distinta de CLP",CATALOG:"Revisa la categoría y el canal",
+    NO_ADMIN:"Revisa los permisos del administrador",CLOSED:"Período cerrado",
+    OVERLAP:"Ya hay gastos de otra fuente para este día",REVIEW:"Revisar importe o asociación",
+    MAPPING:"Cambió la cuenta vinculada",AMOUNT:"Importe fuera de rango"
+  };
   const form=node("form"),fields=node("div",null,"metaControls");
   form.autocomplete="off";
   const token=control(form,"Token del usuario del sistema","meta_token","password");
   token.autocomplete="new-password";token.maxLength=4096;
   const version=control(fields,"Versión de Graph API","meta_version");
   version.required=true;version.pattern="v[1-9][0-9]{0,2}\\.[0-9]{1,2}";
-  const hourly=control(fields,"Consultar costos cada hora","meta_enabled","checkbox",false);
+  const hourly=control(fields,"Actualizar la planilla cada hora","meta_enabled","checkbox",false);
   const clear=control(fields,"Eliminar token guardado","meta_clear","checkbox",false);
   const save=node("button","Guardar Meta API","primary"),summary=node("p");
   form.append(fields,save,summary,status);
@@ -43,7 +50,8 @@ async function metaSettings(root,gmail){
   start.max=end.max=date;start.min="1971-01-01";
   start.oninput=()=>{end.min=start.value;if(end.value<start.value)end.value=start.value};
   const test=node("button","Probar conexiones");
-  query.append(test);
+  const sync=node("button","Actualizar planilla","primary");
+  query.append(test,sync);
   const add=node("form",null,"metaControls"),mappingStatus=node("p");
   mappingStatus.setAttribute("role","status");
   const waba=control(add,"WABA ID","waba");
@@ -54,7 +62,7 @@ async function metaSettings(root,gmail){
   const system=control(add,"Sistema","system","select");
   for(const name of ["CRM","SNW"])system.add(new Option(name,name));
   add.append(node("button","Vincular cuenta"));
-  root.append(node("p","Usa un token con whatsapp_business_management y acceso a cada WABA. El servidor consulta el costo y el volumen de mensajes. Estas consultas no modifican la planilla."),
+  root.append(node("p","La actualización horaria revisa hoy y ayer en Chile. Registra el costo diario de cada cuenta en Por pagar, solo en CLP y sin agregar IVA. Probar conexiones solo consulta. Actualizar planilla aplica el intervalo seleccionado."),
     form,node("h3","Cuentas del portafolio"),node("p","Las asociaciones también clasifican los recibos de Gmail. Se consulta la cuenta completa en su moneda original."),
     query,resultLabel,list,add,mappingStatus);
   function render(result){
@@ -70,6 +78,16 @@ async function metaSettings(root,gmail){
       }else if(row){
         const value=row.cost===null?"Sin datos":new Intl.NumberFormat("es-CL",{maximumFractionDigits:10}).format(row.cost)+" "+row.currency+" · "+row.volume+" mensajes";
         output.textContent="Conectada · "+value;
+        if(row.issue)output.append(node("small",outcomes[row.issue]));
+        if(row.changes){
+          const entries=Object.entries(row.changes);
+          const details=node("details");
+          const modified=entries.filter(([,state])=>["CREATED","UPDATED"].includes(state)).length;
+          const pending=entries.filter(([,state])=>!["CREATED","UPDATED","UNCHANGED","ZERO"].includes(state)).length;
+          details.append(node("summary",modified+" cambios · "+pending+" por revisar"));
+          for(const [day,state] of entries)details.append(node("small",day+" · "+outcomes[state]));
+          output.append(details);
+        }
       }else output.textContent="Sin probar";
       line.append(label,output,button("Desvincular",()=>{
         if(confirm("¿Desvincular "+account.clinic+" · "+account.system+"? Sus recibos quedarán sin clasificar."))changeAccount("/"+account.waba,"DELETE",{});
@@ -113,10 +131,13 @@ async function metaSettings(root,gmail){
     if(!data.has_token||token.value||version.value!==data.api_version||clear.checked){
       status.textContent="Guarda el token y la versión antes de probar las conexiones.";return;
     }
+    const write=e.submitter===sync;
     perform(status,async()=>{
-      const result=await requestJSON("meta/test","POST",{start:start.value,end:end.value});
+      const result=await requestJSON(write?"meta/sync":"meta/test","POST",{start:start.value,end:end.value});
       render(result);
-      status.textContent=result.rows.filter(r=>!r.error).length+" de "+result.rows.length+" conexiones correctas.";
+      const changes=result.rows.flatMap(r=>Object.values(r.changes||{}));
+      status.textContent=write?"Gastos nuevos "+changes.filter(k=>k==="CREATED").length+" · Actualizados "+changes.filter(k=>k==="UPDATED").length+". Revisa el detalle por cuenta.":
+        result.rows.filter(r=>!r.error).length+" de "+result.rows.length+" conexiones correctas.";
     });
   };
   function changeAccount(path,method,payload){

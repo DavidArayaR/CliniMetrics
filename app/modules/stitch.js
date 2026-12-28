@@ -329,7 +329,7 @@ function mobileRows(table){
 
 function displayCode(value){
   const names={
-    manual:"Manual",import:"Importación",recurring:"Recurrente",snw:"SNW",admin:"Administración",
+    manual:"Manual",import:"Importación",recurring:"Recurrente",snw:"SNW",meta:"Meta API",admin:"Administración",
     catalog:"Catálogo",categories:"Categorías",channels:"Canales",subcategories:"Subcategorías",
     centers:"Clínicas",schedule:"Programación",movement:"Movimiento",invitation:"Invitación",
     membership:"Acceso",period:"Periodo",note:"Nota",budget:"Presupuesto",recurrence:"Recurrencia",

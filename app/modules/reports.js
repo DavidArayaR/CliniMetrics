@@ -48,7 +48,7 @@ async function statsView(chosen,current,downloads){
   const start=control(form,"Desde","start","date"),end=control(form,"Hasta","end","date");
   const cat=control(form,"Categoría","category","select");options(cat,data.categories,"Todas");
   const origin=control(form,"Origen","origin","select");
-  for(const [id,name] of Object.entries({"":"Todos",manual:"Manual",snw:"SNW",recurring:"Recurrente",import:"Importado"}))origin.add(new Option(name,id));
+  for(const [id,name] of Object.entries({"":"Todos",manual:"Manual",snw:"SNW",meta:"Meta API",recurring:"Recurrente",import:"Importado"}))origin.add(new Option(name,id));
   const status=control(form,"Estado","status","select");
   status.add(new Option("Vigente","active"));status.add(new Option("Anulado","void"));
   const all=allSelected();

@@ -1,4 +1,4 @@
-"""Consulta de costos de WhatsApp Business, independiente de movimientos y recibos."""
+"""Prueba de acceso y sincronización de costos diarios de WhatsApp Business."""
 import asyncio
 import json
 import logging
@@ -18,6 +18,7 @@ from .expenses import Conflict
 from .gmail import received_bounds
 from .gmail_sync import GmailError, vault
 from .settings_api import administrator
+from .meta_movements import apply_results
 
 
 class Options(BaseModel):
@@ -72,7 +73,7 @@ def graph(client, path, params):
     return body
 
 
-def read_account(client, account, start, end):
+def read_account(client, account, start, end, *, daily=False):
     try:
         waba = account["waba"]
         if not re.fullmatch(r"[0-9]{5,32}",waba):
@@ -81,7 +82,9 @@ def read_account(client, account, start, end):
         currency = profile.get("currency","")
         if str(profile["id"])!=waba or not re.fullmatch("[A-Z]{3}",currency):
             raise MetaError("CURRENCY")
-        params = dict(start=start,end=end,granularity="DAILY",metric_types='["COST","VOLUME"]')
+        params = dict(start=start,end=end,granularity="HALF_HOUR" if daily else "DAILY",
+                      metric_types='["COST","VOLUME"]')
+        days = {}
         total = Decimal(0)
         volume = points = 0
         for _ in range(20):
@@ -92,6 +95,14 @@ def read_account(client, account, start, end):
                     messages = int(point["volume"])
                     if not cost.is_finite() or not 0<=cost<=10**20 or messages<0:
                         raise MetaError("FORMAT")
+                    if daily:
+                        timestamp=int(point["start"])
+                        if not start<=timestamp<end:
+                            continue
+                        day=datetime.fromtimestamp(timestamp,ZoneInfo("America/Santiago")).date().isoformat()
+                        value=days.setdefault(day,dict(cost=Decimal(0),volume=0))
+                        value["cost"]+=cost
+                        value["volume"]+=messages
                     total += cost
                     volume += messages
                     points += 1
@@ -105,7 +116,12 @@ def read_account(client, account, start, end):
             params["after"] = cursor
         else:
             raise MetaError("LIMIT")
-        return dict(**account,currency=currency,cost=str(total) if points else None,volume=volume)
+        result=dict(**account,currency=currency,cost=str(total) if points else None,volume=volume)
+        if daily:
+            for value in days.values():
+                value["cost"]=str(value["cost"])
+            result["days"]=days
+        return result
     except MetaError as exc:
         error = str(exc)
     except httpx.HTTPError:
@@ -115,22 +131,23 @@ def read_account(client, account, start, end):
     return dict(**account,error=error)
 
 
-def consult(cfg, query=None):
+def consult(cfg, query=None, *, sync_actor=None):
     automatic = query is None
+    write = automatic or sync_actor is not None
     with connect(cfg) as db, db.cursor() as cur:
         cur.execute("SELECT GET_LOCK(CONCAT('meta:',LEFT(SHA2(DATABASE(),256),48)),0)")
         if cur.fetchone()[0]!=1:
             raise Conflict("META_BUSY")
         cur.execute("""SELECT version,api_version,access_token,enabled,
-                       next_sync IS NULL OR next_sync<=UTC_TIMESTAMP() FROM meta_api_settings WHERE id=1""")
-        revision,api,secret,enabled,due = cur.fetchone()
+                       next_sync IS NULL OR next_sync<=UTC_TIMESTAMP(),updated_by FROM meta_api_settings WHERE id=1""")
+        revision,api,secret,enabled,due,owner = cur.fetchone()
         if automatic and not (enabled and due):
             return
         if not secret:
             raise Conflict("META_TOKEN")
         if automatic:
             today = datetime.now(ZoneInfo("America/Santiago")).date()
-            query = Query(start=today,end=today)
+            query = Query(start=today-timedelta(days=1),end=today)
         start,end = received_bounds(query.start,query.end)
         if (query.end-query.start).days>=31:
             raise Conflict("META_RANGE")
@@ -144,16 +161,22 @@ def consult(cfg, query=None):
                               trust_env=False,follow_redirects=False,
                               headers={"Authorization":"Bearer "+token}) as client:
                 with ThreadPoolExecutor(max_workers=6) as pool:
-                    rows = list(pool.map(lambda a:read_account(client,a,start,end),selected))
+                    rows = list(pool.map(lambda a:read_account(client,a,start,end,daily=write),selected))
         except GmailError:
             if not automatic:
                 raise Conflict("META_KEY") from None
             rows = [dict(**a,error="KEY") for a in selected]
         result = dict(start=query.start.isoformat(),end=query.end.isoformat(),rows=rows)
+        if write:
+            cur.execute("SELECT version FROM meta_api_settings WHERE id=1 FOR UPDATE")
+            if cur.fetchone()[0]!=revision:
+                raise Conflict("STALE_VERSION")
+            apply_results(cur,owner if automatic else sync_actor,rows)
         if automatic:
             cur.execute("""UPDATE meta_api_settings SET last_result=%s,last_sync=UTC_TIMESTAMP(),
                 next_sync=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 HOUR) WHERE id=1 AND version=%s AND enabled""",
                 (json.dumps(result),revision))
+        if write:
             db.commit()
         return result
 
@@ -212,5 +235,11 @@ def routes(cfg):
         with connect(cfg) as db,db.cursor() as cur:
             administrator(cur,request)
         return ok(consult(cfg,body))
+
+    @router.post("/sync")
+    def sync(request: Request, body: Query):
+        with connect(cfg) as db,db.cursor() as cur:
+            actor=administrator(cur,request)
+        return ok(consult(cfg,body,sync_actor=actor))
 
     return router

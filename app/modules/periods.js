@@ -53,7 +53,7 @@ async function ledger(chosen,current){
     new Date(Date.UTC(+date.slice(0,4),+date.slice(5,7),0)).toISOString().slice(0,10));
   const category=control(filters,"Categoría","category");
   const origin=control(filters,"Origen","origin","select");
-  for(const [k,v] of Object.entries({"":"Todos",manual:"Manual",snw:"SNW",recurring:"Recurrente",import:"Importado"}))origin.add(new Option(v,k));
+  for(const [k,v] of Object.entries({"":"Todos",manual:"Manual",snw:"SNW",meta:"Meta API",recurring:"Recurrente",import:"Importado"}))origin.add(new Option(v,k));
   const author=control(filters,"Responsable","user"),description=control(filters,"Descripción","description");
   const status=control(filters,"Estado","status","select");
   for(const [k,v] of Object.entries({"":"Todos",active:"Vigente",void:"Anulado"}))status.add(new Option(v,k));

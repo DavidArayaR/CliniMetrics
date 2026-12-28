@@ -88,7 +88,7 @@ function rowActions(line,row,grid,inline){
 }
 function sheetLabel(line,r){
   const name=[r.labels[0],r.labels[1],r.labels[3]].filter(Boolean).join(" - ");
-  const state=r.status==="void"?"Anulado":r.origin==="snw"?"Automático SNW":r.origin==="recurring"?"Recurrente":r.origin==="import"?"Importado":"Confirmado";
+  const state=r.status==="void"?"Anulado":r.origin==="meta"?"Meta API":r.origin==="snw"?"Automático SNW":r.origin==="recurring"?"Recurrente":r.origin==="import"?"Importado":"Confirmado";
   const signature=[name,state,r.date,r.clinic.code].join("/");
   if(line.dataset.name===signature)return;
   line.dataset.name=signature;line.dataset.code=r.clinic.code;
