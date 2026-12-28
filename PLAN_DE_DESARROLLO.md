@@ -305,6 +305,8 @@ Migración 005 en XAMPP. El registro de cambios funciona como cola persistente. 
 
 ### Fase 6 — Planilla colaborativa
 
+**28 de diciembre de 2026**. En Registrar gasto, Gasto de corte y Por pagar muestran el símbolo de peso y separadores de miles al escribir. Los borradores y la API conservan los importes enteros. Se verificaron en Edge el ingreso de cero, montos grandes, edición junto a los puntos y la persistencia de ambos valores en MariaDB temporal. Pasaron las 15 pruebas unitarias.
+
 **Revisión de la planilla · 18/12/2026 · Codex**
 
 Se corrigió el orden de los controles según las dos plantillas de Planilla de gastos. Los filtros van antes de los tres importes y el alta se abre en una ventana. La tabla incluye etiquetas de clínica, acciones por fila según permisos, porcentajes y total consolidado visible. Debajo se muestran distribución por clínica y notas de la clínica activa. En móvil cada gasto agrupa corte, por pagar y total. La navegación inferior incluye el acceso al menú completo.

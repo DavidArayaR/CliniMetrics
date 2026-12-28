@@ -7,6 +7,38 @@ function restore(select,value){
   }
   select.value=value;
 }
+function expenseAmount(el){
+  el.required=true;
+  el.inputMode="numeric";
+  el.placeholder=clp.format(0);
+  const digits=s=>s.replace(/\D/g,"");
+  function format(event){
+    const text=el.value;
+    const raw=digits(text).replace(/^0+(?=\d)/,"");
+    const pasted=!event||event.inputType==="insertFromPaste"||event.inputType==="insertFromDrop"||event.data?.length>1;
+    const valid=/^\s*\$?\s*[\d.]*\s*$/.test(text)&&raw.length<=19
+      &&(!pasted||!text.includes(".")||/^\s*\$?\s*\d{1,3}(\.\d{3})+\s*$/.test(text));
+    el.setCustomValidity(valid?"":"Ingresa pesos enteros sin decimales, con un máximo de 19 dígitos.");
+    if(!valid){
+      el.dataset.amount=text;
+      return;
+    }
+    el.dataset.amount=raw;
+    const right=digits(text.slice(el.selectionStart)).length;
+    el.value=raw?clp.format(BigInt(raw)):"";
+    let pos=el.value.length;
+    for(let n=0;pos>0&&n<right;)if(/\d/.test(el.value[--pos]))n++;
+    el.setSelectionRange(pos,pos);
+  }
+  el.onbeforeinput=e=>{
+    const pos=el.selectionStart;
+    if(pos!==el.selectionEnd)return;
+    if(e.inputType==="deleteContentBackward"&&el.value[pos-1]===".")el.setSelectionRange(pos-2,pos);
+    if(e.inputType==="deleteContentForward"&&el.value[pos]===".")el.setSelectionRange(pos,pos+2);
+  };
+  el.oninput=format;
+  format();
+}
 function expenseForm(data,chosen,day,clinic){
   const key=chosen?[profile.id,chosen.id,day].join("/"):null;
   const draft={...(drafts.get(key)||{})};
@@ -29,8 +61,7 @@ function expenseForm(data,chosen,day,clinic){
   }
   populate();restore(channel,draft.channel_id);restore(sub,draft.subcategory_id);
   for(const [name,label] of [["cut_amount","Gasto de corte"],["payable","Por pagar"]]){
-    const el=control(fields,label,name,"text",draft[name]||"");
-    el.required=true;el.inputMode="numeric";el.pattern="0|[1-9][0-9]{0,18}";
+    expenseAmount(control(fields,label,name,"text",draft[name]??""));
   }
   control(fields,"Descripción","description","text",draft.description||"").maxLength=2000;
   const save=node("button","Guardar gasto","primary"),warning=node("p");
@@ -57,7 +88,7 @@ function expenseForm(data,chosen,day,clinic){
     warning.textContent=stale?"El catálogo cambió. Conservamos tu borrador. Revisa las opciones desactivadas.":"";
   }
   function remember(){
-    for(const el of fields.querySelectorAll("select,input"))draft[el.name]=el.value;
+    for(const el of fields.querySelectorAll("select,input"))draft[el.name]=el.dataset.amount??el.value;
     draft.operation_id=crypto.randomUUID();
     const id=draft.operation_id;
     state("Guardando borrador local…");

@@ -93,8 +93,17 @@ const url=backend.replace("127.0.0.1","localhost");
         await clinic.selectOption("1");
         await page.selectOption("[name=category_id]","1");
         await page.selectOption("[name=channel_id]","1");
-        await page.fill(".expenseModal [name=cut_amount]","317");
-        await page.fill(".expenseModal [name=payable]","0");
+        const cut=page.locator(".expenseModal [name=cut_amount]");
+        const payable=page.locator(".expenseModal [name=payable]");
+        await cut.fill("9007199254740993");
+        assert.equal(await cut.inputValue(),"$9.007.199.254.740.993");
+        await cut.fill("");
+        await cut.pressSequentially("317000");
+        assert.equal(await cut.inputValue(),"$317.000");
+        await payable.fill("0");
+        assert.equal(await payable.inputValue(),"$0");
+        await payable.fill("$1.250.000");
+        assert.equal(await payable.inputValue(),"$1.250.000");
         await page.fill(".expenseModal [name=description]","Prueba destino");
         await page.getByRole("button",{name:"Guardar gasto"}).click();
         await page.locator("#daily tbody tr").filter({hasText:"317"}).first().waitFor();
@@ -102,6 +111,11 @@ const url=backend.replace("127.0.0.1","localhost");
         for(const id of [1,2]){
           const rows=await (await page.request.get(url+"/api/centers/"+id+"/movements?day=2026-11-19")).json();
           assert.equal(rows.data.filter(r=>r.description==="Prueba destino").length,id===1?1:0);
+          if(id===1){
+            const expense=rows.data.find(r=>r.description==="Prueba destino");
+            assert.equal(String(expense.cut_amount),"317000");
+            assert.equal(String(expense.payable),"1250000");
+          }
         }
         assert.equal(await page.locator("#permission").textContent(),"Administrador");
       }
