@@ -1,4 +1,8 @@
 import logging
+from contextlib import asynccontextmanager, suppress
+import asyncio
+from .gmail import routes as gmail_routes
+from .gmail_sync import poll
 from datetime import datetime
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -47,13 +51,34 @@ class WebAssets(StaticFiles):
         return response
 
 
+def redact_callback(record):
+    if isinstance(record.args,tuple) and len(record.args)==5 and str(record.args[2]).startswith("/api/gmail/callback?"):
+        record.args=(*record.args[:2],"/api/gmail/callback",*record.args[3:])
+    return True
+
+
+logging.getLogger("uvicorn.access").addFilter(redact_callback)
+
+
 def create_app(cfg):
-    api = FastAPI(title="CliniMetrics",openapi_url=None if cfg.env=="production" else "/openapi.json")
+    @asynccontextmanager
+    async def lifespan(app):
+        worker = asyncio.create_task(poll(cfg)) if cfg.env!="test" and cfg.db_password.get_secret_value() else None
+        try:
+            yield
+        finally:
+            if worker:
+                worker.cancel()
+                with suppress(asyncio.CancelledError):
+                    await worker
+
+    api = FastAPI(title="CliniMetrics",lifespan=lifespan,openapi_url=None if cfg.env=="production" else "/openapi.json")
     api.add_middleware(AccessControl,cfg=cfg)
 
     api.mount("/modules",WebAssets(directory=ROOT/"app"/"modules"))
     api.include_router(routes(cfg))
     api.include_router(settings_routes(cfg))
+    api.include_router(gmail_routes(cfg))
     api.include_router(import_routes(cfg))
     api.include_router(budget_routes(cfg))
     api.include_router(schedule_routes(cfg))

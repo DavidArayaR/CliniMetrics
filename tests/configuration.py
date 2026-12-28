@@ -17,6 +17,8 @@ def verify_configuration(cfg):
     for client,email,pwd in [(admin,"test","SoloPrueba_1024"),(other,"editor","Edicion_Prueba_123")]:
         assert client.post("/api/login",json=dict(email=email+"@example.invalid",password=pwd)).is_success
     assert other.get("/api/settings").status_code==403
+    from tests.test_gmail import verify_gmail
+    verify_gmail(cfg,admin,other)
     prefs = dict(theme="dark",compact=True)
     assert other.put("/api/me/preferences",json=prefs).is_success
     assert other.get("/api/me").json()["data"]["preferences"]==prefs

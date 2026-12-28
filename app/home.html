@@ -11,6 +11,16 @@
 <link rel="stylesheet" href="/modules/views.css?v=6">
 <link rel="stylesheet" href="/modules/theme.css?v=2">
 <link rel="stylesheet" href="/modules/examples.css?v=1">
+<style>
+.metaSettings{min-width:0;overflow-wrap:anywhere;grid-column:1/-1}
+.metaSettings h3{margin:22px 0 10px}
+.metaSettings p{margin:8px 0}
+.metaControls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
+.metaControls label,.metaControls input{max-width:100%;min-width:0}
+.metaSettings article{padding:16px;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+#alerts.metaPending{position:relative}
+#alerts.metaPending:after{content:"";position:absolute;right:4px;top:4px;background:#e36b18;border-radius:50%;width:9px;height:9px}
+</style>
 <link rel="alternate" data-font media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap">
 <link rel="alternate" data-font media="print" onload="this.media='all';document.fonts.load('18px &quot;Material Symbols Outlined&quot;').then(f=>{if(f.length)document.documentElement.classList.add('symbols')})" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;display=block">
 <script>
@@ -72,7 +82,8 @@ window.addEventListener("load",()=>{
 <script src="/modules/stitch.js?v=9"></script>
 <script defer src="/modules/catalog.js?v=5"></script>
 <script defer src="/modules/sync.js?v=6"></script>
-<script defer src="/modules/settings.js?v=2"></script>
+<script defer src="/modules/gmail.js?v=1"></script>
+<script defer src="/modules/settings.js?v=3"></script>
 <script defer src="/modules/grid.js?v=4"></script>
 <script defer src="/modules/overview.js?v=6"></script>
 <script defer src="/modules/snw.js?v=5"></script>
@@ -163,6 +174,10 @@ modal.onclose=async()=>{
 $("#profile").onclick=()=>profile&&dialog(profile.name,profile.email+" · "+$("#permission").textContent);
 $("#alerts").onclick=async()=>{
   const id=center.value,period=month.value,lines=[$("#notice").textContent].filter(Boolean);
+  if(profile.global_admin&&!demoMode){
+    try{const g=await get("gmail/alerts");if(g.pending)lines.push(g.pending+" recibos de Meta por revisar en Configuración.")}
+    catch{lines.push("No se pudo consultar Gmail.")}
+  }
   if(id&&period)try{
     const clinics=allSelected()?profile.centers:profile.centers.filter(c=>String(c.id)===id);
     const results=await Promise.all(clinics.map(c=>get("centers/"+c.id+"/budgets?month="+period+"-01")));
@@ -387,6 +402,7 @@ window.addEventListener("DOMContentLoaded",async()=>{
       examples.setup();
     }
     profile=await get("me");
+    if(profile.global_admin&&!demoMode)watchGmail();
     loadPreferences();
     $("#userName").textContent=profile.name;
     for(const badge of document.querySelectorAll(".avatar"))badge.textContent=profile.name.split(/\s+/).slice(0,2).map(v=>v[0]).join("").toUpperCase();

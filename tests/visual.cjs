@@ -124,6 +124,8 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
           await page.keyboard.press("Escape");
         }
         if(label==="Configuración"){
+          await page.locator("[name=gmail_client]").waitFor();
+          await page.locator("[name=waba]").waitFor();
           await page.selectOption("[name=appearance]","system");await theme("light");
           await page.emulateMedia({colorScheme:"dark"});await theme("dark");
           await page.emulateMedia({colorScheme:"light"});await theme("light");

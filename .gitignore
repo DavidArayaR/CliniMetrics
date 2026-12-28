@@ -9,3 +9,6 @@ test-results/
 *.log
 node_modules/
 demo/vendor/
+meta-accounts.private.json
+client_secret*.json
+credentials.json

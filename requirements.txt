@@ -7,3 +7,4 @@ tzdata
 httpx>=0.27,<0.29
 xlsxwriter>=3.2,<4
 reportlab>=4.2,<5
+cryptography>=43; os_name != "nt"

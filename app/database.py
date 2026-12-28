@@ -117,6 +117,16 @@ def migrate(cfg, *, local_maintenance=False):
             for statement in statements:
                 if statement.strip():
                     apply_statement(cur, statement.strip())
+            private_accounts = ROOT / "meta-accounts.private.json"
+            if path.name == "012_gmail.sql" and private_accounts.exists() and cfg.env != "test":
+                import json
+                for center, system, waba in json.loads(private_accounts.read_text(encoding="utf-8-sig")):
+                    if system not in ("CRM","SNW") or not re.fullmatch(r"[0-9]{5,32}",waba):
+                        raise ValueError("Cuenta Meta inválida")
+                    cur.execute("""INSERT INTO meta_accounts(waba,center_id,system_code)
+                        SELECT %s,id,%s FROM centers WHERE code=%s""",(waba,system,center))
+                    if cur.rowcount != 1:
+                        raise ValueError("Clínica Meta desconocida")
             cur.execute("INSERT INTO cf_migrations VALUES (%s, UTC_TIMESTAMP())", (path.name,))
             db.commit()
             print(path.name)
