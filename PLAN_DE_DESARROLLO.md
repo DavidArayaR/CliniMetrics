@@ -469,6 +469,8 @@ Referencias externas confirmadas y aplicadas a XAMPP: SMPT 1, MVyS (VS) 2 y CMS 
 
 ### Fase 12 — Correos automáticos
 
+**28 de diciembre de 2026 · Búsqueda por recepción.** Filtro por día o intervalo inclusivo en America/Santiago, con búsqueda paginada de Gmail independiente del ciclo horario y consulta de recibos guardados. Pasaron 18 pruebas unitarias y las comprobaciones específicas con MariaDB temporal y Gmail simulado. Se verificaron medianoche, cambio de hora y paginación en Edge. Pendiente autorizar la cuenta de prueba en Google.
+
 **28 de diciembre de 2026 · Recibos de Meta.** Integración de lectura con Gmail para administradores globales, credenciales cifradas, primera consulta al conectar y consultas automáticas cada hora mientras el servidor esté activo. Se pueden consultar e importar recibos históricos, vincular WABA a clínica y sistema, comparar con la planilla y marcar revisados sin contabilizar por duplicado. Los avisos aparecen dentro de la aplicación.
 
 Pruebas realizadas con 17 pruebas unitarias, MariaDB temporal, Google y DPAPI simulados, y carga de un cliente ficticio en Edge. Se comprobó el intervalo de 3.600 segundos y la importación privada de seis WABA en tres clínicas. Pendientes la migración de la instancia activa, autorización de Google y validación con el mensaje original del buzón. Un recibo no acredita por sí solo la liquidación bancaria.

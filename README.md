@@ -254,6 +254,12 @@ El arranque normal con `.\iniciar.ps1` comprueba las migraciones y carga la conf
 5. Con el servidor activo, el primer ciclo empieza en unos 30 segundos. Gmail se consulta una vez por hora, con una ventana de 30 días y hasta 40 mensajes por lote. Consultar ahora adelanta la consulta y reinicia el plazo. Importar historial quita el límite de fechas y avanza por páginas. Los avisos del panel se actualizan desde la base, sin consultas adicionales al buzón.
 6. Verificar la clínica y el sistema por WABA. Se comprueba remitente y DMARC según las cabeceras de Gmail. La fecha de recepción no indica cuándo se liquidó la tarjeta. Se evitan duplicados por mensaje y por WABA, período e importe. Si dos cargos legítimos coinciden en esos datos, revisar ambos en Meta. Los importes se interpretan en CLP. Se compara el total con la planilla activa de WhatsApp del mismo período. Marcar revisado guarda usuario y fecha, sin alterar gastos ni saldos.
 
+### Buscar recibos de una fecha
+
+En Configuración → Meta · Recibos de WhatsApp, indica Desde y deja Hasta vacío para un día. Para un rango se incluyen ambos días según la fecha de recepción en Santiago. Buscar en Gmail importa los recibos encontrados y muestra también los ya guardados. Sin conexión, Filtrar guardados consulta únicamente MariaDB. Ver todos quita el filtro. Esta búsqueda no cambia la programación horaria ni la posición de la importación histórica.
+
+Si Google muestra 403 access_denied al indicar que la aplicación está en pruebas, agrega el correo del buzón en Google Auth Platform → Público → Usuarios de prueba del proyecto del cliente OAuth. Guarda y vuelve a iniciar la conexión.
+
 ## Tablas con datos de ejemplo
 
 Selecciona **Ver ejemplos** en el menú lateral para abrir la vista actual en otra pestaña. También puedes abrir [la planilla de ejemplo](http://127.0.0.1:8010/?demo=1#Planilla%20de%20gastos). La franja superior permite elegir 40, 120 o 400 gastos para hoy entre cuatro clínicas. El valor inicial es 120. Las otras vistas tienen sus propios registros de muestra.

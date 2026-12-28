@@ -2,6 +2,8 @@ import base64
 import secrets
 import unittest
 from email.message import EmailMessage
+from datetime import date
+from app.gmail import received_bounds
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -24,6 +26,12 @@ def sample(total="119.000", auth="pass"):
 
 
 class ReceiptTests(unittest.TestCase):
+    def test_santiago_dates(self):
+        self.assertEqual(received_bounds(date(2026,12,1),None),(1796094000,1796180400))
+        self.assertEqual(received_bounds(date(2026,12,1),date(2026,12,23)),(1796094000,1798081200))
+        start,end=received_bounds(date(2026,9,6),None)
+        self.assertEqual(end-start,23*3600)
+
     def test_html(self):
         w,_,start,end,sub,vat,total,issue = parse_receipt(sample(),0)
         self.assertEqual((w,str(start),str(end),sub,vat,total,issue),
@@ -54,7 +62,7 @@ def verify_gmail(cfg,admin,other):
             return {"emailAddress":"test@example.invalid"}
         if url.endswith("/messages"):
             return {"messages":[{"id":"a"},{"id":"b"}]}
-        return dict(raw=base64.urlsafe_b64encode(sample()).decode(),internalDate="1000")
+        return dict(raw=base64.urlsafe_b64encode(sample()).decode(),internalDate="1796094000000")
 
     base="/api/gmail"
     headers={"Origin":cfg.public_url,"Host":urlsplit(cfg.public_url).netloc}
@@ -73,7 +81,15 @@ def verify_gmail(cfg,admin,other):
         assert admin.post(base+"/callback",headers=headers,json=dict(body,state="x"*48)).status_code==409
         assert admin.post(base+"/callback",headers=headers,json=body).is_success
         assert admin.post(base+"/callback",headers=headers,json=body).status_code==409
-        assert synchronize(cfg)["added"]==1
+        assert admin.post(base+"/search",json={"start":"2026-12-02","end":"2026-12-01"}).status_code==422
+        assert admin.post(base+"/search",json={"start":"2026-11-30"}).json()["data"]["added"]==0
+        assert admin.post(base+"/search",json={"start":"2026-12-01"}).json()["data"]["added"]==1
+        query=next(call.kwargs["params"]["q"] for call in reversed(remote.call_args_list)
+                   if call.args[1].endswith("/messages"))
+        assert "after:1796093999 before:1796180400" in query and "newer_than" not in query
+        assert admin.get(base+"?start=2026-11-30").json()["data"]["receipts"]==[]
+        assert admin.get(base+"?start=2026-11-30&end=2026-12-01").json()["data"]["pending"]==1
+        assert synchronize(cfg)["added"]==0
         remote.reset_mock()
         assert synchronize(cfg) is None
         remote.assert_not_called()

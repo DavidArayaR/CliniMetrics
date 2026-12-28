@@ -23,12 +23,12 @@ function watchGmail(){
   update();
   setInterval(update,60000);
 }
-async function gmailSettings(section,offset=0,message=""){
+async function gmailSettings(section,offset=0,message="",range=null){
   const title=node("h3","Meta · Recibos de WhatsApp"),status=node("p",message);
   status.setAttribute("role","status");
   section.replaceChildren(title,status);
   let data;
-  try{data=await get("gmail?offset="+offset)}
+  try{data=await get("gmail?"+new URLSearchParams({offset,...range}))}
   catch{status.textContent="No se pudo cargar la integración. Comprueba las migraciones.";return}
   if(!section.isConnected)return;
   const controls=node("div",null,"metaControls");
@@ -41,7 +41,7 @@ async function gmailSettings(section,offset=0,message=""){
       const result=await requestJSON("gmail"+path,method,payload);
       if(path==="/start"){location.assign(result);return}
       if(path.startsWith("/sync"))done="Nuevos recibos · "+result.added+" · Omitidos en la verificación · "+result.skipped;
-      await gmailSettings(section,offset,done);
+      await gmailSettings(section,offset,done,range);
     }catch(e){status.textContent=gmailErrors[e.code]||"No se completó la operación. Actualiza la vista y revisa los permisos."}
     finally{busy=false}
   }
@@ -91,10 +91,50 @@ async function gmailSettings(section,offset=0,message=""){
   for(const name of ["CRM","SNW"])system.add(new Option(name,name));
   form.append(node("button","Vincular cuenta"));
   form.onsubmit=e=>{e.preventDefault();run("/accounts","POST",{waba:waba.value,center:+centerField.value,system:system.value})};
-  section.append(form,node("h3","Recibos · "+data.pending+" por revisar"),
+  const dates=node("form",null,"metaControls"),feedback=node("p");
+  feedback.setAttribute("role","status");
+  const start=control(dates,"Desde","received_start","date",range?.start||"");
+  const end=control(dates,"Hasta (opcional)","received_end","date",range?.end||"");
+  start.required=true;
+  start.min="1971-01-01";
+  start.oninput=()=>{end.min=start.value};
+  start.oninput();
+  const search=node("button",data.mailbox?"Buscar en Gmail":"Filtrar guardados","primary");
+  dates.append(search);
+  if(range)dates.append(button("Ver todos",()=>gmailSettings(section)));
+  dates.onsubmit=async e=>{
+    e.preventDefault();
+    if(busy)return;
+    const filter={start:start.value};
+    if(end.value)filter.end=end.value;
+    busy=true;
+    for(const field of dates.elements)field.disabled=true;
+    try{
+      let added=0,skipped=0;
+      if(data.mailbox){
+        let cursor=null,page=0;
+        do{
+          feedback.textContent="Consultando Gmail · Página "+(++page);
+          const result=await requestJSON("gmail/search","POST",{...filter,cursor});
+          added+=result.added;skipped+=result.skipped;
+          cursor=result.cursor;
+        }while(cursor&&section.isConnected);
+      }
+      if(section.isConnected)await gmailSettings(section,0,data.mailbox?
+        "Nuevos recibos · "+added+" · Omitidos en la verificación · "+skipped:"",filter);
+    }catch(error){
+      feedback.textContent=gmailErrors[error.code]||"No se pudo completar la búsqueda. Puedes repetirla sin duplicar recibos.";
+    }finally{
+      busy=false;
+      for(const field of dates.elements)field.disabled=false;
+    }
+  };
+  section.append(form,node("h3","Buscar por fecha de recepción"),
+    node("p","Hora de Chile. Deja Hasta vacío para buscar un solo día. Se incluyen ambas fechas."),
+    dates,feedback,node("h3","Recibos · "+data.pending+" por revisar"),
     node("p","Compara el importe facturado con los gastos del mismo período. Revisar un recibo no confirma el cargo bancario ni cambia la planilla."),
-    button("Actualizar lista",()=>gmailSettings(section,offset)));
-  if(!data.receipts.length)section.append(node("p","Sin recibos en esta página."));
+    button("Actualizar lista",()=>gmailSettings(section,offset,"",range)));
+  if(!data.receipts.length)section.append(node("p",range?"Sin recibos para las fechas seleccionadas.":"Sin recibos en esta página."));
   const price=n=>n==null?"—":clp.format(BigInt(n));
   for(const r of data.receipts){
     const card=node("article");
@@ -109,6 +149,6 @@ async function gmailSettings(section,offset=0,message=""){
     }
     section.append(card);
   }
-  if(offset)section.append(button("Anteriores",()=>gmailSettings(section,offset-50)));
-  if(data.next)section.append(button("Siguientes",()=>gmailSettings(section,offset+50)));
+  if(offset)section.append(button("Anteriores",()=>gmailSettings(section,offset-50,"",range)));
+  if(data.next)section.append(button("Siguientes",()=>gmailSettings(section,offset+50,"",range)));
 }

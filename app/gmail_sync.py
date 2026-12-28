@@ -54,13 +54,16 @@ def google(client, url, *, data=None, token=None, params=None):
         raise GmailError("GMAIL_NETWORK") from None
 
 
-def scan(cur, client, config):
+def scan(cur, client, config, bounds=None):
     cid,secret,refresh,page,history = config
     result = google(client,TOKEN,data=dict(client_id=cid,client_secret=vault(secret,True),
                     refresh_token=vault(refresh,True),grant_type="refresh_token"))
     access = result["access_token"]
     query = f'from:{SENDER} subject:"Tu recibo de WhatsApp"'
-    if not history:
+    if bounds:
+        # Incluir la medianoche aunque Gmail interprete after como exclusivo.
+        query += f" after:{bounds[0]-1} before:{bounds[1]}"
+    elif not history:
         query += " newer_than:30d"
     params = {"q":query,"maxResults":40}
     if page:
@@ -75,6 +78,8 @@ def scan(cur, client, config):
         if cur.fetchone():
             continue
         msg = google(client,API+"/messages/"+mid,token=access,params={"format":"raw"})
+        if bounds and not bounds[0]*1000 <= int(msg["internalDate"]) < bounds[1]*1000:
+            continue
         receipt = parse_receipt(base64.urlsafe_b64decode(msg["raw"]+"==="),msg["internalDate"])
         if not receipt:
             skipped += 1
@@ -86,7 +91,7 @@ def scan(cur, client, config):
     return count, skipped, messages.get("nextPageToken")
 
 
-def synchronize(cfg, manual=False, history=False):
+def synchronize(cfg, manual=False, history=False, bounds=None, cursor=None):
     with connect(cfg) as db, db.cursor() as cur:
         cur.execute("SELECT GET_LOCK(CONCAT('gmail:',LEFT(SHA2(DATABASE(),256),48)),0)")
         if cur.fetchone()[0]!=1:
@@ -102,11 +107,19 @@ def synchronize(cfg, manual=False, history=False):
             return
         if not manual and not due:
             return
-        if history and not previous:
+        if bounds:
+            page = cursor
+        elif history and not previous:
             page = None
         try:
             with httpx.Client(timeout=12,trust_env=False) as client:
-                count,skipped,next_page = scan(cur,client,(cid,secret,refresh,page,history or previous))
+                count,skipped,next_page = scan(cur,client,(cid,secret,refresh,page,history or previous),bounds)
+            if bounds:
+                cur.execute("SELECT revision FROM gmail_settings WHERE id=1 FOR UPDATE")
+                if cur.fetchone()[0]!=revision:
+                    raise GmailError("GMAIL_CHANGED")
+                db.commit()
+                return dict(added=count,skipped=skipped,cursor=next_page)
             cur.execute("""UPDATE gmail_settings SET last_sync=UTC_TIMESTAMP(),last_error=%s,revision=revision+1,
                 next_sync=DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR),page_token=%s,history_mode=%s
                 WHERE id=1 AND revision=%s""",
@@ -118,6 +131,8 @@ def synchronize(cfg, manual=False, history=False):
         except Exception as exc:
             db.rollback()
             error = str(exc) if isinstance(exc,GmailError) else "GMAIL_READ"
+            if bounds:
+                raise GmailError(error) from None
             cur.execute("""UPDATE gmail_settings SET last_error=%s,
                 next_sync=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 HOUR) WHERE id=1 AND revision=%s""",
                 (error,revision))

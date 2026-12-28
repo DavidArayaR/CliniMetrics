@@ -2,10 +2,12 @@ import base64
 import hashlib
 import secrets
 from contextlib import contextmanager
+from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 from urllib.parse import urlencode
 
 import httpx
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, SecretStr
 
@@ -33,6 +35,23 @@ class Account(BaseModel):
     system: str = Field(pattern="^(SNW|CRM)$")
 
 
+class ReceiptSearch(BaseModel):
+    start: date
+    end: date | None = None
+    cursor: str | None = Field(default=None,max_length=2048)
+
+
+def received_bounds(start, end):
+    if start is None and end is None:
+        return None
+    end = end or start
+    if not start or start > end or start.year < 1971 or end == date.max:
+        raise HTTPException(422)
+    zone = ZoneInfo("America/Santiago")
+    return tuple(int(datetime.combine(day,time.min,zone).timestamp())
+                 for day in (start,end+timedelta(days=1)))
+
+
 def routes(cfg):
     router = APIRouter(prefix="/api/gmail")
 
@@ -53,14 +72,18 @@ def routes(cfg):
             return ok(dict(pending=cur.fetchone()[0]))
 
     @router.get("")
-    def status(request: Request, offset: int=0):
+    def status(request: Request, offset: int=0, start: date|None=None, end: date|None=None):
         with admin(request) as (cur,_):
+            bounds = received_bounds(start,end)
+            lower,upper = (tuple(datetime.fromtimestamp(t,timezone.utc).replace(tzinfo=None)
+                                 for t in bounds) if bounds else (None,None))
             cur.execute("""SELECT client_id IS NOT NULL,mailbox,last_sync,last_error,page_token IS NOT NULL
                            FROM gmail_settings WHERE id=1""")
             configured,mailbox,last,error,more = cur.fetchone()
             cur.execute("SELECT waba,center_id,system_code FROM meta_accounts ORDER BY center_id,system_code")
             accounts = [dict(waba=w,center=c,system=s) for w,c,s in cur]
-            cur.execute("SELECT COUNT(*) FROM meta_receipts WHERE reviewed_at IS NULL")
+            cur.execute("""SELECT COUNT(*) FROM meta_receipts WHERE reviewed_at IS NULL
+                           AND (%s IS NULL OR (received>=%s AND received<%s))""",(lower,lower,upper))
             pending = cur.fetchone()[0]
             cur.execute("""SELECT r.id,r.waba,r.received,r.start_day,r.end_day,r.subtotal,r.vat,r.total,
                 r.issue,r.reviewed_at,a.system_code,c.code,
@@ -71,7 +94,8 @@ def routes(cfg):
                  AND ((a.system_code='SNW' AND m.origin='snw') OR (a.system_code='CRM' AND k.code='crm')))
                 FROM meta_receipts r LEFT JOIN meta_accounts a ON a.waba=r.waba
                 LEFT JOIN centers c ON c.id=a.center_id
-                ORDER BY r.received DESC,r.id DESC LIMIT 51 OFFSET %s""",(max(0,offset),))
+                WHERE (%s IS NULL OR (r.received>=%s AND r.received<%s))
+                ORDER BY r.received DESC,r.id DESC LIMIT 51 OFFSET %s""",(lower,lower,upper,max(0,offset)))
             receipts = [dict(id=i,waba=w,received=d.isoformat()+"Z",start=b,end=e,subtotal=sub,vat=v,
                              total=t,issue=err,reviewed=bool(done),system=s,clinic=c,
                              registered=str(int(reg)) if reg is not None else None)
@@ -174,6 +198,15 @@ def routes(cfg):
                 verifier=NULL,client_id=NULL,client_secret=NULL,page_token=NULL,last_error=NULL,
                 history_mode=0,revision=revision+1 WHERE id=1""")
             return ok()
+
+    @router.post("/search")
+    def search(request: Request, body: ReceiptSearch):
+        with admin(request):
+            pass
+        try:
+            return ok(synchronize(cfg,manual=True,bounds=received_bounds(body.start,body.end),cursor=body.cursor))
+        except GmailError as exc:
+            raise Conflict(str(exc)) from None
 
     @router.post("/sync")
     def sync(request: Request, history:bool=False):
