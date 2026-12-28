@@ -20,12 +20,14 @@ def verify_reports(cfg):
         if fmt=="xlsx":
             with ZipFile(BytesIO(raw.content)) as book:
                 strings=book.read("xl/sharedStrings.xml")
+                assert b"Pagado" in strings
                 assert b"SMPT" in strings and b"Prosalud" not in strings
                 assert b"<v>24000</v>" in book.read("xl/worksheets/sheet1.xml")
         elif fmt=="pdf":
             assert raw.content.startswith(b"%PDF-") and b"%%EOF" in raw.content
         else:
             assert "SMPT" in raw.text and "Prosalud" not in raw.text
+            assert ";Pagado;Por pagar;" in raw.text
         assert editor.get(url.replace("/1/","/2/")+"&fmt="+fmt).status_code==403
     from unittest.mock import patch
     from app.reports import export

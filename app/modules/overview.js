@@ -70,7 +70,7 @@ function dailyTools(chosen,day,base,cat,channel) {
     const data=await get(base+"/summary?"+q);
     if(!report.isConnected||serial!==current)return;
     const table=node("table"),head=table.createTHead().insertRow();
-    for(const label of [rangeMode==="year"?"Mes":"Fecha","Clínica","Categoría","Corte","Por pagar","Total"])head.append(node("th",label));
+    for(const label of [rangeMode==="year"?"Mes":"Fecha","Clínica","Categoría","Pagado","Por pagar","Total"])head.append(node("th",label));
     const body=table.createTBody();
     for(const r of data.groups){
       const tr=body.insertRow(),period=r.period.split("-").reverse().join("/");

@@ -32,7 +32,7 @@ async function historyView(chosen,current){
     if(value==null)return "Sin valor anterior";
     if(typeof value!=="object")return String(value);
     const values=[];
-    for(const [key,label] of [["cut_amount","Corte"],["payable","Por pagar"],["amount","Monto"],["status","Estado"],["description","Descripción"]]){
+    for(const [key,label] of [["cut_amount","Pagado"],["payable","Por pagar"],["amount","Monto"],["status","Estado"],["description","Descripción"]]){
       if(value[key]!=null)values.push(label+" · "+(key==="status"?displayCode(value[key]):value[key]));
     }
     return values.join(" · ")||"Ver cambio para consultar el registro";
@@ -57,7 +57,7 @@ async function historyView(chosen,current){
       const recent=loaded.filter(r=>timeCL(r.time).startsWith(today));
       summary.replaceChildren(viewMetrics([
         ["Eventos hoy",recent.length,"De los resultados visibles"],
-        ["Cambios de monto",loaded.filter(r=>["cut_amount","payable"].includes(r.action)).length,"Corte y por pagar"],
+        ["Cambios de monto",loaded.filter(r=>["cut_amount","payable"].includes(r.action)).length,"Pagado y por pagar"],
         ["Correcciones",loaded.filter(r=>r.reverses).length,"Operaciones revertidas"],
         ["Usuarios activos hoy",new Set(recent.map(r=>r.actor)).size,chosen.code]
       ]));

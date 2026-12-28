@@ -181,7 +181,7 @@ Cada presupuesto admite un administrador suscrito a su propio correo. El proceso
 ## Importación histórica
 
 1. Entrar con permiso de administrador, seleccionar la clínica y abrir Importación histórica. Descargar la plantilla CSV y revisar los identificadores de categoría y canal de esa clínica.
-2. Usar UTF-8, hasta 500 filas y 500 KB, con coma o punto y coma. Las columnas son fecha, categoria, canal, corte, por_pagar y descripcion. Usar fechas AAAA-MM-DD e importes CLP enteros sin símbolos ni separadores. Se puede dejar la descripción vacía. No incluir información clínica o de pacientes.
+2. Usar UTF-8, hasta 500 filas y 500 KB, con coma o punto y coma. Las columnas son fecha, categoria, canal, pagado, por_pagar y descripcion. También se admite el encabezado anterior corte en lugar de pagado. Usar fechas AAAA-MM-DD e importes CLP enteros sin símbolos ni separadores. Se puede dejar la descripción vacía. No incluir información clínica o de pacientes.
 3. Elegir el archivo. Si los encabezados son distintos, asignar las seis columnas y repetir la vista previa. La revisión bloquea las coincidencias de fecha, categoría, canal, importes y descripción dentro del archivo o con gastos activos. También bloquea ediciones activas para esa fecha, categoría y canal, además de meses cerrados. No se admite la categoría reservada para SNW.
 4. Verificar el total y la clínica antes de confirmar. El lote se registra completo dentro de una transacción. Los cambios de la clínica pueden invalidar la vista previa. Si se corta la conexión, revisar los lotes registrados antes de volver a intentarlo.
 5. Para revertir, comprobar el ID del lote y escribir el motivo. Los gastos sin cambios se anulan. Los modificados se conservan y se informa cuántos son. Un mes cerrado o una celda bloqueada en los registros por anular impide la reversión completa hasta resolver la incidencia. La auditoría conserva el lote y el historial individual.
@@ -199,7 +199,7 @@ Para aplicar los cambios del servidor, reiniciar la instancia de Uvicorn con la 
 ## Guía de uso diario
 
 1. Ingresar con la cuenta personal. Comprobar la clínica, el permiso y el mes de la barra superior. El rol de consulta permite leer los datos autorizados. Los editores registran gastos y notas. Los administradores también gestionan usuarios, presupuestos, cierres, recurrencias e importaciones.
-2. En Planilla de gastos, elegir fecha, categoría y canal. Registrar por separado corte y por pagar en pesos enteros. El total es la suma de ambos. Revisar el detalle y los totales guardados antes de cambiar de fecha.
+2. En Planilla de gastos, elegir fecha, categoría y canal. Registrar por separado las cantidades de Pagado y Por pagar en pesos enteros. El total es la suma de ambos. Revisar el detalle y los totales guardados antes de cambiar de fecha.
 3. Si se interrumpe la conexión, mantener la misma cuenta y navegador. Al reconectar, comprobar el estado del guardado. Si otra persona cambió el mismo campo, comparar los valores y resolver el conflicto. No borrar datos del sitio con borradores pendientes.
 4. En Historial de gastos, comprobar anulaciones y fechas. Revisar diferencias con SNW antes del cierre. Si se requiere corregir un mes cerrado, un administrador debe reabrirlo y dejar constancia del motivo. Revisar el historial de cambios antes de volver a cerrar.
 5. Consultar Estadísticas y Reportes con el mismo periodo y filtros. El consolidado solo suma los centros autorizados. En caso de una diferencia, comprobar estado, origen, alcance y corte de la descarga.

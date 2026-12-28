@@ -60,7 +60,7 @@ function expenseForm(data,chosen,day,clinic){
     options(sub,data.subcategories.filter(c=>c.active&&c.category_id===+cat.value),"Sin subcategoría");
   }
   populate();restore(channel,draft.channel_id);restore(sub,draft.subcategory_id);
-  for(const [name,label] of [["cut_amount","Gasto de corte"],["payable","Por pagar"]]){
+  for(const [name,label] of [["cut_amount","Pagado"],["payable","Por pagar"]]){
     expenseAmount(control(fields,label,name,"text",draft[name]??""));
   }
   control(fields,"Descripción","description","text",draft.description||"").maxLength=2000;
@@ -151,7 +151,7 @@ function movementDetail(r,chosen,initialField){
   if(!demoMode&&chosen.role!=="viewer"&&["manual","import"].includes(r.origin)&&(r.status==="active"||chosen.role==="admin")){
     if(r.origin==="manual"&&r.status==="active")addMove(box,r,chosen);
     const form=node("form"),field=control(form,"Campo","field","select");
-    const actions=r.status==="void"?[["Restaurar","status"]]:[["Observaciones","description"],["Gasto de corte","cut_amount"],["Por pagar","payable"],["Anular","status"]];
+    const actions=r.status==="void"?[["Restaurar","status"]]:[["Observaciones","description"],["Pagado","cut_amount"],["Por pagar","payable"],["Anular","status"]];
     for(const [label,id] of actions)field.add(new Option(label,id));
     const value=control(form,"Valor","value"),reason=control(form,"Motivo","reason");
     reason.maxLength=500;
@@ -276,7 +276,7 @@ async function daily(data,chosen,base,current){
   voided.parentElement.title="Incluir movimientos anulados";
   head.prepend(node("h3","Detalle por clínica y categoría"),$("#status"));
   wrap.append(table);box.append(head,wrap);panel.append(box);
-  const headers=["Clínica","Categoría y canal","Gasto de corte","Por pagar","Total","Porcentaje","Acciones"];
+  const headers=["Clínica","Categoría y canal","Pagado","Por pagar","Total","Porcentaje","Acciones"];
   const tr=table.createTHead().insertRow();
   for(const label of headers)tr.append(node("th",label));
   const body=table.createTBody(),foot=table.createTFoot().insertRow();
@@ -316,7 +316,7 @@ async function daily(data,chosen,base,current){
         if((i===2||i===3)&&inline)grid.mark(td,r,amountFields[i-2]);
         else if(td.dataset.field&&!td.querySelector("input")){delete td.dataset.field;td.removeAttribute("tabindex")}
       });
-      line.cells[2].dataset.mobile="Corte";
+      line.cells[2].dataset.mobile="Pagado";
       line.cells[3].dataset.mobile="Por pagar";
       line.cells[4].dataset.mobile="Total ("+percent+")";
       line.classList.toggle("voided",r.status==="void");

@@ -69,7 +69,7 @@ window.addEventListener("load",()=>{
 <div id="sheetFilters"></div>
 <div id="status" class="row"><span id="presence">Participantes pendientes</span><span id="sync">Sin cambios pendientes</span></div>
 <output id="notice" role="alert"></output>
-<div id="summary" hidden><article><span data-icon="fact_check" data-short="Corte">Gasto de corte</span><strong></strong></article><article><span data-icon="schedule">Por pagar</span><strong></strong></article><article><span data-icon="payments">Total del día</span><strong></strong></article></div>
+<div id="summary" hidden><article><span data-icon="fact_check" data-short="Pagado">Pagado</span><strong></strong></article><article><span data-icon="schedule">Por pagar</span><strong></strong></article><article><span data-icon="payments">Total del día</span><strong></strong></article></div>
 <dialog id="invites" hidden aria-labelledby="inviteTitle">
 <div class="dialogTitle"><h3 id="inviteTitle">Invitar nuevo usuario</h3><button type="button" id="closeInvite" data-icon="close" aria-label="Cerrar invitación"></button></div>
 <form id="invite">
@@ -85,25 +85,25 @@ window.addEventListener("load",()=>{
 <section id="module" hidden></section>
 </div></main>
 <dialog id="standardDialog"><form method="dialog"><h2 id="title"></h2><p id="body"></p><div class="row"><button value="cancel">Cerrar</button><button id="confirm" value="ok">Confirmar</button></div></form></dialog>
-<script src="/modules/stitch.js?v=9"></script>
+<script src="/modules/stitch.js?v=10"></script>
 <script defer src="/modules/catalog.js?v=5"></script>
-<script defer src="/modules/sync.js?v=6"></script>
+<script defer src="/modules/sync.js?v=7"></script>
 <script defer src="/modules/gmail.js?v=3"></script>
 <script defer src="/modules/meta.js?v=1"></script>
 <script defer src="/modules/settings.js?v=4"></script>
 <script defer src="/modules/grid.js?v=4"></script>
-<script defer src="/modules/overview.js?v=6"></script>
-<script defer src="/modules/snw.js?v=5"></script>
-<script defer src="/modules/periods.js?v=5"></script>
-<script defer src="/modules/recurring.js?v=4"></script>
+<script defer src="/modules/overview.js?v=7"></script>
+<script defer src="/modules/snw.js?v=6"></script>
+<script defer src="/modules/periods.js?v=6"></script>
+<script defer src="/modules/recurring.js?v=5"></script>
 <script defer src="/modules/reports.js?v=7"></script>
 <script defer src="/modules/mail.js?v=4"></script>
 <script defer src="/modules/budgets.js?v=6"></script>
-<script defer src="/modules/imports.js?v=4"></script>
+<script defer src="/modules/imports.js?v=5"></script>
 <script defer src="/modules/views.js?v=4"></script>
 <script defer src="/modules/sheet.js?v=5"></script>
-<script defer src="/modules/daily.js?v=9"></script>
-<script defer src="/modules/history.js?v=4"></script>
+<script defer src="/modules/daily.js?v=10"></script>
+<script defer src="/modules/history.js?v=5"></script>
 <script>
 const demoMode=new URLSearchParams(location.search).get("demo")==="1";
 let examples;
@@ -405,7 +405,7 @@ window.addEventListener("DOMContentLoaded",async()=>{
       return;
     }
     if(demoMode){
-      examples=await import("/modules/examples.js?v=2");
+      examples=await import("/modules/examples.js?v=3");
       examples.setup();
     }
     profile=await get("me");

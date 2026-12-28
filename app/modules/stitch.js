@@ -335,7 +335,7 @@ function displayCode(value){
     membership:"Acceso",period:"Periodo",note:"Nota",budget:"Presupuesto",recurrence:"Recurrencia",
     create:"Creación",update:"Actualización",status:"Estado",description:"Descripción",move:"Traslado",
     arrival:"Recepción",invite:"Invitación",cancel:"Cancelación",resend:"Reenvío",revoke:"Revocación",
-    cut_amount:"Gasto de corte",payable:"Por pagar",confirm:"Confirmación",estimate:"Estimación",
+    cut_amount:"Pagado",payable:"Por pagar",confirm:"Confirmación",estimate:"Estimación",
     configure:"Configuración",reverse:"Reversión",toggle:"Cambio de estado",activate:"Activación",
     sent:"Enviado",sending:"En proceso",failed:"Fallido",uncertain:"Entrega por verificar"
   };

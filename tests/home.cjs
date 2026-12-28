@@ -117,6 +117,8 @@ const url=backend.replace("127.0.0.1","localhost");
         await page.selectOption("[name=category_id]","1");
         await page.selectOption("[name=channel_id]","1");
         const cut=page.locator(".expenseModal [name=cut_amount]");
+        assert.equal(await cut.getAttribute("aria-label"),"Pagado");
+        assert.equal(await page.locator("#summary [data-icon=fact_check]").textContent(),"Pagado");
         const payable=page.locator(".expenseModal [name=payable]");
         await cut.fill("9007199254740993");
         assert.equal(await cut.inputValue(),"$9.007.199.254.740.993");

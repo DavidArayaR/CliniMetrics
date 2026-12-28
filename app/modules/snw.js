@@ -42,7 +42,7 @@ function snwDetail(r,chosen){
   if(r.confirmed!==null)box.append(node("p","Factura "+r.invoice+" · "+clp.format(BigInt(r.confirmed))));
   else if(!demoMode&&chosen.role==="admin"){
     const form=node("form"),output=node("p"),save=node("button","Confirmar importe","primary");
-    for(const [name,label] of [["invoice","Referencia de factura"],["cut_amount","Gasto de corte"],["payable","Por pagar"]]){
+    for(const [name,label] of [["invoice","Referencia de factura"],["cut_amount","Pagado"],["payable","Por pagar"]]){
       const el=control(form,label,name);el.required=true;
       if(name!=="invoice"){el.pattern="0|[1-9][0-9]{0,18}";el.inputMode="numeric"}
     }

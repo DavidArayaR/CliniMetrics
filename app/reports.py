@@ -52,7 +52,7 @@ def snapshot(cur,actor,centers,start,end,category=None,origin=None,status="activ
                 total=total,previous=prior,confirmed=confirmed,pending=pending,groups=groups,rows=rows)
 
 
-columns=["ID","Fecha","Clínica","Categoría","Canal","Origen","Estado","Corte","Por pagar","Total",
+columns=["ID","Fecha","Clínica","Categoría","Canal","Origen","Estado","Pagado","Por pagar","Total",
          "Estimado","Confirmado","Descripción","Referencia","Factura"]
 
 

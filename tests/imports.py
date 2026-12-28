@@ -19,6 +19,8 @@ def verify_imports(cfg):
         return r.json()["data"]
     assert b.post(url+"/preview",json=data).status_code==403
     assert not preview(dict(text=content))["token"]
+    for heading in ("pagado","corte"):
+        assert preview(dict(text=content.replace("importe",heading)))["token"]
     assert not preview(dict(data,text=content+"\n2021-01-01;1;1;500;0;A"))["token"]
     token=preview(data)["token"]
     assert token and not b.get(day).json()["data"]

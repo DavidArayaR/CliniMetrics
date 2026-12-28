@@ -57,7 +57,7 @@ function conflict(item,error){
   if(item.center!==+activeId)return;
   const box=node("dialog"),index=error.index??0;
   const c=item.payload.cells?.[index];
-  const label=c?"Movimiento "+c.movement_id+" · "+(c.field==="cut_amount"?"Gasto de corte":"Por pagar"):"Nota diaria";
+  const label=c?"Movimiento "+c.movement_id+" · "+(c.field==="cut_amount"?"Pagado":"Por pagar"):"Nota diaria";
   const original=item.original?.[index]??"";
   box.append(node("h2","Conflicto de edición"),node("p",label),
     node("p","Original · "+original),node("p","Guardado · "+error.current),

@@ -62,7 +62,7 @@ async function recurringView(chosen,current){
   control(fields,"Primer cargo","start","date").required=true;
   control(fields,"Término opcional","end","date");
   const bucket=control(fields,"Imputar a","bucket","select");
-  bucket.add(new Option("Gasto de corte","cut_amount"));bucket.add(new Option("Por pagar","payable"));
+  bucket.add(new Option("Pagado","cut_amount"));bucket.add(new Option("Por pagar","payable"));
   const cat=control(fields,"Categoría","category","select"),channel=control(fields,"Canal","channel","select");
   options(cat,data.categories.filter(c=>c.active&&!c.snw_only));
   cat.onchange=()=>options(channel,data.channels.filter(h=>h.active&&data.links.some(l=>l.active&&l.channel_id===h.id&&l.category_id===+cat.value)));

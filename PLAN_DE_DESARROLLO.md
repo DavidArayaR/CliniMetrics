@@ -47,7 +47,7 @@ El catálogo inicial se limita a estas cuatro categorías. El canal WhatsApp API
 
 El registro diario abre la fecha seleccionada y muestra una fila por movimiento. El usuario puede cambiar la fecha, volver a Hoy, filtrar por centro, categoría o plataforma, registrar un gasto y enviar el reporte. La cabecera y los filtros de la planilla comparten la misma selección. Ejemplo ficticio en CLP.
 
-| Clínica | Categoría y canal | Gasto de corte | Por pagar | Total | Porcentaje | Acciones |
+| Clínica | Categoría y canal | Pagado | Por pagar | Total | Porcentaje | Acciones |
 |---|---|---:|---:|---:|---:|---|
 | SMPT | Publicidad · Meta Ads | $210.000 | $60.000 | $270.000 | 54 % | Editar |
 | MVyS | Mensajes masivos · SNW (WhatsApp API) | $0 | $30.000 | $30.000 | 6 % | Ver envío |
@@ -55,16 +55,16 @@ El registro diario abre la fecha seleccionada y muestra una fila por movimiento.
 | Prosalud | Otros · Gráfica | $50.000 | $0 | $50.000 | 10 % | Editar |
 | **Total consolidado** | | **$360.000** | **$140.000** | **$500.000** | **100 %** | |
 
-Las tres tarjetas muestran **Gasto de corte**, **Por pagar** y **Total del día** para los movimientos visibles. Debajo de la tabla se muestran la distribución por clínica y las notas de la fecha con autor, hora y estado de guardado. En móvil cada movimiento se presenta como una tarjeta con ambos importes y el total.
+Las tres tarjetas muestran **Pagado**, **Por pagar** y **Total del día** para los movimientos visibles. Debajo de la tabla se muestran la distribución por clínica y las notas de la fecha con autor, hora y estado de guardado. En móvil cada movimiento se presenta como una tarjeta con ambos importes y el total.
 
-La vista mensual agrupa por día y la anual por mes. Ambas muestran los importes por centro, corte, por pagar y total. Los importes por centro y el desglose financiero representan el mismo gasto. Seleccionar un periodo abre el detalle correspondiente.
+La vista mensual agrupa por día y la anual por mes. Ambas muestran los importes por centro, pagado, por pagar y total. Los importes por centro y el desglose financiero representan el mismo gasto. Seleccionar un periodo abre el detalle correspondiente.
 
 ### Reglas de cálculo e integridad
 
 1. Registrar cada movimiento con centro, fecha efectiva, categoría, subcategoría cuando corresponda, importe, moneda, origen y responsable. Distinguir la fecha del gasto de la hora de registro.
-2. Total de cada movimiento = gasto de corte + por pagar. Los dos importes se editan en movimientos manuales. El total y el porcentaje son de solo lectura. Porcentaje = total de la fila ÷ total visible × 100. Con total cero mostrar «—».
+2. Total de cada movimiento = pagado + por pagar. Los dos importes se editan en movimientos manuales. El total y el porcentaje son de solo lectura. Porcentaje = total de la fila ÷ total visible × 100. Con total cero mostrar «—».
 3. Una celda vacía significa que falta información. Un cero indica que se declaró un gasto de $0. Mostrar la cobertura del periodo al informar promedios o proyectar gastos.
-4. Sumar una sola vez cada movimiento vigente. El desglose entre corte y por pagar debe coincidir con el monto confirmado o, mientras falte, con la estimación vigente. Al confirmar, actualizar el desglose sin sumar de nuevo el importe. Excluir anulados, borradores y cambios locales sin guardar.
+4. Sumar una sola vez cada movimiento vigente. El desglose entre pagado y por pagar debe coincidir con el monto confirmado o, mientras falte, con la estimación vigente. Al confirmar, actualizar el desglose sin sumar de nuevo el importe. Excluir anulados, borradores y cambios locales sin guardar.
 5. Mostrar por separado lo confirmado y lo estimado pendiente. Conservar la estimación original para conciliación. Los totales se calculan a partir del detalle y no se editan.
 6. Utilizar CLP, importes de precisión exacta y fechas de negocio en America/Santiago. Conservar precisión de costos unitarios y documentar el redondeo al conciliar con SNW.
 7. Registrar las anulaciones, restauraciones y correcciones sin borrar el pasado. Desactivar un centro, usuario o categoría conserva sus referencias históricas.
@@ -142,7 +142,7 @@ El [sistema de diseño de Stitch](stitch_cl_nicas_finanzas_saas_platform/DESIGN.
 
 - [x] Crear usuarios, roles, permisos por centro, invitaciones y sesiones.
 - [x] Crear centros, categorías, subcategorías, periodos por centro, movimientos, distribuciones y recurrencias.
-- [x] Guardar por movimiento centro, fecha efectiva, categoría, canal, gasto de corte, por pagar, estado, estimación, monto confirmado, origen, referencia, descripción, autores, fechas y versión.
+- [x] Guardar por movimiento centro, fecha efectiva, categoría, canal, pagado, por pagar, estado, estimación, monto confirmado, origen, referencia, descripción, autores, fechas y versión.
 - [x] Identificar cada celda por movimiento y campo editable. Versionar movimientos y notas diarias por separado. Asociar las notas a una fecha y un ámbito de acceso explícito.
 - [x] Crear historial de cambios, identificadores únicos de operación, registro ordenado de eventos y puntos de sincronización por centro y periodo.
 - [x] Preparar registros de integración, reportes programados, destinatarios, historial de envíos y configuración.
@@ -307,13 +307,15 @@ Migración 005 en XAMPP. El registro de cambios funciona como cola persistente. 
 
 ### Fase 6 — Planilla colaborativa
 
+**28 de diciembre de 2026**. Se unificó la etiqueta «Pagado» en la planilla, el historial, las recurrencias, SNW y los reportes. Se conserva el campo interno `cut_amount` y la compatibilidad con CSV antiguos. Se verificaron los encabezados del formulario, el resumen, Excel, CSV y la importación con ambos nombres mediante MariaDB temporal y Edge.
+
 **28 de diciembre de 2026**. Se reprodujo HTTP 403 al presentar el origen del túnel mientras el servidor aceptaba el origen local. En desarrollo, las nuevas conexiones WebSocket usan la URL guardada por el administrador en el proceso activo. Se comprobó en MariaDB temporal que el dominio actualizado recibe eventos y un origen ajeno sigue rechazado. Los reintentos pasan de 3 a 30 segundos como máximo. El servidor local respondió 101 al origen del túnel en la segunda prueba y luego cerró con 1008 al faltar la sesión. Pendiente comprobar la sesión real desde el navegador.
 
-**28 de diciembre de 2026**. En Registrar gasto, Gasto de corte y Por pagar muestran el símbolo de peso y separadores de miles al escribir. Los borradores y la API conservan los importes enteros. Se verificaron en Edge el ingreso de cero, montos grandes, edición junto a los puntos y la persistencia de ambos valores en MariaDB temporal. Pasaron las 15 pruebas unitarias.
+**28 de diciembre de 2026**. En Registrar gasto, Pagado y Por pagar muestran el símbolo de peso y separadores de miles al escribir. Los borradores y la API conservan los importes enteros. Se verificaron en Edge el ingreso de cero, montos grandes, edición junto a los puntos y la persistencia de ambos valores en MariaDB temporal. Pasaron las 15 pruebas unitarias.
 
 **Revisión de la planilla · 18/12/2026 · Codex**
 
-Se corrigió el orden de los controles según las dos plantillas de Planilla de gastos. Los filtros van antes de los tres importes y el alta se abre en una ventana. La tabla incluye etiquetas de clínica, acciones por fila según permisos, porcentajes y total consolidado visible. Debajo se muestran distribución por clínica y notas de la clínica activa. En móvil cada gasto agrupa corte, por pagar y total. La navegación inferior incluye el acceso al menú completo.
+Se corrigió el orden de los controles según las dos plantillas de Planilla de gastos. Los filtros van antes de los tres importes y el alta se abre en una ventana. La tabla incluye etiquetas de clínica, acciones por fila según permisos, porcentajes y total consolidado visible. Debajo se muestran distribución por clínica y notas de la clínica activa. En móvil cada gasto agrupa pagado, por pagar y total. La navegación inferior incluye el acceso al menú completo.
 
 Edge y MariaDB temporal de XAMPP verificaron cuatro clínicas ficticias, cinco movimientos, un total de $1.237.000, el filtro SMPT por $295.000, la vuelta al consolidado y el cambio entre día, mes y año a 1366 × 900 y 390 × 844. Evidencia reproducible en `tests/visual.cjs` con `CF_CAPTURE`. Pasaron 10 pruebas unitarias Python, 17 comprobaciones JavaScript y la integración con edición concurrente, recuperación, HTTPS y restauración. La instancia local sirvió las cinco hojas de estilo y módulos revisados con contenido idéntico al disco.
 
@@ -566,7 +568,7 @@ Usar dos cuentas editoras en navegadores distintos, una cuenta de consulta y un 
 ### Validación de las vistas de Stitch
 
 - [ ] Revisar cada par de maquetas de la fase en 1920 × 1080, 1366 × 768 y 390 × 844. Verificar navegación, foco, menús, importes completos y acciones táctiles.
-- [ ] Con los datos del ejemplo, filtrar por CMS y comprobar $100.000 de corte, $50.000 por pagar, $150.000 de total y 100 % de participación. Quitar el filtro y verificar $500.000.
+- [ ] Con los datos del ejemplo, filtrar por CMS y comprobar $100.000 pagados, $50.000 por pagar, $150.000 de total y 100 % de participación. Quitar el filtro y verificar $500.000.
 - [ ] Editar una nota mientras otra cuenta registra un gasto. Mantener texto y cursor. Si ambas editan la misma nota, conservar los borradores y resolver el conflicto.
 - [ ] Comparar el mismo periodo en Inicio, Planilla, Historial, Estadísticas y Reportes. Comprobar el desglose de SNW por clínica y la separación de CRM en ambas resoluciones.
 
@@ -580,7 +582,7 @@ Usar dos cuentas editoras en navegadores distintos, una cuenta de consulta y un 
 |---|---|---|
 | Fase 0 | Cantidad habitual de usuarios simultáneos, filas y columnas | Dimensionar las pruebas y decidir si se requieren varios procesos y Redis. |
 | Fase 2 | Administrador y remitente definidos. Falta verificar SMTP real | Probar invitaciones y recuperación de cuenta. |
-| Fase 8 | Confirmar identificador de Prosalud, tarifa, redondeo, referencia de facturación y asignación inicial entre corte y por pagar | Evitar duplicados y clasificaciones automáticas incorrectas. El desglose del ejemplo es ilustrativo. |
+| Fase 8 | Confirmar identificador de Prosalud, tarifa, redondeo, referencia de facturación y asignación inicial entre pagado y por pagar | Evitar duplicados y clasificaciones automáticas incorrectas. El desglose del ejemplo es ilustrativo. |
 | Fase 12 | Destinatarios autorizados, cortes, horas y adjuntos | Activar únicamente los reportes acordados. |
 
 **Estimación** · Reestimar el calendario tras las pruebas de las fases 0 y 6.4. La estimación previa de 27,5 a 48 días hábiles cubría el plan anterior y no contemplaba toda la recuperación sin conexión, la presencia y la resolución de conflictos.

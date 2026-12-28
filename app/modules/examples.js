@@ -153,6 +153,6 @@ export function setup(){
 export function densitySample(id){
   const rows=allRows.filter(r=>r.center_id===id&&r.date===today);
   return viewTable("Vista previa de la densidad de filas",
-    ["Fecha","Categoría","Canal","Corte","Por pagar","Total"],
+    ["Fecha","Categoría","Canal","Pagado","Por pagar","Total"],
     rows.map(r=>[r.date.split("-").reverse().join("/"),...r.labels.slice(0,2),clp.format(r.cut_amount),clp.format(r.payable),clp.format(total(r))]));
 }

@@ -14,7 +14,7 @@ from .database import connect
 from .expenses import Conflict, Edit, Expense, require, save_one
 from .journal import record
 
-COLUMNS = ["fecha","categoria","canal","corte","por_pagar","descripcion"]
+COLUMNS = ["fecha","categoria","canal","pagado","por_pagar","descripcion"]
 
 
 class Upload(BaseModel):
@@ -35,7 +35,13 @@ def parse(upload):
         headers=[s.strip() for s in next(reader)]
         if not headers or len(headers)>40 or len(set(headers))!=len(headers) or not all(headers):
             raise HTTPException(422)
-        names=[upload.mapping.get(k,k) for k in COLUMNS]
+        mapping = dict(upload.mapping)
+        if "pagado" not in mapping:
+            if "corte" in mapping:
+                mapping["pagado"] = mapping["corte"]
+            elif "pagado" not in headers and "corte" in headers:
+                mapping["pagado"] = "corte"
+        names=[mapping.get(k,k) for k in COLUMNS]
         if len(set(names))!=len(names) or not set(names)<=set(headers):
             return headers,None
         rows=[]

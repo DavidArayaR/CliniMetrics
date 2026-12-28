@@ -4,7 +4,7 @@ async function importsView(chosen,current){
   if(current!==generation)return;
   const form=node("form"),mapping=node("div",null,"fields"),preview=node("div",null,"scroll");
   const history=node("section"),help=node("details"),template=node("a","Descargar plantilla CSV","download");
-  const columns=["fecha","categoria","canal","corte","por_pagar","descripcion"];
+  const columns=["fecha","categoria","canal","pagado","por_pagar","descripcion"];
   template.download="gastos.csv";
   template.href="data:text/csv;charset=utf-8,"+encodeURIComponent("\ufeff"+columns.join(";")+"\r\n");
   help.append(node("summary","Categorías y canales habilitados"));
@@ -42,7 +42,8 @@ async function importsView(chosen,current){
         const select=control(mapping,name,name,"select");
         select.add(new Option("Seleccionar columna",""));
         for(const h of result.headers)select.add(new Option(h,h));
-        select.value=names[name]||name;select.required=true;
+        const legacy=name==="pagado"&&!result.headers.includes(name)&&result.headers.includes("corte");
+        select.value=names[name]||(legacy?"corte":name);select.required=true;
       }
       if(!result.rows.length){status.textContent="Asigna cada columna y vuelve a revisar.";return}
       const table=node("table"),head=table.createTHead().insertRow(),body=table.createTBody();

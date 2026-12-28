@@ -67,7 +67,7 @@ async function ledger(chosen,current){
   filters.append(button("Limpiar filtros",()=>{filters.reset();start.value=date;end.value=new Date(Date.UTC(+date.slice(0,4),+date.slice(5,7),0)).toISOString().slice(0,10);load()}));
   function show(r){
     detail.replaceChildren(node("small","MOV-"+r.id+" · "+r.clinic.code),node("h3",r.labels.slice(0,2).join(" - ")));
-    for(const [label,value] of [["Gasto de corte",BigInt(r.cut_amount)],["Por pagar",BigInt(r.payable)],["Total",BigInt(r.cut_amount)+BigInt(r.payable)]]){
+    for(const [label,value] of [["Pagado",BigInt(r.cut_amount)],["Por pagar",BigInt(r.payable)],["Total",BigInt(r.cut_amount)+BigInt(r.payable)]]){
       const line=node("div",null,"setting");line.append(node("span",label),node("b",clp.format(value)));detail.append(line);
     }
     detail.append(node("p",r.author+" · "+r.date.split("-").reverse().join("/")),node("h3","Observación"),
