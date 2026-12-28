@@ -28,6 +28,23 @@ async function systemSettings(section){
   if(!section.isConnected)return;
   const form=node("form"),smtp=node("div",null,"fields"),snw=node("div",null,"fields");
   form.autocomplete="off";
+  const links=node("div"),preview=node("p");
+  const base=control(links,"URL base para correos","public_url","url",values.public_url);
+  base.required=true;base.maxLength=512;base.placeholder="https://finanzas.example.org";
+  function previewLink(){
+    try{
+      const url=new URL(base.value);
+      if(!["https:","http:"].includes(url.protocol)||url.pathname!=="/"||/[?#@%\\\s]/.test(base.value))throw Error();
+      base.setCustomValidity("");
+      preview.textContent="Invitaciones y recuperación de contraseña · "+url.origin+"/access";
+    }catch{
+      preview.textContent="Escribe el dominio con http:// o https://, sin rutas, credenciales ni parámetros.";
+      base.setCustomValidity(preview.textContent);
+    }
+  }
+  base.oninput=previewLink;
+  previewLink();
+  links.append(preview,node("p","Usa la dirección donde los destinatarios abren CliniMetrics. En producción se requiere HTTPS. Si cambias el dominio o puerto, reinicia el servidor antes de enviar correos."));
   const host=control(smtp,"Servidor SMTP","smtp_host","text",values.smtp_host);
   const port=control(smtp,"Puerto STARTTLS","smtp_port","number",values.smtp_port);
   port.min=1;port.max=65535;
@@ -53,7 +70,7 @@ async function systemSettings(section){
   resetSecrets();
   const submit=node("button","Guardar configuración general","primary"),status=node("p");
   status.setAttribute("role","status");
-  form.append(node("h3","Correo SMTP"),smtp,node("p","Al cambiar servidor, puerto o usuario, vuelve a ingresar la contraseña o elimínala."),
+  form.append(node("h3","Enlaces de correo"),links,node("h3","Correo SMTP"),smtp,node("p","Al cambiar servidor, puerto o usuario, vuelve a ingresar la contraseña o elimínala."),
     node("h3","Integración SNW"),snw,node("p","El token requiere al menos 32 caracteres. Estos ajustes afectan a todas las clínicas."),submit,status);
   section.append(form);
   form.onsubmit=async e=>{
@@ -61,14 +78,18 @@ async function systemSettings(section){
     submit.disabled=true;
     status.textContent="Guardando…";
     try{
-      values=await requestJSON("settings","PUT",{version:values.version,smtp_host:host.value,smtp_port:+port.value,
+      const previous=values.public_url;
+      values=await requestJSON("settings","PUT",{version:values.version,public_url:base.value,smtp_host:host.value,smtp_port:+port.value,
         smtp_from:from.value,smtp_user:user.value,smtp_password:password.value,clear_password:clearPassword.checked,
         reports_enabled:reports.checked,snw_actor:actor.value?+actor.value:null,snw_token:token.value,clear_token:clearToken.checked});
       resetSecrets();
-      status.textContent="Configuración general guardada en la base de datos.";
+      base.value=values.public_url;previewLink();
+      status.textContent=previous===values.public_url?"Configuración general guardada en la base de datos.":
+        "URL guardada. Reinicia el servidor y comprueba que puedes abrir "+values.public_url+"/access antes de enviar correos.";
     }catch(e){
       status.textContent=({STALE_VERSION:"Otro administrador cambió estos ajustes. Recarga la página.",
         INVALID_ACTOR:"El usuario de SNW debe existir y estar activo.",
+        INVALID_PUBLIC_URL:"Revisa la URL base. En producción se requiere HTTPS. Usa solo el dominio y el puerto opcional.",
         SMTP_PASSWORD_REQUIRED:"Ingresa la contraseña SMTP o desactiva los envíos y elimina la contraseña anterior.",
         INVALID_INPUT:"Revisa los datos de correo y SNW."})[e.code]||"No se pudo guardar la configuración general.";
     }finally{submit.disabled=false}

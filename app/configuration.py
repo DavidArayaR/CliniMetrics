@@ -1,6 +1,8 @@
 """Configuración compartida. Las credenciales se protegen con DPAPI del usuario del servicio."""
 import ctypes
 import os
+from urllib.parse import urlsplit
+from pydantic import HttpUrl
 from ctypes import wintypes
 from typing import Literal
 
@@ -41,6 +43,7 @@ class Preferences(BaseModel):
 class Options(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     version: int = Field(ge=1)
+    public_url: str | None = Field(default=None, max_length=512)
     smtp_host: str = Field(pattern=r"^[a-zA-Z0-9.-]+$", max_length=255)
     smtp_port: int = Field(ge=1, le=65535)
     smtp_from: str = Field(pattern=r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$", max_length=254)
@@ -51,6 +54,21 @@ class Options(BaseModel):
     snw_token: SecretStr = Field(default=SecretStr(""), max_length=1024)
     clear_password: bool = False
     clear_token: bool = False
+
+
+def public_origin(value, env):
+    value = value.strip()
+    if any(c.isspace() or ord(c)<32 or c in "\\?#@%" for c in value):
+        raise ValueError
+    parts = urlsplit(value)
+    if (parts.scheme not in ("http", "https") or not parts.hostname
+            or parts.path not in ("", "/") or parts.port == 0 or parts.netloc.endswith(":")
+            or (env == "production" and parts.scheme != "https")):
+        raise ValueError
+    origin = str(HttpUrl(value)).rstrip("/")
+    if len(origin) > 512:
+        raise ValueError
+    return origin
 
 
 def seed(cfg):
@@ -100,7 +118,6 @@ def runtime(cfg):
 if __name__ == "__main__":
     from .database import check_database
     import argparse
-    from urllib.parse import urlsplit
     parser = argparse.ArgumentParser()
     parser.add_argument("--public-url")
     args = parser.parse_args()
@@ -109,12 +126,9 @@ if __name__ == "__main__":
         raise SystemExit("Esquema pendiente. Ejecuta iniciar.ps1 -Migrate con una cuenta de mantenimiento y vuelve a iniciar.")
     seed(cfg)
     if args.public_url:
-        url = args.public_url.rstrip("/")
-        origin = urlsplit(url)
-        if (origin.scheme not in ("https","http") or not origin.hostname or origin.username is not None
-                or origin.path or origin.query or origin.fragment or len(url)>512
-                or origin.port==0 or any(c.isspace() for c in url)
-                or cfg.env=="production" and origin.scheme!="https"):
+        try:
+            url = public_origin(args.public_url, cfg.env)
+        except ValueError:
             parser.error("Se requiere el origen exacto, sin ruta ni credenciales y con HTTPS en producción")
         with connect(cfg) as db, db.cursor() as cur:
             cur.execute("UPDATE app_settings SET public_url=%s,version=version+1,updated_by=NULL WHERE id=1",(url,))

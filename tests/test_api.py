@@ -7,6 +7,15 @@ from app.main import create_app
 
 
 class ApiTests(unittest.TestCase):
+    def test_public_origin(self):
+        from app.configuration import public_origin
+        with self.assertRaises(ValueError):
+            public_origin("http://example.invalid", "production")
+        self.assertEqual(public_origin("https://EXAMPLE.invalid:8443/", "production"),
+                         "https://example.invalid:8443")
+        self.assertEqual(public_origin("http://localhost:8010/", "development"),
+                         "http://localhost:8010")
+
     def test_snw_probe(self):
         client = TestClient(create_app(Settings(env="production", public_url="https://testserver")),
                             base_url="https://testserver")
