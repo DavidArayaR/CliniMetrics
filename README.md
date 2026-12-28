@@ -212,6 +212,8 @@ Comprobar que la ventana que sirve el puerto 8010 se haya reiniciado después de
 
 En desarrollo local, el servidor admite http://127.0.0.1:8010 y http://localhost:8010 con el mismo puerto. Elegir una dirección y conservarla. Las cookies de sesión y los borradores del navegador se almacenan por separado. Para recuperar un borrador, regresar a la dirección donde se escribió con la misma cuenta. Al reiniciar Uvicorn, comprobar que el indicador vuelva a «En línea». La conexión WebSocket aceptada devuelve 101. En producción se sigue exigiendo el origen HTTPS guardado en MariaDB.
 
+**WebSocket 403 con un túnel HTTPS**. En desarrollo con un solo proceso, guarda el origen exacto del túnel en Configuración → Enlaces de correo. El cambio se aplica a las nuevas conexiones WebSocket. Recarga la pestaña desde ese dominio. Si el servidor ejecuta una versión anterior, detenlo y abre PowerShell en el proyecto para ejecutar `.\iniciar.ps1 -PublicUrl "https://tu-dominio.example"`. Sustituye el ejemplo por el origen del túnel sin ruta. Esto también modifica los enlaces enviados por correo. En producción reinicia todos los procesos y comprueba que el proxy conserve el encabezado Host y el protocolo HTTPS.
+
 ## Operación y publicación
 
 El comando `.\iniciar.ps1 -Status` consulta la base en modo de solo lectura. Devuelve JSON con las migraciones, el número de eventos y sus secuencias, recurrencias vencidas, pendientes SNW, estados de entrega y avisos por procesar. El código 0 indica que no detectó incidencias operativas, 2 indica revisión y 1 indica fallo de acceso o migraciones pendientes. El estado no certifica que los servicios externos estén conectados. Revisar por separado la referencia de Prosalud y las credenciales de los conectores.

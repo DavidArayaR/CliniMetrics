@@ -75,6 +75,8 @@ def routes(cfg):
                  body.reports_enabled,body.snw_actor,bearer,origin,actor))
             result = public(read(cur))
             db.commit()
+            if cfg.env != "production":
+                cfg.public_url = origin
             return ok(result)
 
     return router

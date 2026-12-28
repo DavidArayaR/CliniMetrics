@@ -307,6 +307,8 @@ Migración 005 en XAMPP. El registro de cambios funciona como cola persistente. 
 
 ### Fase 6 — Planilla colaborativa
 
+**28 de diciembre de 2026**. Se reprodujo HTTP 403 al presentar el origen del túnel mientras el servidor aceptaba el origen local. En desarrollo, las nuevas conexiones WebSocket usan la URL guardada por el administrador en el proceso activo. Se comprobó en MariaDB temporal que el dominio actualizado recibe eventos y un origen ajeno sigue rechazado. Los reintentos pasan de 3 a 30 segundos como máximo. El servidor local respondió 101 al origen del túnel en la segunda prueba y luego cerró con 1008 al faltar la sesión. Pendiente comprobar la sesión real desde el navegador.
+
 **28 de diciembre de 2026**. En Registrar gasto, Gasto de corte y Por pagar muestran el símbolo de peso y separadores de miles al escribir. Los borradores y la API conservan los importes enteros. Se verificaron en Edge el ingreso de cero, montos grandes, edición junto a los puntos y la persistencia de ambos valores en MariaDB temporal. Pasaron las 15 pruebas unitarias.
 
 **Revisión de la planilla · 18/12/2026 · Codex**

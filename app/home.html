@@ -105,7 +105,7 @@ const groups={
 };
 const roles={admin:"Administrador",editor:"Editor",viewer:"Consulta"};
 const clp=new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP"});
-let profile, socket, generation=0, retry;
+let profile, socket, generation=0, retry, retryDelay=3000;
 // La conexión, los borradores y las escrituras siempre pertenecen a un centro real.
 let activeId="",preferredScope=null;
 const consolidatedViews=new Set(["dashboard","table_chart","receipt_long","monitoring","summarize","account_balance_wallet","hub"]);
@@ -305,6 +305,7 @@ function connect(){
   const ws=socket=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/api/centers/"+activeId+"/events?after="+(cursors.get(activeId)||0));
   ws.onmessage=e=>{
     if(ws!==socket)return;
+    retryDelay=3000;
     $("#connection").textContent="En línea";
     const packet=JSON.parse(e.data);
     liveLocks=packet.locks||[];paintLocks();
@@ -336,7 +337,9 @@ function connect(){
       $("#invites").hidden=true;$("#message").textContent="Acceso revocado o sesión vencida.";
       $("#permission").textContent="Sin acceso";return;
     }
-    state("Sin conexión · Se conservan los borradores");retry=setTimeout(connect,3000);
+    state("Sin conexión · Se conservan los borradores");
+    retry=setTimeout(connect,retryDelay);
+    retryDelay=Math.min(retryDelay*2,30000);
   };
 }
 $("#cancelInvite").onclick=$("#closeInvite").onclick=()=>$("#invites").close();

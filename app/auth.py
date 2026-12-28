@@ -1,4 +1,5 @@
 import json
+import logging
 from .journal import record
 from datetime import date
 import hashlib
@@ -405,6 +406,8 @@ def routes(cfg):
     @router.websocket("/centers/{center}/events")
     async def subscribe(ws:WebSocket,center:int,after:int=0):
         if not websocket_origin_allowed(cfg, ws.headers.get("origin"), ws.headers.get("host")):
+            logging.getLogger("uvicorn.error").warning(
+                "WebSocket rechazado por origen. Revisa la URL base en Configuración y el dominio del navegador.")
             await ws.close(code=1008)
             return
         await ws.accept()

@@ -1,5 +1,6 @@
 import os
 import secrets
+from starlette.websockets import WebSocketDisconnect
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.main import create_app
@@ -49,6 +50,13 @@ def verify_configuration(cfg):
         response=admin.put("/api/settings",json=changed)
         assert response.is_success and secret not in response.text,response.status_code
         assert response.json()["data"]["public_url"]=="https://finanzas.example.invalid"
+        with admin.websocket_connect("/api/centers/1/events",headers={"origin":"https://finanzas.example.invalid"}) as ws:
+            assert "events" in ws.receive_json()
+        try:
+            with admin.websocket_connect("/api/centers/1/events",headers={"origin":"https://otro.example.invalid"}):
+                raise AssertionError("Se aceptó un origen ajeno")
+        except WebSocketDisconnect as exc:
+            assert exc.code==1008
         from app.auth import send_link
         with patch("app.auth.smtplib.SMTP") as smtp:
             for kind in ("invite","reset"):
