@@ -19,6 +19,8 @@ def verify_configuration(cfg):
     assert other.get("/api/settings").status_code==403
     from tests.test_gmail import verify_gmail
     verify_gmail(cfg,admin,other)
+    from tests.test_meta_api import verify_meta
+    verify_meta(cfg,admin,other)
     prefs = dict(theme="dark",compact=True)
     assert other.put("/api/me/preferences",json=prefs).is_success
     assert other.get("/api/me").json()["data"]["preferences"]==prefs

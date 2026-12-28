@@ -411,6 +411,8 @@ Evidencia por escenario del apartado 5 en tests/live.cjs, tests/collaboration.py
 
 ### Fase 8 — Integración con SNW
 
+**28 de diciembre de 2026 · Meta API.** En Configuración se administra el token cifrado, la versión Graph API y las asociaciones WABA de CRM y SNW compartidas con Gmail. El administrador puede consultar hasta 31 días o activar una lectura horaria del día chileno. La migración 013 conserva la última lectura automática sin alterar la planilla. Se verificaron 20 pruebas unitarias, consultas a seis WABA simuladas con fallo parcial, paginación, rotación y borrado de credenciales, intervalo horario y ausencia de nuevos movimientos en MariaDB temporal. Pendientes la migración de la base activa y la verificación con el token real.
+
 **Verificación del 22 de diciembre de 2026**. Se comprobó el contrato de SNW `e393bb6` con el receptor local. Se corrigió la respuesta a OPTIONS para «Probar conexión» (204, sin escritura ni validación del token). Pasaron 14 pruebas unitarias y una prueba con transporte HTTP simulado y MariaDB temporal para SMPT, VS y MS. Se verificaron reintentos sin duplicados, redondeo en CLP, revisiones, clínica sin asignar y rechazo de token inválido. Queda pendiente probar HTTPS y credenciales reales. Para desplegar CliniMetrics en Ubuntu se debe adaptar el almacenamiento de secretos que usa DPAPI de Windows.
 
 **Dependencias** · 6 y 7.

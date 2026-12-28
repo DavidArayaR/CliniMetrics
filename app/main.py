@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager, suppress
 import asyncio
 from .gmail import routes as gmail_routes
 from .gmail_sync import poll
+from .meta_api import poll_meta, routes as meta_routes
 from datetime import datetime
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -63,11 +64,13 @@ logging.getLogger("uvicorn.access").addFilter(redact_callback)
 def create_app(cfg):
     @asynccontextmanager
     async def lifespan(app):
-        worker = asyncio.create_task(poll(cfg)) if cfg.env!="test" and cfg.db_password.get_secret_value() else None
+        workers = []
+        if cfg.env!="test" and cfg.db_password.get_secret_value():
+            workers = [asyncio.create_task(task(cfg)) for task in (poll,poll_meta)]
         try:
             yield
         finally:
-            if worker:
+            for worker in workers:
                 worker.cancel()
                 with suppress(asyncio.CancelledError):
                     await worker
@@ -79,6 +82,7 @@ def create_app(cfg):
     api.include_router(routes(cfg))
     api.include_router(settings_routes(cfg))
     api.include_router(gmail_routes(cfg))
+    api.include_router(meta_routes(cfg))
     api.include_router(import_routes(cfg))
     api.include_router(budget_routes(cfg))
     api.include_router(schedule_routes(cfg))

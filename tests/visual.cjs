@@ -126,6 +126,10 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
         if(label==="Configuración"){
           await page.locator("[name=gmail_client]").waitFor();
           await page.locator("[name=waba]").waitFor();
+          await page.locator("[name=meta_token]").waitFor();
+          assert.equal(await page.locator("[name=meta_version]").inputValue(),"v27.0");
+          await page.getByRole("button",{name:"Probar conexiones"}).click();
+          await page.getByText("Guarda el token y la versión antes de probar las conexiones.").waitFor();
           await page.selectOption("[name=appearance]","system");await theme("light");
           await page.emulateMedia({colorScheme:"dark"});await theme("dark");
           await page.emulateMedia({colorScheme:"light"});await theme("light");

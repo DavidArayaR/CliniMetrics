@@ -18,6 +18,12 @@
 .metaControls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
 .metaControls label,.metaControls input{max-width:100%;min-width:0}
 .metaSettings article{padding:16px;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.metaSettings .metaAccount{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.metaSettings .metaAccount small{display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+.metaSettings .metaAccount output{flex:1;min-width:120px;text-align:right}
+.metaSettings output[data-error]{color:#c65f27}
+.metaSettings .metaControls label{flex:1 1 155px}
+.metaSettings input[name=meta_token]{width:100%}
 #alerts.metaPending{position:relative}
 #alerts.metaPending:after{content:"";position:absolute;right:4px;top:4px;background:#e36b18;border-radius:50%;width:9px;height:9px}
 </style>
@@ -82,8 +88,9 @@ window.addEventListener("load",()=>{
 <script src="/modules/stitch.js?v=9"></script>
 <script defer src="/modules/catalog.js?v=5"></script>
 <script defer src="/modules/sync.js?v=6"></script>
-<script defer src="/modules/gmail.js?v=2"></script>
-<script defer src="/modules/settings.js?v=3"></script>
+<script defer src="/modules/gmail.js?v=3"></script>
+<script defer src="/modules/meta.js?v=1"></script>
+<script defer src="/modules/settings.js?v=4"></script>
 <script defer src="/modules/grid.js?v=4"></script>
 <script defer src="/modules/overview.js?v=6"></script>
 <script defer src="/modules/snw.js?v=5"></script>

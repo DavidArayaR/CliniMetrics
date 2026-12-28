@@ -73,8 +73,9 @@ async function systemSettings(section){
   form.append(node("h3","Enlaces de correo"),links,node("h3","Correo SMTP"),smtp,node("p","Al cambiar servidor, puerto o usuario, vuelve a ingresar la contraseña o elimínala."),
     node("h3","Integración SNW"),snw,node("p","El token requiere al menos 32 caracteres. Estos ajustes afectan a todas las clínicas."),submit,status);
   section.append(form);
-  const gmail=node("div");
-  section.append(gmail);
+  const meta=node("div",null,"metaSettings"),gmail=node("div");
+  section.append(meta,gmail);
+  metaSettings(meta,gmail);
   gmailSettings(gmail);
   form.onsubmit=async e=>{
     e.preventDefault();

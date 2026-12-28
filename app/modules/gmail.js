@@ -73,24 +73,7 @@ async function gmailSettings(section,offset=0,message="",range=null){
   if(data.configured)controls.append(button("Desconectar",()=>{
     if(confirm("¿Eliminar las credenciales locales? Se conservarán los recibos. Puedes revocar el permiso en tu cuenta de Google."))run("","DELETE",{},"Credenciales eliminadas.");
   }));
-  section.append(controls,node("h3","Cuentas de WhatsApp"));
-  for(const account of data.accounts){
-    const line=node("div",null,"metaControls");
-    const clinic=profile.centers.find(c=>c.id===account.center)?.code||account.center;
-    line.append(node("span",clinic+" · "+account.system+" · "+account.waba),button("Desvincular",()=>{
-      if(confirm("¿Desvincular esta cuenta? Sus recibos quedarán sin clasificar."))run("/accounts/"+account.waba,"DELETE");
-    }));
-    section.append(line);
-  }
-  const form=node("form",null,"fields");
-  const waba=control(form,"WABA ID","waba");
-  waba.required=true;waba.pattern="[0-9]{5,32}";waba.inputMode="numeric";
-  const centerField=control(form,"Clínica","clinic","select");
-  for(const c of profile.centers)centerField.add(new Option(c.code,c.id));
-  const system=control(form,"Sistema","system","select");
-  for(const name of ["CRM","SNW"])system.add(new Option(name,name));
-  form.append(node("button","Vincular cuenta"));
-  form.onsubmit=e=>{e.preventDefault();run("/accounts","POST",{waba:waba.value,center:+centerField.value,system:system.value})};
+  section.append(controls);
   const dates=node("form",null,"metaControls"),feedback=node("p");
   feedback.setAttribute("role","status");
   const start=control(dates,"Desde","received_start","date",range?.start||"");
@@ -129,7 +112,7 @@ async function gmailSettings(section,offset=0,message="",range=null){
       for(const field of dates.elements)field.disabled=false;
     }
   };
-  section.append(form,node("h3","Buscar por fecha de recepción"),
+  section.append(node("h3","Buscar por fecha de recepción"),
     node("p","Hora de Chile. Deja Hasta vacío para buscar un solo día. Se incluyen ambas fechas."),
     dates,feedback,node("h3","Recibos · "+data.pending+" por revisar"),
     node("p","Compara el importe facturado con los gastos del mismo período. Revisar un recibo no confirma el cargo bancario ni cambia la planilla."),
