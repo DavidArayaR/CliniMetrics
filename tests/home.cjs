@@ -12,6 +12,29 @@ const url=backend.replace("127.0.0.1","localhost");
       page.setDefaultTimeout(5000);
       const errors=[];
       page.on("pageerror",e=>errors.push(e.message));
+      for(const hash of ["#invite=demo","#reset=demo",""]){
+        await page.goto("about:blank");
+        await page.goto(url+"/access"+hash);
+        const password=page.locator("#password");
+        const toggle=page.locator("#passwordToggle");
+        assert.equal(await password.getAttribute("type"),"password");
+        await password.fill("Clave_de_prueba");
+        await page.getByRole("button",{name:"Mostrar contraseña"}).click();
+        assert.equal(await password.getAttribute("type"),"text");
+        assert.equal(await password.inputValue(),"Clave_de_prueba");
+        await page.getByRole("button",{name:"Ocultar contraseña"}).press("Space");
+        assert.equal(await password.getAttribute("type"),"password");
+        assert.equal(await password.inputValue(),"Clave_de_prueba");
+        const field=await password.boundingBox(),eye=await toggle.boundingBox();
+        assert.ok(eye.x>=field.x&&eye.x+eye.width<=field.x+field.width&&eye.y>=field.y&&eye.y+eye.height<=field.y+field.height);
+        await toggle.click();
+        await page.click("#other");
+        if(!hash){
+          assert.ok(await toggle.isHidden());
+          await page.click("#other");
+        }
+        assert.equal(await password.getAttribute("type"),"password");
+      }
       await page.goto(url);
       await page.waitForURL(url+"/access");
       await page.fill('[name=email]',mobile?"guest@example.invalid":"test@example.invalid");

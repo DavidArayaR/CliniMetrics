@@ -156,6 +156,8 @@ MariaDB temporal de XAMPP, dos ejecuciones del migrador, cuatro centros y veinte
 
 ### Fase 2 — Usuarios, permisos e invitaciones
 
+**28 de diciembre de 2026**. Inicio de sesión, aceptación de invitaciones y restablecimiento permiten mostrar u ocultar la contraseña. Se verificaron clic, teclado, conservación del texto y ocultación al cambiar de vista en Edge con tamaños de escritorio y móvil.
+
 **28 de diciembre de 2026**. El administrador global puede editar la URL base de los enlaces de invitación y recuperación desde Configuración. Se verificaron la persistencia en MariaDB temporal, ambos mensajes con SMTP simulado y el requisito de HTTPS en producción. Pasaron 15 pruebas unitarias y la suite de integración. La prueba usó un sustituto de DPAPI. Al cambiar el origen hay que reiniciar el servidor para que acepte el nuevo dominio.
 
 **Dependencias** · 1.
