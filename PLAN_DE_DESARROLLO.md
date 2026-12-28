@@ -403,6 +403,8 @@ Evidencia por escenario del apartado 5 en tests/live.cjs, tests/collaboration.py
 
 ### Fase 8 — Integración con SNW
 
+**Verificación del 22 de diciembre de 2026**. Se comprobó el contrato de SNW `e393bb6` con el receptor local. Se corrigió la respuesta a OPTIONS para «Probar conexión» (204, sin escritura ni validación del token). Pasaron 14 pruebas unitarias y una prueba con transporte HTTP simulado y MariaDB temporal para SMPT, VS y MS. Se verificaron reintentos sin duplicados, redondeo en CLP, revisiones, clínica sin asignar y rechazo de token inválido. Queda pendiente probar HTTPS y credenciales reales. Para desplegar CliniMetrics en Ubuntu se debe adaptar el almacenamiento de secretos que usa DPAPI de Windows.
+
 **Dependencias** · 6 y 7.
 
 - [ ] Mantener una correspondencia explícita de SNW para SMPT, MVyS, CMS y Prosalud. Si falta el centro o hay ambigüedad, retener el envío para revisión. Separar por centro y fecha efectiva las campañas que cubran varios centros o días.

@@ -7,6 +7,17 @@ from app.main import create_app
 
 
 class ApiTests(unittest.TestCase):
+    def test_snw_probe(self):
+        client = TestClient(create_app(Settings(env="production", public_url="https://testserver")),
+                            base_url="https://testserver")
+        with patch("app.snw.ingest") as ingest, patch("app.configuration.runtime") as runtime:
+            response = client.options("/api/snw/deliveries")
+            self.assertEqual(response.status_code, 204)
+            self.assertEqual(response.content, b"")
+            self.assertIn("POST", response.headers["allow"])
+            runtime.assert_not_called()
+            ingest.assert_not_called()
+
     def test_health(self):
         client = TestClient(create_app(Settings(env="test", demo=False)))
         assert client.get("/api/health").json()["data"]["status"] == "ok"

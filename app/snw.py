@@ -4,7 +4,7 @@ import json
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, Request, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .auth import identity, ok
@@ -115,6 +115,11 @@ def ingest(cfg,item):
 
 def routes(cfg):
     router=APIRouter(prefix="/api")
+
+    @router.options("/snw/deliveries", status_code=204)
+    def delivery_options():
+        # SNW comprueba la ruta sin enviar credenciales ni registrar gastos.
+        return Response(status_code=204, headers={"Allow": "OPTIONS, POST"})
 
     @router.post("/snw/deliveries")
     def receive(payload:Delivery, request:Request):
