@@ -67,11 +67,16 @@ function rowActions(line,row,grid,inline){
   const view=sheetIcon("visibility","Detalle",()=>open());
   const edit=sheetIcon("edit","Editar importe",()=>inline?grid.start(line.cells[2]):open("cut_amount"));
   const comment=sheetIcon("chat_bubble_outline","Observaciones",()=>open("description"));
+  const history=sheetIcon("history","Historial",()=>{
+    auditFilters[c.id]={entity:"movement",key:row.id};
+    if(c.id!==+center.value){center.value=String(c.id);center.onchange()}
+    location.hash="Historial de cambios";
+  });
   const block=sheetIcon("block",row.status==="void"?"Restaurar":"Anular",()=>open("status"));
   edit.disabled=comment.disabled=!writable;
-
+  history.disabled=c.role!=="admin";
   block.disabled=demoMode||!writable&&!(row.status==="void"&&c.role==="admin"&&["manual","import"].includes(row.origin));
-  cell.replaceChildren(view,edit,comment,block);
+  cell.replaceChildren(view,edit,comment,history,block);
 }
 function sheetLabel(line,r){
   const name=[r.labels[0],r.labels[1],r.labels[3]].filter(Boolean).join(" - ");

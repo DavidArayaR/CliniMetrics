@@ -47,13 +47,35 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
     await page.waitForURL(url+"/");
     await page.getByText("En línea").waitFor();
     await page.locator("#daily").waitFor();
-    assert.equal(await page.locator("aside,nav,#sheetNav").count(),0);
+    assert.equal(await page.locator("aside,#sheetNav").count(),0);
     assert.equal(await page.locator("#actions button").count(),1);
     for(const width of [1366,390,340]){
       await page.setViewportSize({width,height:850});
       await page.click("#themeToggle");
       await capture("sheet-"+width);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      for(const [name,target] of [["Reportes",".download"],["Historial de cambios","[name=entity]"],["Categorías",".cards article"],["Usuarios e invitaciones","#module table"],["Configuración","[name=smtp_host]"],["Planilla de gastos","#daily"]]){
+        await page.click("#openNav");
+        assert.equal(await page.locator("#pages :is(a,button):visible").count(),7);
+        await page.locator("#pages").getByText(name,{exact:true}).click();
+        await page.locator(target).first().waitFor({state:"attached"});
+        if(name==="Configuración"){
+          await page.locator("#module summary").filter({hasText:"Gmail"}).click();
+          await page.getByText("Buscar por fecha de recepción",{exact:true}).waitFor();
+          if(width===1366){
+            const settings=async()=> (await (await page.request.get(url+"/api/settings")).json()).data;
+            const before=await settings();
+            await page.getByRole("button",{name:"Guardar configuración general"}).click();
+            await page.getByText("Configuración general guardada en la base de datos.").waitFor();
+            const after=await settings();
+            assert.equal(after.snw_actor,before.snw_actor);
+            assert.equal(after.has_token,before.has_token);
+          }
+        }
+        if(name==="Reportes")assert.equal(await page.locator(".download").count(),3);
+        await capture("view-"+await page.locator("body").getAttribute("data-view")+"-"+width);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" "+width);
+      }
       await page.click("#integrations");
       await page.locator("[name=meta_token]").waitFor();
       assert.equal(await page.inputValue("[name=meta_token]"),"");
@@ -66,6 +88,6 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
       await page.locator("#daily").waitFor();
     }
     assert.deepEqual(errors,[]);
-    console.log("OK: planilla única, tema, integraciones, escritorio y móvil");
+    console.log("OK: planilla y seis secciones, tema, integraciones, escritorio y móvil");
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

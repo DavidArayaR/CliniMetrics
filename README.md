@@ -4,6 +4,10 @@
 
 Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas diaria, mensual y anual. Para cambiar las conexiones, un administrador global puede pulsar **Integraciones** en la barra superior. La pestaña **WhatsApp · Meta** permite guardar el token, vincular cuentas y activar el ciclo horario. **SNW** configura la recepción de envíos automáticos. La conciliación de SNW sigue disponible en el detalle de cada movimiento.
 
+El menú superior reúne la planilla, Reportes e Integraciones. Historial de cambios, Categorías, Usuarios e invitaciones y Configuración se habilitan para administradores según la clínica. El historial de una fila se abre desde su detalle. Reportes permite descargar XLSX, PDF y CSV.
+
+En Configuración puedes elegir el tema y el tamaño de las filas. Los administradores globales también pueden ajustar la URL de los enlaces, el servidor SMTP y consultar los recibos de WhatsApp en el apartado desplegable de Gmail. Meta y SNW se gestionan desde Integraciones.
+
 Esta rama reduce la interfaz. Las instrucciones de las demás pantallas corresponden a la versión completa de `main`. Los servicios y tareas que ya estuvieran programados se conservan. La publicidad de Meta Ads y Google Ads se sigue registrando manualmente.
 
 **CliniMetrics (CM)** es la plataforma de gestión financiera y control presupuestario de las clínicas. El nombre de la base de datos, el almacén local de borradores y las tareas de Windows conservan sus identificadores originales para mantener la compatibilidad con instalaciones existentes.
@@ -254,7 +258,7 @@ El arranque normal con `.\iniciar.ps1` comprueba las migraciones y carga la conf
 ## Meta API · Costos de WhatsApp
 
 1. Ejecuta la migración 013 con una cuenta de mantenimiento y reinicia el servidor. En Windows usa `.\iniciar.ps1 -Migrate` y después `.\iniciar.ps1`. El token queda cifrado en MariaDB con la misma protección que Gmail, bajo la cuenta de Windows del servicio o con la clave de archivo descrita abajo para Linux. No hace falta conectar Gmail para consultar Meta.
-2. Accede como administrador global a Configuración → Meta API. Usa HTTPS o desarrollo local. Desactiva la inspección de solicitudes de tu túnel antes de introducir secretos. No guardes el token en Git ni en el navegador. Para reemplazarlo, introduce el nuevo y guarda. El campo vacío conserva el anterior. Eliminarlo detiene las consultas locales, sin revocar el permiso en Meta.
+2. Accede como administrador global a Integraciones → WhatsApp · Meta. Usa HTTPS o desarrollo local. Desactiva la inspección de solicitudes de tu túnel antes de introducir secretos. No guardes el token en Git ni en el navegador. Para reemplazarlo, introduce el nuevo y guarda. El campo vacío conserva el anterior. Eliminarlo detiene las consultas locales, sin revocar el permiso en Meta.
 3. Guarda el token de usuario del sistema con acceso a las cuentas y permiso `whatsapp_business_management`. La versión inicial es `v27.0`. Los WABA ID se mantienen como texto y se asocian a clínica y sistema. Estas asociaciones son compartidas con los recibos de Gmail. No se requieren los números de teléfono ni el identificador del portafolio para consultar directamente una cuenta completa.
 4. Selecciona hasta 31 días y pulsa Probar conexiones. El servidor consulta `id,currency` y `pricing_analytics` con costo y volumen por WABA. Muestra los importes en su moneda original, sin agregar IVA ni convertir divisas. Una cuenta que responde sin datos se distingue de una cuenta sin permisos.
 5. Marca «Actualizar la planilla cada hora» y pulsa «Guardar Meta API». Si la consulta horaria ya estaba activa, también escribirá gastos al reiniciar con esta versión. El servidor revisa hoy y ayer según la hora de Chile. La primera consulta vence dentro de un minuto si no hay una lectura reciente.

@@ -44,6 +44,18 @@ body[data-view=table_chart] #actions{grid-template-columns:1fr}
  #sources{padding:14px}
  #sources .metaAccount output{text-align:left}
 }
+#pages{position:fixed;inset:54px auto auto 12px;margin:0;padding:6px;width:min(258px,92vw);max-height:75dvh;border:1px solid #345361;border-radius:10px;background:#102839;box-shadow:0 10px 30px #071c3233}
+#pages a,#pages button{display:flex;width:100%;align-items:center;justify-content:flex-start;gap:12px;min-height:40px;padding:8px 12px;color:#e3edf5;font-size:14px;border-radius:6px}
+#pages [hidden],#scopeBar[hidden]{display:none}
+#pages a:hover,#pages button:hover,#pages [aria-current]{background:#24506a;color:white}
+header h1 a{color:inherit;text-decoration:none}
+#scopeBar{display:flex;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+#scopeBar>*{min-width:0;width:auto;max-width:100%}
+@media(max-width:500px){
+ header>img{display:none}
+ header{padding-inline:10px}
+ #scopeBar>*{flex:1}
+}
 </style>
 <link rel="alternate" data-font media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap">
 <link rel="alternate" data-font media="print" onload="this.media='all';document.fonts.load('18px &quot;Material Symbols Outlined&quot;').then(f=>{if(f.length)document.documentElement.classList.add('symbols')})" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;display=block">
@@ -55,8 +67,10 @@ window.addEventListener("load",()=>{
 <body data-view="table_chart">
 <main>
 <header>
+  <button id="openNav" aria-label="Menú" data-icon="menu_open" popovertarget="pages" disabled></button>
+  <nav id="pages" popover aria-label="Principal"></nav>
   <img src="/modules/clinimetrics.svg" width="30" height="30" alt="">
-  <h1>CliniMetrics</h1>
+  <h1><a href="#Planilla%20de%20gastos">CliniMetrics</a></h1>
   <span id="connection">Conectando</span>
   <button id="integrations" hidden data-icon="hub" aria-label="Integraciones" title="Integraciones">Integraciones</button>
   <button id="themeToggle" type="button" aria-label="Modo oscuro" aria-pressed="false">
@@ -68,34 +82,51 @@ window.addEventListener("load",()=>{
   <button id="profile" class="avatar" aria-label="Perfil" title="Perfil"></button>
   <button id="logout" aria-label="Salir" title="Cerrar sesión" data-icon="logout"></button>
 </header>
-<div hidden><select id="center" aria-label="Clínica"></select><input id="month" type="month"><span id="permission"></span></div>
+
 <dialog id="sources" aria-labelledby="sourceTitle">
   <div class="dialogTitle"><h2 id="sourceTitle">Integraciones</h2><button id="closeSources" data-icon="close" aria-label="Cerrar"></button></div>
   <div class="modePills"><button aria-pressed="true">WhatsApp · Meta</button><button aria-pressed="false">SNW</button></div>
   <section class="metaSettings"></section><section hidden></section>
 </dialog>
 <div id="workspace">
+<div id="scopeBar" hidden><select id="center" aria-label="Clínica"></select><input id="month" type="month" required aria-label="Periodo"><span hidden id="permission"></span></div>
 <div class="titleRow"><div><h2 id="heading">Planilla de gastos</h2><p id="message" role="status">Cargando…</p></div><div class="row" id="actions"></div></div>
 <div id="sheetFilters"></div>
 <div id="status" class="row"><span id="presence">Participantes pendientes</span><span id="sync">Sin cambios pendientes</span></div>
 <output id="notice" role="alert"></output>
 <div id="summary" hidden><article><span data-icon="fact_check" data-short="Pagado">Pagado</span><strong></strong></article><article><span data-icon="schedule">Por pagar</span><strong></strong></article><article><span data-icon="payments">Total del día</span><strong></strong></article></div>
+<dialog id="invites" hidden aria-labelledby="inviteTitle">
+<div class="dialogTitle"><h3 id="inviteTitle">Invitar nuevo usuario</h3><button type="button" id="closeInvite" data-icon="close" aria-label="Cerrar invitación"></button></div>
+<form id="invite">
+<div class="row">
+<label>Correo electrónico<input name="email" type="email" required maxlength="254"></label>
+<label>Rol<select name="role"><option value="viewer">Consulta</option><option value="editor">Editor</option><option value="admin">Administrador</option></select></label>
+</div>
+<fieldset><legend>Clínicas autorizadas</legend><div class="row" id="scope"></div></fieldset>
+<output id="inviteStatus" role="status"></output>
+<div class="row dialogActions"><button type="button" id="cancelInvite">Cancelar</button><button type="submit" class="primary">Enviar invitación</button></div>
+</form>
+</dialog>
 <section id="module" hidden></section>
 </div></main>
 <dialog id="standardDialog"><form method="dialog"><h2 id="title"></h2><p id="body"></p><div class="row"><button value="cancel">Cerrar</button><button id="confirm" value="ok">Confirmar</button></div></form></dialog>
-<script src="/modules/stitch.js?v=simple1"></script>
+<script src="/modules/stitch.js?v=simple3"></script>
 <script defer src="/modules/catalog.js?v=5"></script>
 <script defer src="/modules/sync.js?v=7"></script>
 
-<script defer src="/modules/meta.js?v=simple1"></script>
-<script defer src="/modules/settings.js?v=simple1"></script>
+<script defer src="/modules/gmail.js?v=3"></script>
+<script defer src="/modules/meta.js?v=simple3"></script>
+<script defer src="/modules/settings.js?v=simple3"></script>
 <script defer src="/modules/periods.js?v=7"></script>
+<script defer src="/modules/views.js?v=4"></script>
+<script defer src="/modules/history.js?v=5"></script>
+<script defer src="/modules/reports.js?v=simple3"></script>
 <script defer src="/modules/grid.js?v=4"></script>
 <script defer src="/modules/overview.js?v=7"></script>
-<script defer src="/modules/snw.js?v=simple1"></script>
+<script defer src="/modules/snw.js?v=simple3"></script>
 
-<script defer src="/modules/sheet.js?v=simple1"></script>
-<script defer src="/modules/daily.js?v=simple1"></script>
+<script defer src="/modules/sheet.js?v=simple3"></script>
+<script defer src="/modules/daily.js?v=simple3"></script>
 
 <script>
 const demoMode=false;
@@ -111,8 +142,23 @@ let profile, socket, generation=0, retry, retryDelay=3000;
 // La conexión, los borradores y las escrituras siempre pertenecen a un centro real.
 let activeId="",preferredScope=null;
 const allSelected=()=>center.value==="all";
+const pages=$("#pages");
+for(const [name,[icon]] of Object.entries(views)){
+  const link=document.createElement("a");
+  link.href="#"+encodeURIComponent(name);link.dataset.icon=icon;link.textContent=name;
+  link.onclick=()=>pages.hidePopover();
+  pages.append(link);
+}
+const sourcesLink=document.createElement("button");
+sourcesLink.dataset.icon="hub";sourcesLink.textContent="Integraciones";
+sourcesLink.onclick=()=>{pages.hidePopover();openSources()};
+pages.append(sourcesLink);
 function applyScope(){
-  center.value=preferredScope===false?activeId:"all";
+  const supportsAll=["table_chart","summarize"].includes(document.body.dataset.view);
+  const all=center.querySelector('[value="all"]');
+  if(all)all.disabled=!supportsAll;
+  center.value=supportsAll&&preferredScope!==false?"all":activeId;
+  sourcesLink.hidden=!profile.global_admin;
   $("#integrations").hidden=!profile.global_admin;
   if(!profile.global_admin&&$("#sources").open)$("#sources").close();
 }
@@ -157,7 +203,8 @@ setInterval(async()=>{
 function clearData(){
   $("#sheetFilters").replaceChildren();
   $("#sheetFilters").after($("#status"));
-  $("#sheetNav")?.remove();$("#scopeToggle")?.remove();
+  if($("#invites").open)$("#invites").close();
+  $("#invites").hidden=true;
 
   $(".titleRow>div").append($("#message"));
   $(".dateNav")?.remove();
@@ -177,10 +224,46 @@ async function render(){
   const chosen=profile?.centers.find(c=>String(c.id)===activeId);
   if(!chosen){$("#message").textContent="No tienes centros asignados.";return}
   $("#permission").textContent=roles[chosen.role];
+  const links=Array.from(pages.querySelectorAll("a"));
+  const link=links.find(a=>a.hash===location.hash)||links[0];
+  for(const a of links){
+    a.hidden=views[a.textContent][2]===true&&chosen.role!=="admin";
+    a.toggleAttribute("aria-current",a===link);
+  }
+  $("#openNav").disabled=false;
+  const name=link.textContent,[view,heading]=views[name];
+  document.body.dataset.view=view;
+  document.title=name+" · CliniMetrics";
   applyScope();
+  $("#scopeBar").hidden=view==="table_chart";
+  month.hidden=!["summarize","category"].includes(view);
+  $("#heading").dataset.short=$("#heading").textContent=heading;
   $("#message").textContent="";
+  $("#status").hidden=view!=="table_chart";
   $("#sync").textContent=pending.size?"Cambios pendientes":"Todos los cambios guardados";
-  return moduleView("Planilla de gastos",chosen,current);
+  if(link.hidden){$("#message").textContent="No tienes permiso en esta clínica.";return}
+  if(name==="Configuración")return settingsView(chosen);
+  if(name==="Reportes")return statsView(chosen,current,true).catch(e=>{
+    if(current===generation)$("#message").textContent=e.message;
+  });
+  if(name==="Historial de cambios")return historyView(chosen,current);
+  if(link.textContent==="Usuarios e invitaciones"){
+    $("#message").textContent="El enlace vence en 48 horas y solo se puede utilizar una vez.";
+    $("#invites").hidden=false;
+    if(!demoMode)action("Invitar usuario","add",()=>{
+      $("#inviteStatus").textContent="";
+      $("#invites").showModal();
+    },true);
+    teamView(chosen,current);
+    $("#scope").replaceChildren();
+    for(const c of profile.centers.filter(c=>c.role==="admin")){
+      const label=document.createElement("label"),box=document.createElement("input");
+      box.type="checkbox";box.name="centers";box.value=c.id;box.checked=c.id===chosen.id;
+      label.append(box,c.code);$("#scope").append(label);
+    }
+    return;
+  }
+  return moduleView(name,chosen,current);
 }
 const cursors=new Map(),sequences=new Map();
 function orderedEvents(id,batch){
@@ -259,6 +342,29 @@ function connect(){
     retryDelay=Math.min(retryDelay*2,30000);
   };
 }
+$("#cancelInvite").onclick=$("#closeInvite").onclick=()=>$("#invites").close();
+$("#invite").onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.target,values=new FormData(form);
+  const centers=values.getAll("centers").map(Number);
+  if(!centers.length){$("#inviteStatus").textContent="Selecciona una clínica.";return}
+  const button=form.querySelector("button[type=submit]");
+  const email=values.get("email"),role=values.get("role");
+  button.disabled=true;
+  $("#inviteStatus").textContent="Enviando invitación…";$("#notice").textContent="";
+  try{
+    const response=await apiFetch("/api/invitations",{method:"POST",headers:{"Content-Type":"application/json","X-CF-User":String(profile.id)},
+      body:JSON.stringify({email,role,centers})});
+    if(!response.ok)throw Error(({403:"Permisos insuficientes.",409:"La cuenta ya existe.",503:"Correo no disponible."})[response.status]||"No se pudo enviar la invitación.");
+    $("#invites").close();state("Invitación enviada");
+    if(!$("#invites").hidden)panel.refresh?.([]);
+    if(form.elements.email.value===email)form.elements.email.value="";
+  }catch(error){
+    $("#inviteStatus").textContent=error.message;
+    state("Invitación sin enviar");
+  }finally{button.disabled=false}
+};
+window.onhashchange=render;
 center.onchange=async()=>{
   const next=center.value;
   preferredScope=next==="all";

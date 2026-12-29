@@ -2,7 +2,9 @@
 
 ## 29 de diciembre de 2026 · Rama feat/planilla-simple
 
-- [x] Entrada directa a la planilla, sin navegación por módulos. Se mantienen filtros, registro, edición, notas y colaboración.
+- [x] Entrada directa a la planilla, con un menú desplegable. Se mantienen filtros, registro, edición, notas y colaboración.
+- [x] Restaurar Historial de cambios, Categorías, Usuarios e invitaciones, Reportes y Configuración según permisos. El historial se puede filtrar por gasto desde la planilla.
+- [x] Separar las preferencias, el correo y los recibos de Gmail de las conexiones de consumo automático. Mantener las descargas XLSX, PDF y CSV.
 - [x] Panel de integraciones para administradores globales con Meta WhatsApp y SNW. Se conservan los datos y tareas existentes sin migraciones.
 - La primera prueba detectó una dependencia del traslado de movimientos al abrir el detalle. Se restauró la función y se repitió la prueba de anulación y restauración.
 - [x] Pasaron 20 pruebas unitarias y la suite con MariaDB temporal, edición en dos sesiones, HTTPS, WSS, restauración y Edge a 1366, 390 y 340 píxeles.

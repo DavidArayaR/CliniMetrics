@@ -140,6 +140,14 @@ function movementDetail(r,chosen,initialField){
   if(r.reference)box.append(node("p","Referencia · "+r.reference));
   box.append(content,button("Cerrar",()=>box.close()));
   box.onclose=()=>box.remove();document.body.append(box);
+  if(chosen.role==="admin"){
+    box.append(button("Historial",()=>{
+      auditFilters[chosen.id]={entity:"movement",key:r.id};
+      box.close();
+      if(chosen.id!==+center.value){center.value=String(chosen.id);center.onchange()}
+      location.hash=encodeURIComponent("Historial de cambios");
+    }));
+  }
   if(!demoMode&&chosen.role!=="viewer"&&["manual","import"].includes(r.origin)&&(r.status==="active"||chosen.role==="admin")){
     if(r.origin==="manual"&&r.status==="active")addMove(box,r,chosen);
     const form=node("form"),field=control(form,"Campo","field","select");

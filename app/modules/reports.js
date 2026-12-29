@@ -75,7 +75,6 @@ async function statsView(chosen,current,downloads){
     const controls=node("section"),preview=node("section");
     controls.append(node("h3","Parámetros del reporte"),form);
     if(!demoMode)controls.append(node("h3","Exportar archivo"),links);
-    if(!demoMode&&chosen.role==="admin")controls.append(button("Configurar envío por correo",()=>location.hash="Correos automáticos"));
     preview.append(node("h3","Vista previa · Formato ejecutivo"),result);
     layout.append(controls,preview);panel.append(layout);
   }else panel.append(form,links,result);
