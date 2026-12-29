@@ -37,23 +37,20 @@ async function systemSettings(section){
   if(!section.isConnected)return;
   const form=node("form"),smtp=node("div",null,"fields");
   form.autocomplete="off";
-  const links=node("div"),preview=node("p");
+  const links=node("div");
   const base=control(links,"URL base para correos","public_url","url",values.public_url);
   base.required=true;base.maxLength=512;base.placeholder="https://finanzas.example.org";
-  function previewLink(){
+  function validateBase(){
     try{
       const url=new URL(base.value);
       if(!["https:","http:"].includes(url.protocol)||url.pathname!=="/"||/[?#@%\\\s]/.test(base.value))throw Error();
       base.setCustomValidity("");
-      preview.textContent="Invitaciones y recuperación de contraseña · "+url.origin+"/access";
     }catch{
-      preview.textContent="Escribe el dominio con http:// o https://, sin rutas, credenciales ni parámetros.";
-      base.setCustomValidity(preview.textContent);
+      base.setCustomValidity("Escribe el dominio con http:// o https://, sin rutas, credenciales ni parámetros.");
     }
   }
-  base.oninput=previewLink;
-  previewLink();
-  links.append(preview,node("p","Usa la dirección donde los destinatarios abren CliniMetrics. En producción se requiere HTTPS. Si cambias el dominio o puerto, reinicia el servidor antes de enviar correos."));
+  base.oninput=validateBase;
+  validateBase();
   const host=control(smtp,"Servidor SMTP","smtp_host","text",values.smtp_host);
   const port=control(smtp,"Puerto STARTTLS","smtp_port","number",values.smtp_port);
   port.min=1;port.max=65535;
@@ -92,7 +89,7 @@ async function systemSettings(section){
         smtp_from:from.value,smtp_user:user.value,smtp_password:password.value,clear_password:clearPassword.checked,
         reports_enabled:reports.checked});
       resetSecrets();
-      base.value=values.public_url;previewLink();
+      base.value=values.public_url;validateBase();
       status.textContent=previous===values.public_url?"Configuración general guardada en la base de datos.":
         "URL guardada. Reinicia el servidor y comprueba que puedes abrir "+values.public_url+"/access antes de enviar correos.";
     }catch(e){

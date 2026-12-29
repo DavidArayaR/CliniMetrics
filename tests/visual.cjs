@@ -76,6 +76,8 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
         await page.locator(target).first().waitFor({state:"attached"});
         if(name==="Configuración"){
           assert.equal(await page.locator("#module").getByText("Abrir integraciones",{exact:true}).count(),0);
+          assert.equal(await page.locator("#module [name=public_url]").count(),1);
+          assert.doesNotMatch(await page.locator("#module").innerText(),/Invitaciones y recuperación de contraseña|Usa la dirección donde los destinatarios/);
           await page.locator("#module summary").filter({hasText:"Gmail"}).click();
           await page.getByText("Buscar por fecha de recepción",{exact:true}).waitFor();
           if(width===1366){
