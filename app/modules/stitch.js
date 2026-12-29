@@ -139,7 +139,6 @@ function settingsView(chosen){
   else if(profile.global_admin){
     const system=node("section");
     panel.append(system);
-    system.append(button("Abrir integraciones",openSources));
     systemSettings(system);
   }
 }

@@ -125,7 +125,7 @@ async function run(){
     await a.fill("[name=password]","Edicion_Prueba_123");
     await a.click("button[type=submit]");await a.waitForURL(url+"/");
     await a.waitForSelector("#daily");await selectDay(a);
-    assert.ok(await a.locator("#integrations").isHidden());
+    assert.ok(await a.locator("#pages button[aria-label=Integraciones]").isHidden());
     await a.click("#actions .primary");
     await a.selectOption(".expenseModal [name=center_id]","1");
     await a.locator(".expenseModal [name=description]:enabled").waitFor();

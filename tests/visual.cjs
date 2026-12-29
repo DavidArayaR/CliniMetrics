@@ -47,19 +47,35 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
     await page.waitForURL(url+"/");
     await page.getByText("En línea").waitFor();
     await page.locator("#daily").waitFor();
-    assert.equal(await page.locator("aside,#sheetNav").count(),0);
+    assert.equal(await page.locator("header [aria-label=Integraciones],#sheetNav").count(),0);
     assert.equal(await page.locator("#actions button").count(),1);
     for(const width of [1366,390,340]){
       await page.setViewportSize({width,height:850});
+      if(width>850){
+        await page.click("#openNav");
+        await page.waitForFunction(()=>document.querySelector("#sidebar").offsetWidth===64);
+        await capture("compact");
+        await page.reload();await page.locator("#daily").waitFor();
+        assert.equal(await page.getAttribute("#openNav","aria-expanded"),"false");
+        await page.click("#openNav");
+        await page.waitForFunction(()=>document.querySelector("#sidebar").offsetWidth>220);
+      }else{
+        await page.click("#openNav");
+        await page.waitForFunction(()=>document.querySelector("#sidebar.open")?.getBoundingClientRect().left===0);
+        await capture("menu-"+width);
+        await page.keyboard.press("Escape");
+        assert.equal(await page.getAttribute("#openNav","aria-expanded"),"false");
+      }
       await page.click("#themeToggle");
       await capture("sheet-"+width);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       for(const [name,target] of [["Reportes",".download"],["Historial de cambios","[name=entity]"],["Categorías",".cards article"],["Usuarios e invitaciones","#module table"],["Configuración","[name=smtp_host]"],["Planilla de gastos","#daily"]]){
-        await page.click("#openNav");
+        if(width<=850)await page.click("#openNav");
         assert.equal(await page.locator("#pages :is(a,button):visible").count(),7);
         await page.locator("#pages").getByText(name,{exact:true}).click();
         await page.locator(target).first().waitFor({state:"attached"});
         if(name==="Configuración"){
+          assert.equal(await page.locator("#module").getByText("Abrir integraciones",{exact:true}).count(),0);
           await page.locator("#module summary").filter({hasText:"Gmail"}).click();
           await page.getByText("Buscar por fecha de recepción",{exact:true}).waitFor();
           if(width===1366){
@@ -76,7 +92,8 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
         await capture("view-"+await page.locator("body").getAttribute("data-view")+"-"+width);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" "+width);
       }
-      await page.click("#integrations");
+      if(width<=850)await page.click("#openNav");
+      await page.locator("#pages button[aria-label=Integraciones]").click();
       await page.locator("[name=meta_token]").waitFor();
       assert.equal(await page.inputValue("[name=meta_token]"),"");
       await capture("sources-"+width);

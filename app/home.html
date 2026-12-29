@@ -24,35 +24,44 @@
 .metaSettings output[data-error]{color:#c65f27}
 .metaSettings .metaControls label{flex:1 1 155px}
 .metaSettings input[name=meta_token]{width:100%}
-body[data-view] main{margin-left:0}
 header h1{margin:0 auto 0 0;font-size:18px;color:inherit}
-header #integrations{width:auto;padding:6px 12px;border:1px solid var(--line);font-size:14px}
+
 #sources{width:min(780px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;padding:22px}
 #sources .dialogTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
 #sources h2{margin:0}
 #sources .modePills{display:inline-flex}
-#sources section[hidden],#integrations[hidden]{display:none}
+#sources section[hidden]{display:none}
 #sources section{padding:0;border:0;box-shadow:none}
 #sources label{min-width:0}
 #sources input,#sources select{max-width:100%;min-width:0}
 #sources [role=status]{overflow-wrap:anywhere}
 body[data-view=table_chart] #actions{grid-template-columns:1fr}
 @media(max-width:650px){
- header #integrations{font-size:0;padding:6px;gap:0;width:34px}
- header h1{font-size:16px}
+
+ header h1{font-size:16px;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  header #connection{display:none}
  #sources{padding:14px}
  #sources .metaAccount output{text-align:left}
 }
-#pages{position:fixed;inset:54px auto auto 12px;margin:0;padding:6px;width:min(258px,92vw);max-height:75dvh;border:1px solid #345361;border-radius:10px;background:#102839;box-shadow:0 10px 30px #071c3233}
-#pages a,#pages button{display:flex;width:100%;align-items:center;justify-content:flex-start;gap:12px;min-height:40px;padding:8px 12px;color:#e3edf5;font-size:14px;border-radius:6px}
-#pages [hidden],#scopeBar[hidden]{display:none}
-#pages a:hover,#pages button:hover,#pages [aria-current]{background:#24506a;color:white}
+#pages :is(a,button){display:flex;width:100%;align-items:center;justify-content:flex-start;gap:10px;min-height:42px;padding:8px 10px;color:#dbe8ef;font-size:14px;border-radius:6px}
+#pages button{border-left:2px solid transparent}
+#pages [hidden],#scopeBar[hidden],#shade[hidden]{display:none}
+#pages :is(a,button):hover,#pages [aria-current]{background:#205064;color:white}
+#pages [aria-current]{border-left-color:#55d2ff}
 header h1 a{color:inherit;text-decoration:none}
+@media(min-width:851px){
+  .narrow #pages :is(a,button){justify-content:center;gap:0;font-size:0}
+  .narrow #pages button:before{font-size:19px}
+  .narrow header #logout{display:flex}
+  .narrow #openNav:before{transform:rotate(180deg)}
+}
+@media(max-width:850px){
+  body:has(#sidebar.open){overflow:hidden}
+}
 #scopeBar{display:flex;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
 #scopeBar>*{min-width:0;width:auto;max-width:100%}
 @media(max-width:500px){
- header>img{display:none}
+
  header{padding-inline:10px}
  #scopeBar>*{flex:1}
 }
@@ -65,14 +74,18 @@ window.addEventListener("load",()=>{
 },{once:true});
 </script>
 <body data-view="table_chart">
+<div id="shade" hidden></div>
+<aside id="sidebar" aria-label="Navegación">
+  <div class="brand"><img class="brandMark" src="/modules/clinimetrics.svg" width="32" height="32" alt="CliniMetrics"><div>CliniMetrics</div><button id="dismiss" data-icon="close" aria-label="Cerrar menú"></button></div>
+  <nav id="pages" aria-label="Principal"></nav>
+</aside>
 <main>
 <header>
-  <button id="openNav" aria-label="Menú" data-icon="menu_open" popovertarget="pages" disabled></button>
-  <nav id="pages" popover aria-label="Principal"></nav>
-  <img src="/modules/clinimetrics.svg" width="30" height="30" alt="">
+  <button id="openNav" aria-label="Menú" data-icon="menu_open" aria-controls="sidebar" aria-expanded="false" disabled></button>
+
   <h1><a href="#Planilla%20de%20gastos">CliniMetrics</a></h1>
   <span id="connection">Conectando</span>
-  <button id="integrations" hidden data-icon="hub" aria-label="Integraciones" title="Integraciones">Integraciones</button>
+
   <button id="themeToggle" type="button" aria-label="Modo oscuro" aria-pressed="false">
     <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path class="moon" d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/>
@@ -110,7 +123,7 @@ window.addEventListener("load",()=>{
 <section id="module" hidden></section>
 </div></main>
 <dialog id="standardDialog"><form method="dialog"><h2 id="title"></h2><p id="body"></p><div class="row"><button value="cancel">Cerrar</button><button id="confirm" value="ok">Confirmar</button></div></form></dialog>
-<script src="/modules/stitch.js?v=simple3"></script>
+<script src="/modules/stitch.js?v=simple4"></script>
 <script defer src="/modules/catalog.js?v=5"></script>
 <script defer src="/modules/sync.js?v=7"></script>
 
@@ -142,16 +155,43 @@ let profile, socket, generation=0, retry, retryDelay=3000;
 // La conexión, los borradores y las escrituras siempre pertenecen a un centro real.
 let activeId="",preferredScope=null;
 const allSelected=()=>center.value==="all";
-const pages=$("#pages");
+const pages=$("#pages"),sidebar=$("#sidebar"),navToggle=$("#openNav");
+const smallScreen=matchMedia("(max-width:850px)");
+function setNavigation(open=false){
+  const mobile=smallScreen.matches,overlay=mobile&&open;
+  sidebar.classList.toggle("open",overlay);
+  sidebar.inert=mobile&&!overlay;
+  $("#shade").hidden=!overlay;
+  $("main").inert=overlay;
+  const expanded=mobile?overlay:!document.body.classList.contains("narrow");
+  navToggle.setAttribute("aria-expanded",String(expanded));
+  navToggle.title=navToggle.ariaLabel=expanded?"Contraer menú":"Abrir menú";
+  if(overlay)$("#dismiss").focus();
+  else if(mobile&&sidebar.contains(document.activeElement))navToggle.focus();
+}
+navToggle.onclick=()=>{
+  if(smallScreen.matches)return setNavigation(true);
+  const narrow=document.body.classList.toggle("narrow");
+  try{localStorage.setItem("sidebar/"+profile.id,narrow?"compact":"full")}catch{}
+  setNavigation();
+};
+$("#shade").onclick=$("#dismiss").onclick=()=>setNavigation();
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&sidebar.classList.contains("open"))setNavigation();
+});
+smallScreen.addEventListener("change",()=>setNavigation());
+setNavigation();
 for(const [name,[icon]] of Object.entries(views)){
   const link=document.createElement("a");
   link.href="#"+encodeURIComponent(name);link.dataset.icon=icon;link.textContent=name;
-  link.onclick=()=>pages.hidePopover();
+  link.title=name;link.setAttribute("aria-label",name);
+  link.onclick=()=>setNavigation();
   pages.append(link);
 }
 const sourcesLink=document.createElement("button");
 sourcesLink.dataset.icon="hub";sourcesLink.textContent="Integraciones";
-sourcesLink.onclick=()=>{pages.hidePopover();openSources()};
+sourcesLink.title="Integraciones";sourcesLink.setAttribute("aria-label","Integraciones");
+sourcesLink.onclick=()=>{setNavigation();openSources()};
 pages.append(sourcesLink);
 function applyScope(){
   const supportsAll=["table_chart","summarize"].includes(document.body.dataset.view);
@@ -159,7 +199,7 @@ function applyScope(){
   if(all)all.disabled=!supportsAll;
   center.value=supportsAll&&preferredScope!==false?"all":activeId;
   sourcesLink.hidden=!profile.global_admin;
-  $("#integrations").hidden=!profile.global_admin;
+
   if(!profile.global_admin&&$("#sources").open)$("#sources").close();
 }
 function populateCenters(){
@@ -181,7 +221,7 @@ modal.onclose=async()=>{
   catch{$("#notice").textContent="No se pudo cerrar la sesión."}
 };
 $("#profile").onclick=()=>profile&&dialog(profile.name,profile.email+" · "+$("#permission").textContent);
-$("#integrations").onclick=()=>openSources();
+
 $("#closeSources").onclick=()=>$("#sources").close();
 async function get(path){
 
@@ -233,6 +273,7 @@ async function render(){
   $("#openNav").disabled=false;
   const name=link.textContent,[view,heading]=views[name];
   document.body.dataset.view=view;
+  $("header h1 a").textContent=view==="table_chart"?"Planilla de gastos":name;
   document.title=name+" · CliniMetrics";
   applyScope();
   $("#scopeBar").hidden=view==="table_chart";
@@ -384,7 +425,9 @@ window.addEventListener("DOMContentLoaded",async()=>{
       return;
     }
     profile=await get("me");
-    $("#integrations").hidden=!profile.global_admin;
+
+    try{document.body.classList.toggle("narrow",localStorage.getItem("sidebar/"+profile.id)==="compact")}catch{}
+    setNavigation();
     loadPreferences();
 
     for(const badge of document.querySelectorAll(".avatar"))badge.textContent=profile.name.split(/\s+/).slice(0,2).map(v=>v[0]).join("").toUpperCase();

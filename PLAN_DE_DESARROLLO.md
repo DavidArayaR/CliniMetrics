@@ -2,7 +2,8 @@
 
 ## 29 de diciembre de 2026 · Rama feat/planilla-simple
 
-- [x] Entrada directa a la planilla, con un menú desplegable. Se mantienen filtros, registro, edición, notas y colaboración.
+- [x] Entrada directa a la planilla, con un menú lateral retráctil y acceso a Integraciones solo desde el menú, sin botones duplicados en la barra superior ni en Configuración. Se mantienen filtros, registro, edición, notas y colaboración.
+- [x] Verificar que el menú conserve el modo compacto al recargar, se cierre en móvil y mantenga el acceso a Integraciones según permisos.
 - [x] Restaurar Historial de cambios, Categorías, Usuarios e invitaciones, Reportes y Configuración según permisos. El historial se puede filtrar por gasto desde la planilla.
 - [x] Separar las preferencias, el correo y los recibos de Gmail de las conexiones de consumo automático. Mantener las descargas XLSX, PDF y CSV.
 - [x] Panel de integraciones para administradores globales con Meta WhatsApp y SNW. Se conservan los datos y tareas existentes sin migraciones.

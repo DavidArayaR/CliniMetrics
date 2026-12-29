@@ -2,9 +2,9 @@
 
 ## Rama de planilla simplificada
 
-Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas diaria, mensual y anual. Para cambiar las conexiones, un administrador global puede pulsar **Integraciones** en la barra superior. La pestaña **WhatsApp · Meta** permite guardar el token, vincular cuentas y activar el ciclo horario. **SNW** configura la recepción de envíos automáticos. La conciliación de SNW sigue disponible en el detalle de cada movimiento.
+Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas diaria, mensual y anual. Para cambiar las conexiones, un administrador global puede abrir **Integraciones** en el menú lateral. La pestaña **WhatsApp · Meta** permite guardar el token, vincular cuentas y activar el ciclo horario. **SNW** configura la recepción de envíos automáticos. La conciliación de SNW sigue disponible en el detalle de cada movimiento.
 
-El menú superior reúne la planilla, Reportes e Integraciones. Historial de cambios, Categorías, Usuarios e invitaciones y Configuración se habilitan para administradores según la clínica. El historial de una fila se abre desde su detalle. Reportes permite descargar XLSX, PDF y CSV.
+El menú lateral se contrae a iconos en escritorio y recuerda la elección por usuario en el navegador. En móvil se cierra al elegir una opción, tocar fuera o pulsar Escape. Reúne la planilla, Reportes e Integraciones. Historial de cambios, Categorías, Usuarios e invitaciones y Configuración se habilitan para administradores según la clínica. El historial de una fila se abre desde su detalle. Reportes permite descargar XLSX, PDF y CSV.
 
 En Configuración puedes elegir el tema y el tamaño de las filas. Los administradores globales también pueden ajustar la URL de los enlaces, el servidor SMTP y consultar los recibos de WhatsApp en el apartado desplegable de Gmail. Meta y SNW se gestionan desde Integraciones.
 
