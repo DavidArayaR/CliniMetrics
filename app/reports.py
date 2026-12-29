@@ -71,6 +71,24 @@ def sections(data):
     return result
 
 
+def is_money(header, column, value):
+    # El resumen combina fechas, filtros y montos en la misma columna.
+    return isinstance(value, int) and (column == 1 if len(header) == 2 else 7 <= column <= 11)
+
+
+def format_clp(value):
+    sign = "-" if value < 0 else ""
+    return f"{sign}${abs(value):,}".replace(",", ".")
+
+
+def csv_cell(header, column, value):
+    if is_money(header, column, value):
+        return format_clp(value)
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
 def export(data,fmt):
     tables=sections(data)
     buf=io.BytesIO()
@@ -82,31 +100,34 @@ def export(data,fmt):
                 continue
             writer.writerow([title])
             for row in rows:
-                writer.writerow(["'"+v if isinstance(v,str) and v.lstrip().startswith(("=","+","-","@")) else v for v in row])
+                writer.writerow([csv_cell(rows[0], i, v) for i, v in enumerate(row)])
         return text.getvalue().encode("utf-8-sig"),"text/csv"
     if fmt=="xlsx":
         import xlsxwriter
         with xlsxwriter.Workbook(buf,{"in_memory":True,"strings_to_formulas":False,"strings_to_urls":False}) as book:
             book.set_properties({"author":"CliniMetrics","title":"CliniMetrics · Gastos en CLP"})
             head=book.add_format({"bold":True,"bg_color":"#0F2933","font_color":"#FFFFFF"})
-            money=book.add_format({"num_format":"#,##0"})
+            money=book.add_format({"num_format":'"$"#,##0;-"$"#,##0;"$"0'})
             for title,rows in tables.items():
                 sheet=book.add_worksheet(title)
                 sheet.freeze_panes(1,0)
                 sheet.set_column(0,len(rows[0])-1,19)
-                if title=="Resumen":
-                    sheet.set_column(1,1,85)
-                if len(rows[0])>12:
+                if len(rows[0])==2:
+                    sheet.set_column(1,1,85 if title=="Resumen" else 32)
+                else:
+                    sheet.set_column(7,11,32)
                     sheet.set_column(12,12,42)
                 sheet.write_row(0,0,rows[0],head)
                 for y,row in enumerate(rows[1:],1):
                     for x,value in enumerate(row):
-                        sheet.write(y,x,value,money if isinstance(value,int) else None)
+                        sheet.write(y,x,value,money if is_money(rows[0],x,value) else None)
                 if len(rows)>1:sheet.autofilter(0,0,len(rows)-1,len(rows[0])-1)
         return buf.getvalue(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4,landscape
-    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_RIGHT
+    from reportlab.pdfbase.pdfmetrics import stringWidth
     from reportlab.platypus import SimpleDocTemplate,Paragraph,LongTable,TableStyle,Spacer
     from xml.sax.saxutils import escape
     doc=SimpleDocTemplate(buf,pagesize=landscape(A4),leftMargin=32,rightMargin=32,topMargin=32,bottomMargin=32)
@@ -117,10 +138,21 @@ def export(data,fmt):
         if title.startswith("Centro ") or len(rows)<2:continue
         story.append(Paragraph(title,styles["Heading2"]))
         indices=[1,2,3,5,7,8,9,10,11] if len(rows[0])>2 else [0,1]
+        widths=[165,585] if len(indices)==2 else [72,66,96,65,92,92,92,92,92]
         content=[]
         for row in rows:
-            content.append([Paragraph(escape(str(row[i] if row[i] is not None else "—")),styles["BodyText"]) for i in indices])
-        table=LongTable(content,colWidths=[165,585] if len(indices)==2 else [82,76,116,76,76,76,80,80,88],repeatRows=1)
+            cells=[]
+            for i,width in zip(indices,widths):
+                value=row[i]
+                style=styles["BodyText"]
+                if is_money(rows[0],i,value):
+                    value=format_clp(value)
+                    # Mantener cada importe en una sola línea incluso en las columnas de detalle.
+                    size=min(style.fontSize,(width-13)/stringWidth(value,style.fontName,1))
+                    style=ParagraphStyle("CLP",parent=style,fontSize=size,alignment=TA_RIGHT)
+                cells.append(Paragraph(escape(str(value if value is not None else "—")),style))
+            content.append(cells)
+        table=LongTable(content,colWidths=widths,repeatRows=1)
         table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#dbeafe")),
                                    ("VALIGN",(0,0),(-1,-1),"TOP"),("LINEBELOW",(0,0),(-1,-1),.3,colors.lightgrey)]))
         story.extend([table,Spacer(1,10)])

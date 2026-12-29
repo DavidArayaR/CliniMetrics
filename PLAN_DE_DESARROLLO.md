@@ -2,6 +2,7 @@
 
 ## 29 de diciembre de 2026 · Rama feat/planilla-simple
 
+- [x] Reportes en pesos chilenos. Excel conserva los valores numéricos con formato de moneda según la configuración regional. PDF y CSV muestran el símbolo de peso y puntos de miles. Se verificaron 23 pruebas unitarias, incluidos importes negativos, ceros, celdas sin monto e identificadores.
 - [x] Entrada directa a la planilla, con un menú lateral retráctil y acceso a Integraciones solo desde el menú, sin botones duplicados en la barra superior ni en Configuración. Se mantienen filtros, registro, edición, notas y colaboración.
 - [x] Verificar que el menú conserve el modo compacto al recargar, se cierre en móvil y mantenga el acceso a Integraciones según permisos.
 - [x] Restaurar Historial de cambios, Categorías, Usuarios e invitaciones, Reportes y Configuración según permisos. El historial se puede filtrar por gasto desde la planilla.

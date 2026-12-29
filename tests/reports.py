@@ -28,6 +28,7 @@ def verify_reports(cfg):
         else:
             assert "SMPT" in raw.text and "Prosalud" not in raw.text
             assert ";Pagado;Por pagar;" in raw.text
+            assert "Total CLP;$24.000" in raw.text
         assert editor.get(url.replace("/1/","/2/")+"&fmt="+fmt).status_code==403
     from unittest.mock import patch
     from app.reports import export
@@ -44,6 +45,6 @@ def verify_reports(cfg):
 
     with patch("app.reports.export",side_effect=during_export):
         cut=admin.get(url+"&fmt=csv")
-        assert "Total CLP;0" in cut.text and "Posterior al corte" not in cut.text
+        assert "Total CLP;$0" in cut.text and "Posterior al corte" not in cut.text
     assert admin.get(url).json()["data"]["total"]=="17"
     print("OK: estadísticas, corte por centro, Excel numérico, PDF y CSV")
