@@ -1,4 +1,4 @@
-async function metaSettings(root,gmail){
+async function metaSettings(root){
   const status=node("p"),heading=node("h3","Meta API · Costos de WhatsApp");
   status.setAttribute("role","status");
   root.replaceChildren(heading,status);
@@ -63,7 +63,7 @@ async function metaSettings(root,gmail){
   for(const name of ["CRM","SNW"])system.add(new Option(name,name));
   add.append(node("button","Vincular cuenta"));
   root.append(node("p","La actualización horaria revisa hoy y ayer en Chile. Registra el costo diario de cada cuenta en Por pagar, solo en CLP y sin agregar IVA. Probar conexiones solo consulta. Actualizar planilla aplica el intervalo seleccionado."),
-    form,node("h3","Cuentas del portafolio"),node("p","Las asociaciones también clasifican los recibos de Gmail. Se consulta la cuenta completa en su moneda original."),
+    form,node("h3","Cuentas del portafolio"),node("p","Se consulta la cuenta completa en su moneda original."),
     query,resultLabel,list,add,mappingStatus);
   function render(result){
     list.replaceChildren();
@@ -90,7 +90,7 @@ async function metaSettings(root,gmail){
         }
       }else output.textContent="Sin probar";
       line.append(label,output,button("Desvincular",()=>{
-        if(confirm("¿Desvincular "+account.clinic+" · "+account.system+"? Sus recibos quedarán sin clasificar."))changeAccount("/"+account.waba,"DELETE",{});
+        if(confirm("¿Desvincular "+account.clinic+" · "+account.system+"? Se detendrán las futuras consultas de esta cuenta."))changeAccount("/"+account.waba,"DELETE",{});
       }));
       list.append(line);
     }
@@ -135,6 +135,7 @@ async function metaSettings(root,gmail){
     perform(status,async()=>{
       const result=await requestJSON(write?"meta/sync":"meta/test","POST",{start:start.value,end:end.value});
       render(result);
+      if(write)await panel.refreshSheet?.();
       const changes=result.rows.flatMap(r=>Object.values(r.changes||{}));
       status.textContent=write?"Gastos nuevos "+changes.filter(k=>k==="CREATED").length+" · Actualizados "+changes.filter(k=>k==="UPDATED").length+". Revisa el detalle por cuenta.":
         result.rows.filter(r=>!r.error).length+" de "+result.rows.length+" conexiones correctas.";
@@ -145,7 +146,7 @@ async function metaSettings(root,gmail){
       await requestJSON("gmail/accounts"+path,method,payload);
       data.accounts=(await get("meta")).accounts;
       render(null);waba.value="";mappingStatus.textContent="Cuentas actualizadas.";
-      await gmailSettings(gmail);
+
     });
   }
   add.onsubmit=e=>{

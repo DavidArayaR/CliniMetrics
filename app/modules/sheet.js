@@ -16,14 +16,6 @@ function sheetIcon(name,label,fn){
   b.title=label;b.setAttribute("aria-label",label);b.dataset.icon=name;
   return b;
 }
-function sheetNavigation(active="Planilla de gastos"){
-  const bar=node("div");bar.id="sheetNav";bar.setAttribute("role","navigation");bar.setAttribute("aria-label","Acceso rápido");
-  for(const [title,name,icon] of [["Inicio","Inicio","dashboard"],["Planilla","Planilla de gastos","table_chart"],["Historial","Historial de gastos","receipt_long"],["Estadísticas","Estadísticas","monitoring"],["Más","","apps"]]){
-    const b=button(title,()=>{if(name)location.hash=name;else menu(true)});
-    b.dataset.icon=icon;if(name===active||(!name&&!["Inicio","Planilla de gastos","Historial de gastos","Estadísticas"].includes(active)))b.setAttribute("aria-current","page");bar.append(b);
-  }
-  document.body.append(bar);
-}
 function clinicOptions(toolbar){
   const pills=node("div",null,"clinicPills");
   pills.setAttribute("role","group");pills.setAttribute("aria-label","Filtro por clínica");
@@ -75,16 +67,11 @@ function rowActions(line,row,grid,inline){
   const view=sheetIcon("visibility","Detalle",()=>open());
   const edit=sheetIcon("edit","Editar importe",()=>inline?grid.start(line.cells[2]):open("cut_amount"));
   const comment=sheetIcon("chat_bubble_outline","Observaciones",()=>open("description"));
-  const history=sheetIcon("history","Historial",()=>{
-    auditFilters[c.id]={entity:"movement",key:row.id};
-    if(c.id!==+center.value){center.value=String(c.id);center.onchange()}
-    location.hash="Historial de cambios";
-  });
   const block=sheetIcon("block",row.status==="void"?"Restaurar":"Anular",()=>open("status"));
   edit.disabled=comment.disabled=!writable;
-  history.disabled=c.role!=="admin";
+
   block.disabled=demoMode||!writable&&!(row.status==="void"&&c.role==="admin"&&["manual","import"].includes(row.origin));
-  cell.replaceChildren(view,edit,comment,history,block);
+  cell.replaceChildren(view,edit,comment,block);
 }
 function sheetLabel(line,r){
   const name=[r.labels[0],r.labels[1],r.labels[3]].filter(Boolean).join(" - ");
@@ -99,15 +86,4 @@ function sheetLabel(line,r){
   line.cells[0].replaceChildren(node("span",r.clinic.code,"clinicTag"));
   line.cells[1].replaceChildren(title,tag);
   if(sheetMode!=="day")line.cells[1].append(node("small",r.date.split("-").reverse().join("/")));
-}
-function prepareReport(chosen,day){
-  const box=node("dialog"),title=node("h3","Enviar reporte"),info=node("p","Selecciona el reporte para revisar los datos antes de enviarlo.");
-  const [start,end]=sheetDates(day);
-  const path="centers/"+chosen.id+"/reports?start="+start+"&end="+end+"&all_centers="+allSelected();
-  const link=node("a","Descargar PDF","outline");link.href="/api/"+path+"&fmt=pdf";
-  box.append(title,info,node("p",(allSelected()?"Todas las clínicas":chosen.code)+" · "+start.split("-").reverse().join("/")+" – "+end.split("-").reverse().join("/")),link);
-  if(chosen.role==="admin")box.append(button("Configurar envío",()=>{box.close();location.hash="Correos automáticos"}));
-  else box.append(node("p","Solo un administrador puede configurar envíos."));
-  box.append(button("Cerrar",()=>box.close()));box.onclose=()=>box.remove();
-  document.body.append(box);box.showModal();
 }

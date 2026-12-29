@@ -1,5 +1,13 @@
 # CliniMetrics — Plan de desarrollo
 
+## 29 de diciembre de 2026 · Rama feat/planilla-simple
+
+- [x] Entrada directa a la planilla, sin navegación por módulos. Se mantienen filtros, registro, edición, notas y colaboración.
+- [x] Panel de integraciones para administradores globales con Meta WhatsApp y SNW. Se conservan los datos y tareas existentes sin migraciones.
+- La primera prueba detectó una dependencia del traslado de movimientos al abrir el detalle. Se restauró la función y se repitió la prueba de anulación y restauración.
+- [x] Pasaron 20 pruebas unitarias y la suite con MariaDB temporal, edición en dos sesiones, HTTPS, WSS, restauración y Edge a 1366, 390 y 340 píxeles.
+- Meta Ads y Google Ads siguen pendientes de integración. Las pruebas de WhatsApp y SNW utilizan servicios simulados.
+
 **Proyecto** · Planilla web de gastos de cuatro centros de salud en Chile  
 **Fecha de revisión** · 18 de diciembre de 2026  
 **Estado** · Implementación local con las ampliaciones de 2.0, con integraciones externas y publicación pendientes. Las casillas marcadas indican tareas verificadas.

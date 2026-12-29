@@ -24,7 +24,7 @@ assert.match(url,/^https:\/\/127\.0\.0\.1:\d+$/);
     const response=await save();
     assert.ok(response.ok(),await response.text());
     const id=(await response.json()).data.id;
-    await page.click("nav a[href*=Planilla]");
+    await page.waitForSelector("#daily");
     await page.fill("[name=day]","2020-04-30");
     await page.dispatchEvent("[name=day]","change");
     await page.locator("#daily tbody tr").first().waitFor();

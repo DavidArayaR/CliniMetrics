@@ -1,5 +1,11 @@
 # CliniMetrics · Uso y administración
 
+## Rama de planilla simplificada
+
+Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas diaria, mensual y anual. Para cambiar las conexiones, un administrador global puede pulsar **Integraciones** en la barra superior. La pestaña **WhatsApp · Meta** permite guardar el token, vincular cuentas y activar el ciclo horario. **SNW** configura la recepción de envíos automáticos. La conciliación de SNW sigue disponible en el detalle de cada movimiento.
+
+Esta rama reduce la interfaz. Las instrucciones de las demás pantallas corresponden a la versión completa de `main`. Los servicios y tareas que ya estuvieran programados se conservan. La publicidad de Meta Ads y Google Ads se sigue registrando manualmente.
+
 **CliniMetrics (CM)** es la plataforma de gestión financiera y control presupuestario de las clínicas. El nombre de la base de datos, el almacén local de borradores y las tareas de Windows conservan sus identificadores originales para mantener la compatibilidad con instalaciones existentes.
 
 En XAMPP con la base ya inicializada, ejecutar `.\iniciar.ps1` y abrir http://127.0.0.1:8010. Ver las secciones de operación y recuperación antes de cambiar la configuración.

@@ -140,14 +140,6 @@ function movementDetail(r,chosen,initialField){
   if(r.reference)box.append(node("p","Referencia · "+r.reference));
   box.append(content,button("Cerrar",()=>box.close()));
   box.onclose=()=>box.remove();document.body.append(box);
-  if(chosen.role==="admin"){
-    box.append(button("Historial",()=>{
-      auditFilters[chosen.id]={entity:"movement",key:r.id};
-      box.close();
-      if(chosen.id!==+center.value){center.value=String(chosen.id);center.onchange()}
-      location.hash=encodeURIComponent("Historial de cambios");
-    }));
-  }
   if(!demoMode&&chosen.role!=="viewer"&&["manual","import"].includes(r.origin)&&(r.status==="active"||chosen.role==="admin")){
     if(r.origin==="manual"&&r.status==="active")addMove(box,r,chosen);
     const form=node("form"),field=control(form,"Campo","field","select");
@@ -225,7 +217,6 @@ async function daily(data,chosen,base,current){
   switcher.append(step(-1),day,step(1));
   nav.append(switcher,button("Hoy",()=>{day.value=today;day.onchange()}));
   $("#heading").after(nav);
-  if(!demoMode)action("Enviar reporte","send",()=>prepareReport(chosen,date));
   const writable=profile.centers.filter(c=>["admin","editor"].includes(c.role));
   let modal,form;
   if(!demoMode&&writable.length){
@@ -267,7 +258,7 @@ async function daily(data,chosen,base,current){
   for(const [field,label] of [[cat,"Categoría"],[channel,"Plataforma"]]){
     field.setAttribute("aria-label",label);field.parentElement.replaceWith(field);
   }
-  clinicOptions(toolbar);periodOptions(toolbar);sheetNavigation();
+  clinicOptions(toolbar);periodOptions(toolbar);
   $("#sheetFilters").append(toolbar);
   const box=node("section",null,"sheetBox"),head=node("div",null,"sheetHead");
   const wrap=node("div",null,"scroll"),table=node("table");table.id="daily";
@@ -343,6 +334,7 @@ async function daily(data,chosen,base,current){
     const x=window.scrollX,y=window.scrollY,left=wrap.scrollLeft;
     draw();wrap.scrollLeft=left;window.scrollTo(x,y);
   }
+  panel.refreshSheet=()=>refresh();
   const refreshReport=panel.refreshAll;
   panel.refreshAll=async()=>{
     if(clinics.length>1)await refresh();
