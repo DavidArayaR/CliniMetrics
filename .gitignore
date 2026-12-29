@@ -12,3 +12,6 @@ demo/vendor/
 meta-accounts.private.json
 client_secret*.json
 credentials.json
+clinimetrics.env
+master.key
+*.fernet.key

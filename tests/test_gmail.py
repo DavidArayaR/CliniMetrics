@@ -66,7 +66,7 @@ def verify_gmail(cfg,admin,other):
 
     base="/api/gmail"
     headers={"Origin":cfg.public_url,"Host":urlsplit(cfg.public_url).netloc}
-    with patch("app.gmail_sync.dpapi",side_effect=protect),patch("app.gmail.google",side_effect=google), \
+    with patch("app.gmail_sync.crypt",side_effect=protect),patch("app.gmail.google",side_effect=google), \
             patch("app.gmail_sync.google",side_effect=google) as remote:
         assert admin.post(base+"/accounts",json=dict(system="SNW",waba=WABA,center=1)).is_success
         assert admin.put(base+"/client",json=dict(client_id="fake.apps.googleusercontent.com",

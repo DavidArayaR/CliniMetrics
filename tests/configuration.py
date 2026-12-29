@@ -4,7 +4,8 @@ from starlette.websockets import WebSocketDisconnect
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.main import create_app
-from app.configuration import seed, runtime, dpapi
+from app.configuration import seed, runtime
+from app.secrets import crypt
 from app.database import Settings, connect
 
 
@@ -17,6 +18,8 @@ def verify_configuration(cfg):
     for client,email,pwd in [(admin,"test","SoloPrueba_1024"),(other,"editor","Edicion_Prueba_123")]:
         assert client.post("/api/login",json=dict(email=email+"@example.invalid",password=pwd)).is_success
     assert other.get("/api/settings").status_code==403
+    from tests.test_root_path import verify_prefix
+    verify_prefix(cfg)
     from tests.test_gmail import verify_gmail
     verify_gmail(cfg,admin,other)
     from tests.test_meta_api import verify_meta
@@ -35,9 +38,9 @@ def verify_configuration(cfg):
     assert other.put("/api/settings",json=settings).status_code==403
     secret=secrets.token_hex(24)
     try:
-        assert dpapi(dpapi(b"test"),True)==b"test"
-        protection=dpapi
-        print("OK: DPAPI de la cuenta actual")
+        assert crypt(crypt(b"test"),True)==b"test"
+        protection=crypt
+        print("OK: cifrado del servicio")
     except RuntimeError:
         store={}
         def protection(value,decrypt=False):
@@ -46,8 +49,8 @@ def verify_configuration(cfg):
             key=secrets.token_bytes(32)
             store[key]=value
             return key
-        print("DPAPI no disponible en esta cuenta de pruebas. Protector simulado.")
-    with patch("app.configuration.dpapi",side_effect=protection):
+        print("Cifrado no disponible en esta cuenta de pruebas. Protector simulado.")
+    with patch("app.configuration.crypt",side_effect=protection):
         for invalid in ("", "https://example.invalid/access","https://user@example.invalid",
                         "https://example.invalid:99999","https://example.invalid?a=1"):
             assert admin.put("/api/settings",json=dict(settings,public_url=invalid)).status_code==409

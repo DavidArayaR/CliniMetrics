@@ -1,37 +1,16 @@
-"""Configuración compartida. Las credenciales se protegen con DPAPI del usuario del servicio."""
-import ctypes
+"""Configuración compartida. Las credenciales se protegen con la clave del servicio."""
 import os
 from urllib.parse import urlsplit
 from pydantic import HttpUrl
-from ctypes import wintypes
+from .secrets import crypt
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from .database import Settings, connect
 
 
-class Blob(ctypes.Structure):
-    _fields_ = [("size", wintypes.DWORD), ("data", ctypes.c_void_p)]
-
-
-def dpapi(data, decrypt=False):
-    if os.name != "nt":
-        raise RuntimeError("Las credenciales de esta instalación requieren Windows DPAPI")
-    buf = ctypes.create_string_buffer(data)
-    source = Blob(len(data), ctypes.addressof(buf))
-    dest = Blob()
-    crypt = ctypes.windll.crypt32
-    transform = crypt.CryptUnprotectData if decrypt else crypt.CryptProtectData
-    if not transform(ctypes.byref(source), None, None, None, None, 1, ctypes.byref(dest)):
-        raise RuntimeError("No se pudo acceder al secreto con la cuenta de Windows del servicio")
-    try:
-        return ctypes.string_at(dest.data, dest.size)
-    finally:
-        ctypes.windll.kernel32.LocalFree(ctypes.c_void_p(dest.data))
-
-
 def protect(value):
-    return dpapi(value.encode()) if value else None
+    return crypt(value.encode()) if value else None
 
 
 class Preferences(BaseModel):
@@ -106,7 +85,7 @@ def runtime(cfg):
         return cfg
     values.pop("version")
     raw = values["smtp_password"]
-    values["smtp_password"] = SecretStr(dpapi(raw, True).decode() if raw else "")
+    values["smtp_password"] = SecretStr(crypt(raw, True).decode() if raw else "")
     return cfg.model_copy(update=values)
 
 
@@ -118,7 +97,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     cfg = Settings.from_env()
     if not check_database(cfg):
-        raise SystemExit("Esquema pendiente. Ejecuta iniciar.ps1 -Migrate con una cuenta de mantenimiento y vuelve a iniciar.")
+        raise SystemExit("Esquema pendiente. Usa iniciar.ps1 -Migrate en Windows o python -m app.database --user USUARIO en Linux con una cuenta de mantenimiento y vuelve a iniciar.")
     seed(cfg)
     if args.public_url:
         try:

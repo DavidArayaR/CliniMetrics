@@ -134,7 +134,7 @@ async function statsView(chosen,current,downloads){
       }
       if(downloads&&!demoMode){
         for(const fmt of ["xlsx","pdf","csv"]){
-          const a=node("a","Descargar "+fmt.toUpperCase(),"download");a.href="/api/"+path+"&fmt="+fmt;downloadsUI.download(a,fmt);links.append(a);
+          const a=node("a","Descargar "+fmt.toUpperCase(),"download");a.href=cfURLs.api(path+"&fmt="+fmt);downloadsUI.download(a,fmt);links.append(a);
         }
       }else if(!downloads){
         const series={};
@@ -169,7 +169,7 @@ async function statsView(chosen,current,downloads){
 
 function reportDownloads(chosen){
   const box=node("section",null,"exportLog");
-  const key="exports/"+profile.id+"/"+chosen.id;
+  const key=cfURLs.storage("exports/"+profile.id+"/"+chosen.id);
   let log=[];
   if(demoMode)log=examples.exportsLog(chosen.code);
   else try{log=JSON.parse(sessionStorage.getItem(key)||"[]")}catch{}
@@ -193,8 +193,8 @@ function reportDownloads(chosen){
       link.ariaBusy="true";
       const query=new URL(link.href).searchParams;
       try{
-        const response=await apiFetch(link.href,{headers:{"X-CF-User":String(profile.id)}});
-        if(response.status===401){location.replace("/access");return}
+        const response=await fetch(link.href,{headers:{"X-CF-User":String(profile.id)}});
+        if(response.status===401){location.replace(cfURLs.path("/access"));return}
         if(!response.ok)throw Error();
         const blob=await response.blob(),save=node("a");
         save.href=URL.createObjectURL(blob);

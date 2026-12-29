@@ -8,12 +8,12 @@ from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, Request, HTTPException
-from fastapi.responses import HTMLResponse
+from .urls import page, public_url
 from pydantic import BaseModel, Field, SecretStr
 
 from .auth import digest, identity, ok
 from .configuration import public_origin
-from .database import ROOT, connect
+from .database import connect
 from .expenses import Conflict
 from .gmail_sync import API, SCOPE, TOKEN, GmailError, google, synchronize, vault
 from .settings_api import administrator
@@ -150,7 +150,7 @@ def routes(cfg):
             if not cid or request.headers.get("origin")!=origin or (
                 not origin.startswith("https://") and request.url.hostname not in ("localhost","127.0.0.1")):
                 raise Conflict("GMAIL_ORIGIN")
-            uri = origin+"/api/gmail/callback"
+            uri = public_url(cfg,"/api/gmail/callback")
             state = secrets.token_urlsafe(32)
             verifier = secrets.token_urlsafe(48)
             challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
@@ -164,7 +164,7 @@ def routes(cfg):
     @router.get("/callback")
     def callback():
         # La cookie de sesión Strict se envía en el POST desde esta página del mismo origen.
-        return HTMLResponse((ROOT/"app"/"gmail_callback.html").read_text(encoding="utf8"))
+        return page(cfg,"gmail_callback.html")
 
     @router.post("/callback")
     def finish(request: Request, body: Callback):
@@ -174,7 +174,8 @@ def routes(cfg):
                 FROM gmail_settings WHERE id=1 AND session_id=%s AND state_hash=%s
                 AND expires>UTC_TIMESTAMP() FOR UPDATE""",(session,digest(body.state)))
             row = cur.fetchone()
-            if not row or request.headers.get("origin","")+"/api/gmail/callback" != row[3]:
+            if (not row or request.headers.get("origin") != public_origin(cfg.public_url,cfg.env)
+                    or public_url(cfg,"/api/gmail/callback") != row[3]):
                 raise Conflict("GMAIL_STATE")
             cid,secret,verifier,uri,revision = row
             cur.execute("UPDATE gmail_settings SET state_hash=NULL,verifier=NULL,revision=revision+1 WHERE id=1")

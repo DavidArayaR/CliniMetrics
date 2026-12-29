@@ -2,12 +2,10 @@
 import asyncio
 import base64
 import logging
-import os
 import re
-from pathlib import Path
 
 import httpx
-from .configuration import dpapi
+from .secrets import crypt
 from .database import connect
 from .meta_receipts import SENDER, parse_receipt
 
@@ -23,15 +21,7 @@ class GmailError(Exception):
 def vault(value, decrypt=False):
     raw = value if decrypt else value.encode()
     try:
-        if os.name == "nt":
-            result = dpapi(raw, decrypt)
-        else:
-            from cryptography.fernet import Fernet
-            key = Path(os.environ["CF_GMAIL_KEY_FILE"])
-            if not key.is_absolute() or key.stat().st_mode & 0o077:
-                raise ValueError
-            box = Fernet(key.read_bytes().strip())
-            result = box.decrypt(raw) if decrypt else box.encrypt(raw)
+        result = crypt(raw, decrypt)
         return result.decode() if decrypt else result
     except Exception:
         raise GmailError("GMAIL_KEY") from None

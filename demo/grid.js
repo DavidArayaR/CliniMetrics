@@ -1,6 +1,6 @@
 const state = document.querySelector("#state");
 const link = document.querySelector("#link");
-const socket = new WebSocket("ws://" + location.host + "/demo/ws");
+const socket = new WebSocket(cfURLs.socket("/demo/ws"));
 socket.onopen = () => link.textContent = "Conectado";
 socket.onclose = () => link.textContent = "Sin conexión · Recarga para conectar";
 let active, applying = false;
