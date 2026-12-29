@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class Settings(BaseModel):
     @classmethod
     def from_env(cls):
-        return cls(**{key: os.environ["CF_" + key.upper()] for key in ('env','root_path','db_host','db_port','db_name','db_user','db_password','demo','admin_name','admin_email')
+        return cls(**{key: os.environ["CF_" + key.upper()] for key in ('env','db_host','db_port','db_name','db_user','db_password','demo','admin_name','admin_email')
                       if "CF_" + key.upper() in os.environ})
 
     env: Literal["development", "test", "production"] = "development"
@@ -31,8 +31,6 @@ class Settings(BaseModel):
     smtp_from: str = "no-reply@somosprosalud.cl"
     smtp_user: str = "no-reply@somosprosalud.cl"
     smtp_password: SecretStr = SecretStr("")
-    # Solo segmentos seguros. Se inserta también en atributos HTML.
-    root_path: str = Field(default="", max_length=160, pattern=r"^(/[a-zA-Z0-9_-]+)*$")
     public_url: str = "http://127.0.0.1:8010"
 
 

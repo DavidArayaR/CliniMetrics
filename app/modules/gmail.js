@@ -57,8 +57,8 @@ async function gmailSettings(section,offset=0,message="",range=null){
       try{
         const {web}=JSON.parse(await file.files[0].text());
         if(!web?.client_id||!web.client_secret)throw Error();
-        if(!web.redirect_uris?.includes(cfURLs.absolute("/api/gmail/callback"))){
-          status.textContent="Registra en Google "+cfURLs.absolute("/api/gmail/callback")+" y descarga el JSON actualizado.";return;
+        if(!web.redirect_uris?.includes(location.origin+"/api/gmail/callback")){
+          status.textContent="Registra en Google "+location.origin+"/api/gmail/callback y descarga el JSON actualizado.";return;
         }
         await run("/client","PUT",{client_id:web.client_id,client_secret:web.client_secret},"Cliente guardado. Conecta tu cuenta.");
       }catch{status.textContent="Selecciona el JSON de una aplicación web de Google."}

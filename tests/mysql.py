@@ -1,4 +1,4 @@
-"""Ensayo en MySQL o MariaDB local aislado, con una base cf_test vacía."""
+"""Prueba opcional contra un servidor MySQL local aislado y una base cf_test vacía."""
 import argparse
 import os
 from getpass import getpass
@@ -6,18 +6,18 @@ from getpass import getpass
 from app.database import Settings, check_database, connect, migrate
 
 
-def verify_mysql(cfg, engine="mysql"):
+def verify_mysql(cfg):
     if cfg.env != "test" or cfg.db_name != "cf_test" or cfg.db_host != "127.0.0.1" or cfg.db_port == 3306:
         raise SystemExit("Solo se permite cf_test en una instancia local de pruebas con puerto independiente.")
     with connect(cfg) as db, db.cursor() as cur:
         cur.execute("SELECT VERSION(), DATABASE()")
         version, name = cur.fetchone()
-        if name != "cf_test" or ("mariadb" in version.lower()) != (engine == "mariadb"):
-            raise SystemExit("El motor o el nombre de base no coincide con la prueba.")
+        if name != "cf_test" or "mariadb" in version.lower():
+            raise SystemExit("Se necesita una base cf_test en MySQL.")
         cur.execute("SHOW TABLES")
         if cur.fetchone():
             raise SystemExit("La base de pruebas debe estar vacía.")
-        print(engine, version)
+        print("MySQL", version)
     migrate(cfg)
     migrate(cfg)
     if not check_database(cfg):
@@ -33,14 +33,11 @@ def verify_mysql(cfg, engine="mysql"):
     for test in (verify, verify_collaboration, verify_snw, verify_recurring,
                  verify_reports, verify_mail, verify_budgets, verify_imports):
         test(cfg)
-    from tests.configuration import verify_configuration
-    verify_configuration(cfg)
-    print("OK: migraciones y flujos de CliniMetrics", version)
+    print("OK: migraciones y flujos de CliniMetrics en MySQL", version)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--engine", choices=("mysql","mariadb"), default="mysql")
     parser.add_argument("--user", required=True)
     parser.add_argument("--port", type=int, default=3307)
     args = parser.parse_args()
@@ -49,4 +46,4 @@ if __name__ == "__main__":
         if key.startswith("CF_"):
             del os.environ[key]
     verify_mysql(Settings(env="test", db_port=args.port, db_user=args.user,
-                          db_password=getpass("Clave de la instancia de prueba: "), db_name="cf_test"),args.engine)
+                          db_password=getpass("Clave de la instancia de prueba: "), db_name="cf_test"))

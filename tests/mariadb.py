@@ -80,7 +80,6 @@ with tempfile.TemporaryDirectory() as tmp:
         if os.getenv('CF_UI_NODE'):
             from tests.proxy import verify_proxy
             verify_proxy(cfg)
-            verify_proxy(cfg,"/clinimetrics")
         from tests.restore import verify_restore
         verify_restore(cfg,bin)
         with db.cursor() as cur: cur.execute('SHUTDOWN')

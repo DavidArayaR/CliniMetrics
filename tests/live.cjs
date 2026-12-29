@@ -70,9 +70,7 @@ async function run(){
     await x.focus();await a.keyboard.press("Control+y");
     await x.filter({hasText:"87.234"}).waitFor();
     await x.dblclick();await input.fill("78459");
-    await a.evaluate(()=>window.addEventListener("offline",()=>window.offlineObserved=true,{once:true}));
     await a.context().setOffline(true);
-    await a.waitForFunction(()=>window.offlineObserved);
     await a.keyboard.press("Enter");
     await a.locator("#sync").filter({hasText:"pendiente"}).waitFor();
     await a.context().setOffline(false);

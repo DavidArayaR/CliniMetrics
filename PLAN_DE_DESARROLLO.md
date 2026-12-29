@@ -1,13 +1,5 @@
 # CliniMetrics — Plan de desarrollo
 
-## 29 de diciembre de 2026 — Integración con SNW
-
-- [x] Implementación local de rutas con prefijo opcional, estáticos, API, WebSocket, cookie, enlaces de acceso, OAuth y navegación de regreso.
-- [x] Cifrado SMTP, Gmail y Meta con Fernet en Linux y DPAPI en Windows. Plantillas de OpenResty y systemd, [instalación, respaldo y reversión](deploy/INSTALACION_UBUNTU.md).
-- [x] [Decisión definitiva](docs/CONTRATO_SNW.md). La integración se limita al dominio, el proxy inverso y la navegación. Cada aplicación conserva sus usuarios, autenticación, sesiones y permisos.
-- [x] Validación local con MariaDB aislada, Chromium y Apache temporal con y sin prefijo. Se comprobaron HTTPS, WSS, cookies, descargas, redirecciones, OAuth simulado, reconexión y restauración. Pasaron 26 pruebas unitarias en el entorno del proyecto y la de Fernet por separado con permisos POSIX simulados.
-- [ ] Validar en Ubuntu con OpenResty y systemd, MySQL real y la versión de MariaDB del destino. Probar el callback registrado en Google en un entorno de ensayo.
-
 ## 29 de diciembre de 2026 · Rama feat/planilla-simple
 
 - [x] Reportes en pesos chilenos. Excel conserva los valores numéricos con formato de moneda según la configuración regional. PDF y CSV muestran el símbolo de peso y puntos de miles. Se verificaron 23 pruebas unitarias, incluidos importes negativos, ceros, celdas sin monto e identificadores.

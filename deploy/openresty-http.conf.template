@@ -1,6 +1,0 @@
-# Contexto http, fuera del bloque server. No registrar argumentos OAuth ni tokens.
-map $http_upgrade $cf_connection {
-    default upgrade;
-    "" close;
-}
-log_format cf_safe '$remote_addr [$time_local] "$request_method $uri" $status $body_bytes_sent';

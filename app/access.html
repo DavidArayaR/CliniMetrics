@@ -1,13 +1,12 @@
 <!doctype html>
-<html data-root="__CF_ROOT__" lang="es-CL">
+<html lang="es-CL">
 <meta charset="utf-8">
-<script src="__CF_ROOT__/modules/urls.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="__CF_ROOT__/modules/theme.js?v=1"></script>
-<link rel="icon" type="image/svg+xml" href="__CF_ROOT__/modules/clinimetrics.svg">
+<script src="/modules/theme.js?v=1"></script>
+<link rel="icon" type="image/svg+xml" href="/modules/clinimetrics.svg">
 <title>Acceso · CliniMetrics</title>
-<link rel="stylesheet" href="__CF_ROOT__/modules/stitch.css?v=5">
-<link rel="stylesheet" href="__CF_ROOT__/modules/theme.css?v=2">
+<link rel="stylesheet" href="/modules/stitch.css?v=5">
+<link rel="stylesheet" href="/modules/theme.css?v=2">
 <style>
 .passwordField{position:relative}
 .login #password{padding-right:46px}
@@ -25,7 +24,7 @@ window.addEventListener("load",()=>{
 },{once:true});
 </script>
 <body class="login">
-<div class="loginTop"><div class="brand"><img class="brandMark" src="__CF_ROOT__/modules/clinimetrics.svg" alt="" width="32" height="32"><div>CliniMetrics<small>Cada gasto cuenta.</small></div><button id="themeToggle" type="button" aria-label="Modo oscuro" aria-pressed="false">
+<div class="loginTop"><div class="brand"><img class="brandMark" src="/modules/clinimetrics.svg" alt="" width="32" height="32"><div>CliniMetrics<small>Cada gasto cuenta.</small></div><button id="themeToggle" type="button" aria-label="Modo oscuro" aria-pressed="false">
     <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path class="moon" d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/>
       <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
@@ -106,13 +105,13 @@ form.onsubmit=async event=>{
   const data=Object.fromEntries(new FormData(form));
   if(mode==="invite"||mode==="reset")data.token=params.get(mode);
   try{
-    const response=await fetch(cfURLs.api(mode==="invite"?"accept":mode),{
+    const response=await fetch("/api/"+(mode==="invite"?"accept":mode),{
       method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
     });
     if(!response.ok){
       statusBox.textContent=response.status===429?"Demasiados intentos. Espera un minuto.":response.status>=500?"Servicio no disponible.":mode==="login"?"Correo o contraseña incorrectos.":"Revisa los datos o solicita un nuevo enlace.";
     }else if(mode==="login"){
-      location.replace(cfURLs.path("/"));
+      location.replace("/");
     }else{
       show("login",mode==="forgot"?"Si la cuenta existe, recibirás un enlace de recuperación.":"Ya puedes iniciar sesión.");
     }

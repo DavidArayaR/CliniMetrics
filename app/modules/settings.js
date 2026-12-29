@@ -13,7 +13,7 @@ function loadPreferences(){
     financeTheme.choose(profile.preferences.theme);
     document.body.classList.toggle("compact",profile.preferences.compact);
   }else{
-    try{document.body.classList.toggle("compact",localStorage.getItem(cfURLs.storage("compact/"+profile.id))==="true")}catch{}
+    try{document.body.classList.toggle("compact",localStorage.getItem("compact/"+profile.id)==="true")}catch{}
   }
   if(!("preferences" in profile))return;
   document.addEventListener("themechoice",()=>savePreferences().catch(()=>{
@@ -91,7 +91,7 @@ async function systemSettings(section){
       resetSecrets();
       base.value=values.public_url;validateBase();
       status.textContent=previous===values.public_url?"Configuración general guardada en la base de datos.":
-        "URL guardada. Reinicia el servidor y comprueba que puedes abrir "+values.public_url+cfURLs.path("/access")+" antes de enviar correos.";
+        "URL guardada. Reinicia el servidor y comprueba que puedes abrir "+values.public_url+"/access antes de enviar correos.";
     }catch(e){
       status.textContent=({STALE_VERSION:"Otro administrador cambió estos ajustes. Recarga la página.",
         INVALID_PUBLIC_URL:"Revisa la URL base. En producción se requiere HTTPS. Usa solo el dominio y el puerto opcional.",

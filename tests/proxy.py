@@ -21,7 +21,7 @@ def stop(child):
         child.wait(timeout=10)
 
 
-def verify_proxy(cfg, prefix=""):
+def verify_proxy(cfg):
     assert cfg.env=="test" and cfg.db_name=="cf_test" and cfg.db_port!=3306
     apache=Path(os.getenv("CF_APACHE_ROOT","D:/XAMPP/apache"))
     port=free_port()
@@ -30,7 +30,7 @@ def verify_proxy(cfg, prefix=""):
         backend=free_port()
     url=f"https://127.0.0.1:{port}"
     env={k:v for k,v in os.environ.items() if not k.upper().startswith("CF_")}
-    env.update(CF_ROOT_PATH=prefix,CF_ENV="production",CF_DB_HOST="127.0.0.1",CF_DB_PORT=str(cfg.db_port),
+    env.update(CF_ENV="production",CF_DB_HOST="127.0.0.1",CF_DB_PORT=str(cfg.db_port),
                CF_DB_NAME=cfg.db_name,CF_DB_USER=cfg.db_user,CF_DB_PASSWORD=cfg.db_password.get_secret_value())
     subprocess.run([sys.executable,"-m","app.configuration","--public-url",url],
                    env=env,cwd=ROOT,check=True)
@@ -42,8 +42,6 @@ def verify_proxy(cfg, prefix=""):
         modules=["authz_core","headers","proxy","proxy_http","ssl","socache_shmcb"]
         conf=folder/"httpd.conf"
         proxy=(ROOT/"deploy/proxy.conf.template").read_text(encoding="utf8").replace("BACKEND_PORT",str(backend))
-        if prefix:
-            proxy=proxy.replace('Pass "/"',f'Pass "{prefix}/"').replace('PassReverse "/"',f'PassReverse "{prefix}/"')
         conf.write_text(f'ServerRoot "{folder.as_posix()}"\n'+"".join(
             f'LoadModule {name}_module "{apache.as_posix()}/modules/mod_{name}.so"\n' for name in modules)+f"""
 ServerName 127.0.0.1
@@ -93,7 +91,7 @@ DocumentRoot "{folder.as_posix()}/empty"
                     if sock.connect_ex(("127.0.0.1",port))==0:
                         break
                 time.sleep(.1)
-            browser=subprocess.Popen([os.environ["CF_UI_NODE"],ROOT/"tests/proxy.cjs",url+prefix,tmp],cwd=ROOT)
+            browser=subprocess.Popen([os.environ["CF_UI_NODE"],ROOT/"tests/proxy.cjs",url,tmp],cwd=ROOT)
             restarted=False
             end=time.monotonic()+75
             while browser.poll() is None and time.monotonic()<end:

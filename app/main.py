@@ -15,7 +15,6 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from .access_control import AccessControl
-from .urls import page as app_page
 from .configuration import runtime
 from .settings_api import routes as settings_routes
 from .budgets import routes as budget_routes
@@ -53,8 +52,8 @@ class WebAssets(StaticFiles):
 
 
 def redact_callback(record):
-    if isinstance(record.args,tuple) and len(record.args)==5 and str(record.args[2]).partition("?")[0].endswith("/api/gmail/callback"):
-        record.args=(*record.args[:2],str(record.args[2]).partition("?")[0],*record.args[3:])
+    if isinstance(record.args,tuple) and len(record.args)==5 and str(record.args[2]).startswith("/api/gmail/callback?"):
+        record.args=(*record.args[:2],"/api/gmail/callback",*record.args[3:])
     return True
 
 
@@ -75,7 +74,7 @@ def create_app(cfg):
                 with suppress(asyncio.CancelledError):
                     await worker
 
-    api = FastAPI(title="CliniMetrics",root_path=cfg.root_path,lifespan=lifespan,openapi_url=None if cfg.env=="production" else "/openapi.json")
+    api = FastAPI(title="CliniMetrics",lifespan=lifespan,openapi_url=None if cfg.env=="production" else "/openapi.json")
     api.add_middleware(AccessControl,cfg=cfg)
 
     api.mount("/modules",WebAssets(directory=ROOT/"app"/"modules"))
@@ -95,11 +94,11 @@ def create_app(cfg):
 
     @api.get("/",include_in_schema=False)
     def home():
-        return app_page(cfg,"home.html")
+        return FileResponse(ROOT/"app"/"home.html",headers={"Cache-Control":"no-store"})
 
     @api.get("/access",include_in_schema=False)
     def access():
-        return app_page(cfg,"access.html")
+        return FileResponse(ROOT/"app"/"access.html",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"})
 
     @api.exception_handler(Forbidden)
     async def forbidden(request, exc):
@@ -177,7 +176,7 @@ def create_app(cfg):
                                       for ext in ("js", "css")):
                 page = page.replace("<!-- vendor-css -->", '<link rel="stylesheet" href="vendor/tabulator.min.css">')
                 page = page.replace("<!-- vendor-js -->", '<script src="vendor/tabulator.min.js"></script>')
-            return page.replace("__CF_ROOT__",cfg.root_path)
+            return page
 
         api.mount("/demo", WebAssets(directory=demo))
 

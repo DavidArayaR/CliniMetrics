@@ -1,6 +1,6 @@
 // Se ejecuta antes de las hojas de estilo para evitar un destello al recargar.
 const financeTheme=(()=>{
-  const key=cfURLs.storage("clinicas-finanzas.theme");
+  const key="clinicas-finanzas.theme";
   const system=matchMedia("(prefers-color-scheme: dark)");
   const root=document.documentElement;
   const normalize=value=>["light","dark"].includes(value)?value:"system";

@@ -127,8 +127,7 @@ def send_link(cfg, email, kind, token):
     msg["From"], msg["To"] = cfg.smtp_from, email
     invite = kind == "invite"
     msg["Subject"] = "Invitación a CliniMetrics" if invite else "CliniMetrics · Recuperar contraseña"
-    from .urls import public_url
-    url = public_url(cfg, "/access#") + kind + "=" + token
+    url = cfg.public_url.rstrip("/") + "/access#" + kind + "=" + token
     deadline = "48 horas" if invite else "30 minutos"
     msg.set_content(f"Abre este enlace de un solo uso en las próximas {deadline}.\n\n{url}")
     try:
@@ -177,7 +176,7 @@ def routes(cfg):
             cur.execute("""INSERT INTO sessions(user_id,token_hash,expires_at)
                            VALUES (%s,%s,UTC_TIMESTAMP()+INTERVAL 8 HOUR)""",(row[0],digest(token)))
             db.commit()
-        response.set_cookie("cf_session",token,path=cfg.root_path+"/",httponly=True,secure=cfg.env=="production" or
+        response.set_cookie("cf_session",token,httponly=True,secure=cfg.env=="production" or
                             cfg.public_url.startswith("https://"),samesite="strict",max_age=28800)
         return ok()
 
@@ -188,8 +187,7 @@ def routes(cfg):
             cur.execute("UPDATE sessions SET revoked_at=UTC_TIMESTAMP() WHERE token_hash=%s",(token,))
             cur.execute("DELETE l FROM cell_locks l JOIN sessions s ON l.session_id=s.id WHERE s.token_hash=%s",(token,))
             db.commit()
-        response.delete_cookie("cf_session",path=cfg.root_path+"/",httponly=True,
-                               secure=cfg.env=="production" or cfg.public_url.startswith("https://"),samesite="strict")
+        response.delete_cookie("cf_session")
         return ok()
 
     @router.get("/me")
