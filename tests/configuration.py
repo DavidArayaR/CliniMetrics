@@ -29,7 +29,9 @@ def verify_configuration(cfg):
     settings = admin.get("/api/settings").json()["data"]
     assert settings["smtp_host"]=="smtp.example.invalid"
     assert settings["public_url"]==cfg.public_url
-    del settings["has_token"],settings["has_password"]
+    assert "snw_actor" not in settings and "has_token" not in settings
+    del settings["has_password"]
+    assert admin.put("/api/settings",json=dict(settings,snw_token="obsolete")).status_code==422
     assert other.put("/api/settings",json=settings).status_code==403
     secret=secrets.token_hex(24)
     try:
@@ -49,7 +51,7 @@ def verify_configuration(cfg):
         for invalid in ("", "https://example.invalid/access","https://user@example.invalid",
                         "https://example.invalid:99999","https://example.invalid?a=1"):
             assert admin.put("/api/settings",json=dict(settings,public_url=invalid)).status_code==409
-        changed=dict(settings,smtp_password=secret,snw_token=secret,reports_enabled=True,snw_actor=1,
+        changed=dict(settings,smtp_password=secret,reports_enabled=True,
                      public_url="https://FINANZAS.example.invalid:443/")
         response=admin.put("/api/settings",json=changed)
         assert response.is_success and secret not in response.text,response.status_code
@@ -71,15 +73,16 @@ def verify_configuration(cfg):
         assert secret not in admin.get("/api/settings").text
         with connect(cfg) as db,db.cursor() as cur:
             cur.execute("SELECT smtp_password,snw_token FROM app_settings")
-            assert all(secret.encode() not in v for v in cur.fetchone())
+            password,legacy=cur.fetchone()
+            assert secret.encode() not in password and legacy is None
         with patch.dict(os.environ, {"CF_SMTP_HOST":"ignored.invalid"},clear=True):
             seed(cfg)
             assert Settings.from_env().smtp_host!="ignored.invalid"
         loaded=runtime(cfg)
         assert loaded.smtp_host=="smtp.example.invalid" and loaded.reports_enabled
-        assert loaded.smtp_password.get_secret_value()==secret==loaded.snw_token.get_secret_value()
+        assert loaded.smtp_password.get_secret_value()==secret
         settings["version"]+=1
         assert admin.put("/api/settings",json=dict(settings,smtp_host="other.invalid")).status_code==409
-        assert admin.put("/api/settings",json=dict(settings,clear_password=True,clear_token=True)).is_success
+        assert admin.put("/api/settings",json=dict(settings,clear_password=True)).is_success
         assert not runtime(cfg).smtp_password.get_secret_value()
     print("OK: preferencias por usuario, permisos, configuración compartida y persistencia")

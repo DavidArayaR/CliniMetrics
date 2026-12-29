@@ -57,7 +57,6 @@ function editor(kind,item,data,path){
   control(fields,"Color","color","color",item.color||"#00467d");
   const order=control(fields,"Orden","sort_order","number",item.sort_order??10);
   order.min=0;order.max=99999;order.required=true;
-  if(kind==="centers")control(fields,"Referencia SNW","snw_ref","text",item.snw_ref||"").maxLength=120;
   if(kind==="subcategories"){
     const parent=control(fields,"Categoría padre","category_id","select");
     options(parent,data.categories);parent.required=true;
@@ -96,7 +95,6 @@ async function catalogView(data,path,clinics){
     ["Clínicas activas",data.centers.filter(c=>c.active).length,"Chile"],
     ["Gasto acumulado",clp.format(spent),month.value],
     ["Presupuesto consolidado",clp.format(limit),sheetPercent(spent,limit)+" ejecutado"],
-    ["Centros con referencia SNW",data.centers.filter(c=>c.snw_ref).length,"Referencias externas"]
   ]));
   const extra=node("details");extra.append(node("summary","Administrar canales y subcategorías"));
   $("#message").textContent=clinics?"Administración de clínicas y referencias de integración":"Configuración de canales y subcategorías por clínica";
@@ -125,7 +123,6 @@ async function catalogView(data,path,clinics){
         card.append(node("strong",rows?clp.format(cost(rows)):"—"));
         if(!clinics)card.append(node("p",platforms.join(", ")+" · "+sheetPercent(cost(rows),spent)));
       }
-      if(item.snw_ref)card.append(node("p","SNW · "+item.snw_ref));
       if(item.category_id)card.append(node("p",data.categories.find(c=>c.id===item.category_id)?.name));
       if(!demoMode&&(clinics||data.global_admin)){
         const edit=button("Editar",()=>editor(kind,item,data,path));

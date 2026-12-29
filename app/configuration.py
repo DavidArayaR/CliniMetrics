@@ -49,11 +49,8 @@ class Options(BaseModel):
     smtp_from: str = Field(pattern=r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$", max_length=254)
     smtp_user: str = Field(min_length=1, max_length=254, pattern=r"^[^\r\n]+$")
     reports_enabled: bool
-    snw_actor: int | None = Field(default=None, gt=0, le=9007199254740991)
     smtp_password: SecretStr = Field(default=SecretStr(""), max_length=1024)
-    snw_token: SecretStr = Field(default=SecretStr(""), max_length=1024)
     clear_password: bool = False
-    clear_token: bool = False
 
 
 def public_origin(value, env):
@@ -79,19 +76,18 @@ def seed(cfg):
             return
         legacy = Settings(**{k: os.environ["CF_"+k.upper()] for k in (
             "public_url","smtp_host","smtp_port","smtp_from","smtp_user","smtp_password",
-            "reports_enabled","snw_actor","snw_token") if "CF_"+k.upper() in os.environ})
+            "reports_enabled") if "CF_"+k.upper() in os.environ})
         cur.execute("""INSERT INTO app_settings
-            (id,public_url,smtp_host,smtp_port,smtp_from,smtp_user,smtp_password,reports_enabled,snw_actor,snw_token)
-            VALUES(1,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE id=id""",
+            (id,public_url,smtp_host,smtp_port,smtp_from,smtp_user,smtp_password,reports_enabled)
+            VALUES(1,%s,%s,%s,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE id=id""",
             (legacy.public_url,legacy.smtp_host,legacy.smtp_port,legacy.smtp_from,legacy.smtp_user,
-             protect(legacy.smtp_password.get_secret_value()),legacy.reports_enabled,legacy.snw_actor,
-             protect(legacy.snw_token.get_secret_value())))
+             protect(legacy.smtp_password.get_secret_value()),legacy.reports_enabled))
         db.commit()
 
 
 def read(cur, lock=False):
     cur.execute("""SELECT version,public_url,smtp_host,smtp_port,smtp_from,smtp_user,
-                   smtp_password,reports_enabled,snw_actor,snw_token FROM app_settings WHERE id=1"""
+                   smtp_password,reports_enabled FROM app_settings WHERE id=1"""
                 + (" FOR UPDATE" if lock else ""))
     row = cur.fetchone()
     if not row:
@@ -109,9 +105,8 @@ def runtime(cfg):
     if not values:
         return cfg
     values.pop("version")
-    for key in ("smtp_password","snw_token"):
-        raw = values[key]
-        values[key] = SecretStr(dpapi(raw, True).decode() if raw else "")
+    raw = values["smtp_password"]
+    values["smtp_password"] = SecretStr(dpapi(raw, True).decode() if raw else "")
     return cfg.model_copy(update=values)
 
 

@@ -1,5 +1,5 @@
 import secrets
-from datetime import date, datetime
+from datetime import datetime
 import unittest
 from unittest.mock import patch
 
@@ -7,7 +7,6 @@ import httpx
 
 from app.database import connect
 from app.meta_api import consult,read_account
-from app.snw import Delivery, ingest
 
 
 class MetaTests(unittest.TestCase):
@@ -110,12 +109,12 @@ def verify_meta(cfg,admin,other):
         movements=admin.get("/api/centers/1/movements?day=2023-03-12").json()["data"]
         assert len(movements)==2 and all(r["origin"]=="meta" and r["payable"]=="202" and
                                         r["cut_amount"]=="0" and r["version"]==2 for r in movements)
-        item=Delivery(clinic="1",reference="same-day",revision=1,effective_date=interval["start"],
-                      messages=1,unit_cost="10",currency="CLP",estimate="10",cut_amount="0",payable="10")
-        actor_cfg=cfg.model_copy(update={"snw_actor":1})
-        assert ingest(actor_cfg,item)["data"]["reason"]=="REVIEW_REQUIRED"
-        earlier=item.model_copy(update={"reference":"snw-first","effective_date":date(2023,3,11)})
-        assert ingest(actor_cfg,earlier)["data"]["status"]=="estimated"
+        # Simular un día ya contabilizado antes de pasar a Meta.
+        with connect(cfg) as db,db.cursor() as cur:
+            cur.execute("""INSERT INTO movements(center_id,period_start,effective_date,category_id,channel_id,
+                            cut_amount,payable,initial_estimate,estimate,origin,external_ref,description,created_by,updated_by)
+                           VALUES(1,'2023-03-01','2023-03-11',2,3,0,10,10,10,'snw','snw-first','Histórico',1,1)""")
+            db.commit()
         interval=dict(start="2023-03-11",end="2023-03-11")
         assert any(r.get("changes",{}).get(interval["start"])=="OVERLAP" for r in sync_day())
         assert admin.put("/api/centers/1/periods/2023-03-01",json=dict(state="closed",previous="open")).is_success

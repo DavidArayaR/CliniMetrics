@@ -16,16 +16,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(public_origin("http://localhost:8010/", "development"),
                          "http://localhost:8010")
 
-    def test_snw_probe(self):
-        client = TestClient(create_app(Settings(env="production", public_url="https://testserver")),
-                            base_url="https://testserver")
-        with patch("app.snw.ingest") as ingest, patch("app.configuration.runtime") as runtime:
-            response = client.options("/api/snw/deliveries")
-            self.assertEqual(response.status_code, 204)
-            self.assertEqual(response.content, b"")
-            self.assertIn("POST", response.headers["allow"])
-            runtime.assert_not_called()
-            ingest.assert_not_called()
+    def test_no_direct_snw_routes(self):
+        paths = {route.path for route in create_app(Settings()).routes if hasattr(route,"path")}
+        self.assertFalse(any("/snw" in path for path in paths))
 
     def test_health(self):
         client = TestClient(create_app(Settings(env="test", demo=False)))

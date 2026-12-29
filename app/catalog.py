@@ -17,7 +17,6 @@ class Item(BaseModel):
     color: str = Field(pattern="^#[0-9a-fA-F]{6}$")
     sort_order: int = Field(ge=0,le=99999)
     active: bool
-    snw_ref: str | None = Field(default=None,max_length=120)
     category_id: int | None = Field(default=None,gt=0)
 
 
@@ -95,7 +94,7 @@ def routes(cfg):
             actor,_ = identity(cur,request)
             require(cur,actor,center,("admin",))
             shared = global_admin(cur,actor)
-            values = payload.model_dump(exclude={"category_id","snw_ref"})
+            values = payload.model_dump(exclude={"category_id"})
             before = None
             if key is not None:
                 cur.execute(f"SELECT * FROM {kind} WHERE id=%s FOR UPDATE",(key,))
@@ -113,7 +112,6 @@ def routes(cfg):
                         raise Conflict("SWITCH_CENTER_FIRST")
                 elif not shared or not payload.active:
                     raise Forbidden()
-                values["snw_ref"] = payload.snw_ref or None
             elif not shared:
                 raise Forbidden()
             elif kind=="subcategories":

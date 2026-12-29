@@ -54,10 +54,6 @@ def prepare(cur,actor,center,rule,day):
         alerts.append("Hay días sin registros.")
     if data["pending"]:
         alerts.append("Hay estimaciones pendientes de confirmación.")
-    cur.execute("""SELECT COUNT(*) FROM inbound_snw i JOIN centers c ON c.snw_ref=i.clinic_ref
-                   WHERE c.id=%s""",(center,))
-    if cur.fetchone()[0]:
-        alerts.append("Hay entregas SNW pendientes de revisión.")
     return data,alerts
 
 

@@ -84,8 +84,8 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
             await page.getByRole("button",{name:"Guardar configuración general"}).click();
             await page.getByText("Configuración general guardada en la base de datos.").waitFor();
             const after=await settings();
-            assert.equal(after.snw_actor,before.snw_actor);
-            assert.equal(after.has_token,before.has_token);
+            assert.equal(after.version,before.version+1);
+            assert.ok(!("snw_actor" in after || "has_token" in after));
           }
         }
         if(name==="Reportes")assert.equal(await page.locator(".download").count(),3);
@@ -98,8 +98,8 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
       assert.equal(await page.inputValue("[name=meta_token]"),"");
       await capture("sources-"+width);
       assert.ok(await page.locator("#sources").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-      await page.getByRole("button",{name:"SNW",exact:true}).click();
-      await page.locator("[name=snw_token]").waitFor();
+      assert.equal(await page.locator("[name=snw_token],[name=snw_actor]").count(),0);
+      assert.equal(await page.locator("[name=system] option").count(),2);
       assert.equal(await page.locator("[name=smtp_host]").count(),0);
       await page.click("#closeSources");
       await page.locator("#daily").waitFor();

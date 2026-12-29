@@ -2,11 +2,11 @@
 
 ## Rama de planilla simplificada
 
-Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas diaria, mensual y anual. Para cambiar las conexiones, un administrador global puede abrir **Integraciones** en el menú lateral. La pestaña **WhatsApp · Meta** permite guardar el token, vincular cuentas y activar el ciclo horario. **SNW** configura la recepción de envíos automáticos. La conciliación de SNW sigue disponible en el detalle de cada movimiento.
+Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas diaria, mensual y anual. Un administrador global puede abrir **Integraciones** en el menú lateral para configurar el token, vincular cuentas de WhatsApp y activar la sincronización horaria de Meta.
 
 El menú lateral se contrae a iconos en escritorio y recuerda la elección por usuario en el navegador. En móvil se cierra al elegir una opción, tocar fuera o pulsar Escape. Reúne la planilla, Reportes e Integraciones. Historial de cambios, Categorías, Usuarios e invitaciones y Configuración se habilitan para administradores según la clínica. El historial de una fila se abre desde su detalle. Reportes permite descargar XLSX, PDF y CSV.
 
-En Configuración puedes elegir el tema y el tamaño de las filas. Los administradores globales también pueden ajustar la URL de los enlaces, el servidor SMTP y consultar los recibos de WhatsApp en el apartado desplegable de Gmail. Meta y SNW se gestionan desde Integraciones.
+En Configuración puedes elegir el tema y el tamaño de las filas. Los administradores globales también pueden ajustar la URL de los enlaces, el servidor SMTP y consultar los recibos de WhatsApp en el apartado desplegable de Gmail. Los costos de WhatsApp se gestionan desde Integraciones.
 
 Esta rama reduce la interfaz. Las instrucciones de las demás pantallas corresponden a la versión completa de `main`. Los servicios y tareas que ya estuvieran programados se conservan. La publicidad de Meta Ads y Google Ads se sigue registrando manualmente.
 
@@ -32,7 +32,7 @@ GRANT ALL PRIVILEGES ON `clinicas\_finanzas`.* TO 'clinicas_migrate'@'127.0.0.1'
 
 El usuario de mantenimiento debe poder crear los cinco disparadores. Si la política de registro binario impide crearlos con error 1419, el administrador de MySQL debe ejecutar las migraciones con una cuenta autorizada para esa operación. Mantener los permisos limitados de la cuenta web.
 
-Desde Bash, para una prueba privada en el mismo servidor, sin credenciales SMTP o SNW:
+Desde Bash, para una prueba privada en el mismo servidor, sin credenciales SMTP:
 
 ```bash
 export CF_DB_HOST=127.0.0.1 CF_DB_PORT=3306 CF_DB_NAME=clinicas_finanzas CF_DB_USER=clinicas_app
@@ -48,7 +48,7 @@ python -m app.auth
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 ```
 
-Detenerse ante un error. Crear el administrador solo una vez. Comprobar `curl -fsS http://127.0.0.1:8010/api/ready` desde otra terminal del servidor. Para entrar desde otro equipo, usar el túnel `ssh -N -L 8010:127.0.0.1:8010 usuario@servidor` y abrir http://127.0.0.1:8010. La publicación requiere HTTPS y la URL pública correspondiente. Las credenciales de correo y SNW siguen usando DPAPI de Windows. No importar esas credenciales cifradas en Linux.
+Detenerse ante un error. Crear el administrador solo una vez. Comprobar `curl -fsS http://127.0.0.1:8010/api/ready` desde otra terminal del servidor. Para entrar desde otro equipo, usar el túnel `ssh -N -L 8010:127.0.0.1:8010 usuario@servidor` y abrir http://127.0.0.1:8010. La publicación requiere HTTPS y la URL pública correspondiente. La contraseña SMTP sigue usando DPAPI de Windows. No importar esas credenciales cifradas en Linux.
 
 Para verificar el motor antes de desplegar, usar **otra instancia MySQL local aislada** con base vacía `cf_test` y cuenta de pruebas que pueda crear tablas y disparadores. Ejecutar `python -m tests.mysql --user usuario_pruebas --port 3307`. La prueba inserta registros ficticios, deja los resultados en esa base y rechaza el puerto 3306. No usa la base de trabajo.
 
@@ -97,7 +97,7 @@ Health verifica el proceso y ready devuelve 503 sin conexión o migraciones. Los
 
 ## Contrato
 
-Éxito HTTP 2xx con {"data": {}, "error": null}. Error HTTP 4xx o 5xx con {"data": null, "error": {"code": "DB_UNAVAILABLE"}}. Fecha de negocio YYYY-MM-DD en America/Santiago, vista DD/MM/AAAA y HH:mm. Instantes UTC ISO 8601 con Z. Montos en pesos CLP como cadenas enteras sin separadores, vista $12.345. El prototipo limita la entrada a 15 dígitos no negativos. Costos unitarios futuros como cadenas decimales exactas, redondeo SNW pendiente.
+Éxito HTTP 2xx con {"data": {}, "error": null}. Error HTTP 4xx o 5xx con {"data": null, "error": {"code": "DB_UNAVAILABLE"}}. Fecha de negocio YYYY-MM-DD en America/Santiago, vista DD/MM/AAAA y HH:mm. Instantes UTC ISO 8601 con Z. Montos en pesos CLP como cadenas enteras sin separadores, vista $12.345. El prototipo limita la entrada a 15 dígitos no negativos. Costos unitarios futuros como cadenas decimales exactas.
 
 Estados previstos para persistencia: editing (editando), saving (guardando), saved (confirmado por servidor), offline (sin conexión), pending (cambios pendientes), syncing (sincronizando), conflict (conflicto), error (fallo). La demo solo informa conexión, edición y envío, sin confirmar guardado.
 
@@ -136,7 +136,7 @@ Crea y elimina una instancia temporal de MariaDB en un puerto local libre. Confi
 
 Tras actualizar el código, detener el servidor anterior con Ctrl+C en su consola y volver a ejecutar .\iniciar.ps1 sin -Initialize. Las migraciones 004 y 005 ya se aplicaron a la instancia local. En instalaciones nuevas, usar una cuenta de mantenimiento con permisos para crear índices y disparadores.
 
-Los administradores de cada clínica gestionan sus datos y combinaciones de categorías y canales. Las definiciones compartidas y la creación de centros requieren administrar todas las clínicas. Para desactivar el centro seleccionado, cambiar primero a otro. Los identificadores permanecen estables y la planilla usa las etiquetas originales del alta. Los cambios de código de Mensajes masivos conservan la restricción de origen SNW.
+Los administradores de cada clínica gestionan sus datos y combinaciones de categorías y canales. Las definiciones compartidas y la creación de centros requieren administrar todas las clínicas. Para desactivar el centro seleccionado, cambiar primero a otro. Los identificadores permanecen estables y la planilla usa las etiquetas originales del alta. Los cambios de código de Mensajes masivos conservan la asignación automática desde Meta.
 
 El historial de cambios se filtra por centro, responsable, fechas en hora de Santiago, módulo, acción e identificador. Los disparadores impiden actualizar o borrar las revisiones. El canal en vivo lee solo transacciones confirmadas, en lotes de 100 eventos, y reanuda desde el identificador recibido por centro. Los borradores de celdas, notas y altas se conservan en IndexedDB por cuenta, centro y fecha. Las solicitudes pendientes se reintentan con el identificador original. La recuperación requiere conservar los datos locales del sitio.
 
@@ -146,12 +146,7 @@ En Planilla de gastos, «Todas las clínicas» consolida los movimientos de los 
 
 En la vista diaria de la clínica activa, doble clic, F2 o Enter inicia la edición de un importe manual. Tab avanza, Esc cancela. Pegar texto tabulado con hasta 100 importes. El servidor valida el lote en una transacción. Los bloqueos duran 30 segundos y se renuevan cada 10. El historial de gastos permite cerrar un periodo o reabrirlo con motivo. Los cambios de estado requieren rol administrador.
 
-El receptor POST /api/snw/deliveries permanece deshabilitado sin token SNW (mínimo 32 caracteres) y usuario SNW (ID de cuenta de servicio con permisos de escritura asignados por clínica). Autenticación Bearer mediante HTTPS. No compartir la clave en archivos ni en el chat. Una referencia debe identificar una sola combinación de clínica, envío y fecha. Dividir campañas con días distintos antes de enviar. Ejemplo ficticio de entrada sin información de pacientes.
-
-    {"clinic":"1","reference":"campana-123-20261218","revision":1,"effective_date":"2026-12-18","messages":100,"unit_cost":"180.00","currency":"CLP","estimate":"18000","cut_amount":"0","payable":"18000"}
-
-El total estimado proviene del emisor, sin inferir tarifas ni redondeos. Los dos importes deben sumar la estimación. Los estados de respuesta son estimated, duplicate o pending. Las revisiones antiguas incompatibles devuelven 409. Las entregas pendientes se conservan en inbound_snw. La conciliación individual se hace en Integraciones. No hay conexión saliente al sistema SNW desde esta instalación.
-
+La integración directa con SNW está retirada en esta rama. Las etiquetas CRM y SNW identifican el uso de cada WABA al consultar Meta. Los gastos anteriores se mantienen como históricos y siguen incluidos en los totales. Si existe una tarea en el sistema externo que envíe gastos a CliniMetrics, desactívala al desplegar esta versión. La ruta anterior devuelve 404. La configuración deja de leer las credenciales antiguas y no modifica las columnas heredadas.
 ## Recurrencias e informes
 
 La fecha inicial de una recurrencia fija el día de cobro. Si no existe, se usa el último día de ese mes y se recupera el día original en el siguiente que lo permita. Las participaciones deben sumar 100 %. Los pesos sobrantes se asignan en orden de mayor resto y, en empate, por ID de centro. La interfaz permite generar un vencimiento, pausar y reactivar. Revisar la fecha inicial antes de ejecutar todas las reglas vencidas.
@@ -172,7 +167,7 @@ Ejecutar desde la carpeta del proyecto con la misma cuenta de Windows que inicia
 ## Actualización y recuperación
 
 1. Detener las escrituras y tareas. Registrar versión, migraciones y hora de corte. Guardar fuera de htdocs una copia protegida del código y un volcado de la base con mysqldump, --single-transaction, --triggers y --result-file. Usar una cuenta de respaldo y solicitar su clave de forma interactiva.
-2. Restaurar primero en otra base vacía con mysql y SOURCE. Comparar migraciones, cantidades y sumas por centro, auditoría y disparadores. Mantener desconectados SNW y SMTP en esa copia.
+2. Restaurar primero en otra base vacía con mysql y SOURCE. Comparar migraciones, cantidades y sumas por centro, auditoría y disparadores. Mantener desconectado SMTP en esa copia.
 3. Instalar las dependencias y aplicar las migraciones con el entorno configurado mediante `python -m app.database`. Verificar con -Check y probar el acceso y los totales antes de admitir escrituras.
 4. Para revertir, detener tareas y conservar el estado fallido. Si hubo nuevas escrituras, conciliarlas antes de cambiar de base. Usar la versión anterior con la copia restaurada y verificada. Revisar entregas externas desde el corte antes de reactivar tareas para evitar duplicados.
 
@@ -186,13 +181,13 @@ En cada tarjeta que administras, **Agregar presupuesto** abre el catálogo de es
 
 Los umbrales iniciales son 75, 90 y 100 %. Se admiten de uno a diez porcentajes enteros distintos entre 1 y 500. Al guardar se consideran los gastos ya existentes. El historial de umbrales se conserva si el gasto baja, se revierte un lote o cambia el monto del presupuesto. El mismo porcentaje no genera otra alerta en ese presupuesto y periodo.
 
-Cada presupuesto admite un administrador suscrito a su propio correo. El proceso -RunMail comprueba que conserve ese permiso y que la suscripción siga activa. Los avisos se generan en la base aunque el correo esté desactivado. Los avisos de actividad solo se muestran en pantalla. Se consideran los días ya terminados sin registros y los gastos diarios que al menos duplican el día anterior con gasto positivo, dentro del mes consultado. La ausencia de entregas SNW durante 24 horas indica falta de actividad registrada. También puede ocurrir si no hubo campañas.
+Cada presupuesto admite un administrador suscrito a su propio correo. El proceso -RunMail comprueba que conserve ese permiso y que la suscripción siga activa. Los avisos se generan en la base aunque el correo esté desactivado. Los avisos de actividad solo se muestran en pantalla. Se consideran los días ya terminados sin registros y los gastos diarios que al menos duplican el día anterior con gasto positivo, dentro del mes consultado.
 
 ## Importación histórica
 
 1. Entrar con permiso de administrador, seleccionar la clínica y abrir Importación histórica. Descargar la plantilla CSV y revisar los identificadores de categoría y canal de esa clínica.
 2. Usar UTF-8, hasta 500 filas y 500 KB, con coma o punto y coma. Las columnas son fecha, categoria, canal, pagado, por_pagar y descripcion. También se admite el encabezado anterior corte en lugar de pagado. Usar fechas AAAA-MM-DD e importes CLP enteros sin símbolos ni separadores. Se puede dejar la descripción vacía. No incluir información clínica o de pacientes.
-3. Elegir el archivo. Si los encabezados son distintos, asignar las seis columnas y repetir la vista previa. La revisión bloquea las coincidencias de fecha, categoría, canal, importes y descripción dentro del archivo o con gastos activos. También bloquea ediciones activas para esa fecha, categoría y canal, además de meses cerrados. No se admite la categoría reservada para SNW.
+3. Elegir el archivo. Si los encabezados son distintos, asignar las seis columnas y repetir la vista previa. La revisión bloquea las coincidencias de fecha, categoría, canal, importes y descripción dentro del archivo o con gastos activos. También bloquea ediciones activas para esa fecha, categoría y canal, además de meses cerrados. No se admite la categoría reservada para mensajes masivos.
 4. Verificar el total y la clínica antes de confirmar. El lote se registra completo dentro de una transacción. Los cambios de la clínica pueden invalidar la vista previa. Si se corta la conexión, revisar los lotes registrados antes de volver a intentarlo.
 5. Para revertir, comprobar el ID del lote y escribir el motivo. Los gastos sin cambios se anulan. Los modificados se conservan y se informa cuántos son. Un mes cerrado o una celda bloqueada en los registros por anular impide la reversión completa hasta resolver la incidencia. La auditoría conserva el lote y el historial individual.
 
@@ -200,7 +195,7 @@ Cada presupuesto admite un administrador suscrito a su propio correo. El proceso
 
 El menú lateral se contrae con el botón de la cabecera. En móvil, el mismo botón abre la navegación. La aplicación conserva las clínicas y permisos de la cuenta. Las tablas extensas se presentan como fichas en pantallas pequeñas. En Configuración se puede elegir una planilla de filas compactas para esta cuenta en el navegador.
 
-Inicio muestra los gastos del día, semana, mes y año hasta la fecha seleccionada. En un mes anterior usa el último día del mes. El selector de alcance junto a Exportar permite consolidar las clínicas autorizadas. La comparación entre clínicas siempre considera las autorizadas. El detalle de últimos gastos, cambios, alertas y actividad de SNW indica la clínica seleccionada. El cálculo del promedio considera días con registros. Un porcentaje sin periodo de referencia válido se muestra con una raya.
+Inicio muestra los gastos del día, semana, mes y año hasta la fecha seleccionada. En un mes anterior usa el último día del mes. El selector de alcance junto a Exportar permite consolidar las clínicas autorizadas. La comparación entre clínicas siempre considera las autorizadas. El detalle de últimos gastos, cambios y alertas indica la clínica seleccionada. El cálculo del promedio considera días con registros. Un porcentaje sin periodo de referencia válido se muestra con una raya.
 
 En Reportes, la descarga directa registra los últimos 20 archivos generados desde esa vista en la sesión de la pestaña por cuenta y centro. El historial almacena fecha, periodo, alcance, formato y tamaño. No almacena los archivos ni reemplaza el registro de auditoría. En Usuarios e invitaciones, los administradores consultan a los miembros de la clínica, revisan invitaciones y abren el formulario con Invitar usuario.
 
@@ -211,7 +206,7 @@ Para aplicar los cambios del servidor, reiniciar la instancia de Uvicorn con la 
 1. Ingresar con la cuenta personal. Comprobar la clínica, el permiso y el mes de la barra superior. El rol de consulta permite leer los datos autorizados. Los editores registran gastos y notas. Los administradores también gestionan usuarios, presupuestos, cierres, recurrencias e importaciones.
 2. En Planilla de gastos, elegir fecha, categoría y canal. Registrar por separado las cantidades de Pagado y Por pagar en pesos enteros. El total es la suma de ambos. Revisar el detalle y los totales guardados antes de cambiar de fecha.
 3. Si se interrumpe la conexión, mantener la misma cuenta y navegador. Al reconectar, comprobar el estado del guardado. Si otra persona cambió el mismo campo, comparar los valores y resolver el conflicto. No borrar datos del sitio con borradores pendientes.
-4. En Historial de gastos, comprobar anulaciones y fechas. Revisar diferencias con SNW antes del cierre. Si se requiere corregir un mes cerrado, un administrador debe reabrirlo y dejar constancia del motivo. Revisar el historial de cambios antes de volver a cerrar.
+4. En Historial de gastos, comprobar anulaciones y fechas. Revisar diferencias con Meta antes del cierre. Si se requiere corregir un mes cerrado, un administrador debe reabrirlo y dejar constancia del motivo. Revisar el historial de cambios antes de volver a cerrar.
 5. Consultar Estadísticas y Reportes con el mismo periodo y filtros. El consolidado solo suma los centros autorizados. En caso de una diferencia, comprobar estado, origen, alcance y corte de la descarga.
 
 ### Si los menús no responden tras actualizar
@@ -226,10 +221,10 @@ En desarrollo local, el servidor admite http://127.0.0.1:8010 y http://localhost
 
 ## Operación y publicación
 
-El comando `.\iniciar.ps1 -Status` consulta la base en modo de solo lectura. Devuelve JSON con las migraciones, el número de eventos y sus secuencias, recurrencias vencidas, pendientes SNW, estados de entrega y avisos por procesar. El código 0 indica que no detectó incidencias operativas, 2 indica revisión y 1 indica fallo de acceso o migraciones pendientes. El estado no certifica que los servicios externos estén conectados. Revisar por separado la referencia de Prosalud y las credenciales de los conectores.
+El comando `.\iniciar.ps1 -Status` consulta la base en modo de solo lectura. Devuelve JSON con las migraciones, el número de eventos y sus secuencias, recurrencias vencidas, estados de entrega y avisos por procesar. El código 0 indica que no detectó incidencias operativas, 2 indica revisión y 1 indica fallo de acceso o migraciones pendientes. El estado no certifica que los servicios externos estén conectados. Revisar por separado la referencia de Prosalud y las credenciales de los conectores.
 
 - Si hay secuencias inconsistentes, preservar el registro de cambios y contrastarlo con el respaldo antes de publicar. No borrar el historial.
-- Si hay recurrencias vencidas, revisar la vigencia y los meses cerrados. Si hay pendientes SNW, revisar asociación y conciliación. Un resultado de correo incierto requiere comprobar la entrega con el servidor antes de volver a enviar.
+- Si hay recurrencias vencidas, revisar la vigencia y los meses cerrados. Un resultado de correo incierto requiere comprobar la entrega con el servidor antes de volver a enviar.
 - Para la disponibilidad web consultar /api/health y /api/ready en la URL de servicio. En caso de error, revisar la salida de Uvicorn y el registro de Apache. El estado de la base puede ser correcto aunque el servidor web esté detenido.
 
 ### Tareas de Windows
@@ -248,17 +243,17 @@ El ensayo de integración usa CF_UI_NODE y, opcionalmente, CF_APACHE_ROOT. Inici
 
 ## Configuración en MariaDB
 
-El arranque normal con `.\iniciar.ps1` comprueba las migraciones y carga la configuración. Si faltan tablas, ejecuta `.\iniciar.ps1 -Migrate` con una cuenta de mantenimiento y vuelve a iniciar normalmente. La aplicación no necesita permisos de creación de tablas. La primera vez se importan los valores de SMTP, SNW, URL pública y envíos programados que existan en el entorno del proceso. Los siguientes arranques leen esos ajustes desde `app_settings`. No se requiere un archivo .env. La conexión a la base, el modo de despliegue y la activación de la demostración de desarrollo se resuelven antes de iniciar. La identidad del administrador inicial solo se usa al instalar o transferir la clave protegida.
+El arranque normal con `.\iniciar.ps1` comprueba las migraciones y carga la configuración. Si faltan tablas, ejecuta `.\iniciar.ps1 -Migrate` con una cuenta de mantenimiento y vuelve a iniciar normalmente. La aplicación no necesita permisos de creación de tablas. La primera vez se importan los valores de SMTP, URL pública y envíos programados que existan en el entorno del proceso. Los siguientes arranques leen esos ajustes desde `app_settings`. No se requiere un archivo .env. La conexión a la base, el modo de despliegue y la activación de la demostración de desarrollo se resuelven antes de iniciar. La identidad del administrador inicial solo se usa al instalar o transferir la clave protegida.
 
 - **Preferencias personales**. El tema se guarda al cambiarlo. Para guardar filas compactas, usar **Guardar cambios**. La tabla `user_preferences` identifica a cada usuario por su sesión. La demostración no escribe en la base.
-- **Configuración general**. Solo los administradores de todas las clínicas pueden consultar y guardar SMTP y SNW. Las claves vacías se conservan. Para quitarlas hay que marcar la casilla correspondiente. Un cambio de servidor, puerto o usuario SMTP exige renovar o eliminar la contraseña. Usar **Guardar configuración general**. Las próximas solicitudes y tareas de correo consultan los ajustes guardados.
-- **Protección**. La contraseña SMTP y el token SNW se almacenan cifrados con DPAPI para la cuenta de Windows del servicio. Mantener el mismo perfil para Uvicorn y las tareas programadas. Un respaldo de MariaDB por sí solo no permite descifrarlos en otro perfil. Antes de cambiar de cuenta o equipo, retirar los secretos desde Configuración y volver a ingresarlos en el destino. La clave de conexión a MariaDB permanece fuera de la base en el almacén protegido de Windows.
+- **Configuración general**. Solo los administradores de todas las clínicas pueden consultar y guardar SMTP. Las claves vacías se conservan. Para quitarlas hay que marcar la casilla correspondiente. Un cambio de servidor, puerto o usuario SMTP exige renovar o eliminar la contraseña. Usar **Guardar configuración general**. Las próximas solicitudes y tareas de correo consultan los ajustes guardados.
+- **Protección**. La contraseña SMTP se almacena cifrada con DPAPI para la cuenta de Windows del servicio. Mantener el mismo perfil para Uvicorn y las tareas programadas. Un respaldo de MariaDB por sí solo no permite descifrarlos en otro perfil. Antes de cambiar de cuenta o equipo, retirar los secretos desde Configuración y volver a ingresarlos en el destino. La clave de conexión a MariaDB permanece fuera de la base en el almacén protegido de Windows.
 - **URL base para correos**. Un administrador global puede cambiarla en Configuración → Enlaces de correo. Usar el origen público de CliniMetrics, por ejemplo `https://finanzas.example.org`, sin incluir `/access`. Los nuevos correos de invitación y recuperación leen la dirección de MariaDB al enviarse. El servidor valida el origen cargado al arrancar. Al cambiarlo, reiniciar y comprobar el acceso desde el nuevo dominio antes de enviar enlaces. Si la dirección impide entrar, corregirla con `python -m app.configuration --public-url https://finanzas.example.org` y reiniciar. En desarrollo local, el valor habitual es `http://127.0.0.1:8010`.
 
 ## Meta API · Costos de WhatsApp
 
 1. Ejecuta la migración 013 con una cuenta de mantenimiento y reinicia el servidor. En Windows usa `.\iniciar.ps1 -Migrate` y después `.\iniciar.ps1`. El token queda cifrado en MariaDB con la misma protección que Gmail, bajo la cuenta de Windows del servicio o con la clave de archivo descrita abajo para Linux. No hace falta conectar Gmail para consultar Meta.
-2. Accede como administrador global a Integraciones → WhatsApp · Meta. Usa HTTPS o desarrollo local. Desactiva la inspección de solicitudes de tu túnel antes de introducir secretos. No guardes el token en Git ni en el navegador. Para reemplazarlo, introduce el nuevo y guarda. El campo vacío conserva el anterior. Eliminarlo detiene las consultas locales, sin revocar el permiso en Meta.
+2. Accede como administrador global a Integraciones. Usa HTTPS o desarrollo local. Desactiva la inspección de solicitudes de tu túnel antes de introducir secretos. No guardes el token en Git ni en el navegador. Para reemplazarlo, introduce el nuevo y guarda. El campo vacío conserva el anterior. Eliminarlo detiene las consultas locales, sin revocar el permiso en Meta.
 3. Guarda el token de usuario del sistema con acceso a las cuentas y permiso `whatsapp_business_management`. La versión inicial es `v27.0`. Los WABA ID se mantienen como texto y se asocian a clínica y sistema. Estas asociaciones son compartidas con los recibos de Gmail. No se requieren los números de teléfono ni el identificador del portafolio para consultar directamente una cuenta completa.
 4. Selecciona hasta 31 días y pulsa Probar conexiones. El servidor consulta `id,currency` y `pricing_analytics` con costo y volumen por WABA. Muestra los importes en su moneda original, sin agregar IVA ni convertir divisas. Una cuenta que responde sin datos se distingue de una cuenta sin permisos.
 5. Marca «Actualizar la planilla cada hora» y pulsa «Guardar Meta API». Si la consulta horaria ya estaba activa, también escribirá gastos al reiniciar con esta versión. El servidor revisa hoy y ayer según la hora de Chile. La primera consulta vence dentro de un minuto si no hay una lectura reciente.
@@ -266,12 +261,12 @@ El arranque normal con `.\iniciar.ps1` comprueba las migraciones y carga la conf
 
 Cada WABA genera como máximo una fila de Meta API por día. El consumo en CLP se redondea a pesos y se registra en «Por pagar», descontando lo ya pagado, sin añadir IVA. Una nueva consulta actualiza el acumulado y conserva «Pagado». El consumo no confirma un cargo bancario.
 
-Revisa el detalle de la sincronización si faltan filas. Se omiten otras monedas, períodos cerrados, gastos confirmados y conflictos con otra fuente para la misma clínica, fecha, categoría y canal. Si SNW ya registró el consumo, se conserva esa fila. Si Meta llegó primero, el envío de SNW queda para revisión.
+Revisa el detalle de la sincronización si faltan filas. Se omiten otras monedas, períodos cerrados, gastos confirmados y conflictos con otra fuente para la misma clínica, fecha, categoría y canal. Las filas históricas de SNW se conservan para evitar contabilizar dos veces el mismo consumo.
 
 ## Recibos de WhatsApp en Gmail
 
 1. Aplicar la migración 012 con una cuenta de mantenimiento (`.\iniciar.ps1 -Migrate` en Windows). Opcionalmente, antes de migrar, colocar en la raíz privada `meta-accounts.private.json`, una lista de filas como `[["SMPT","SNW","99999999999999999"]]`. Mantener las comillas del WABA. El archivo se excluye de Git. En otra instalación se pueden vincular las cuentas desde Configuración.
-2. En Windows usar el mismo perfil del servicio para DPAPI. En Linux instalar las dependencias y definir `CF_GMAIL_KEY_FILE` con una ruta absoluta privada fuera del proyecto. Generar una vez la clave con `(umask 077 && python -c 'from cryptography.fernet import Fernet; import sys; sys.stdout.buffer.write(Fernet.generate_key())' > "$CF_GMAIL_KEY_FILE")` únicamente si el archivo aún no existe. Respaldar la clave separada de la base. Esto solo cubre Gmail, SMTP y SNW siguen usando DPAPI.
+2. En Windows usar el mismo perfil del servicio para DPAPI. En Linux instalar las dependencias y definir `CF_GMAIL_KEY_FILE` con una ruta absoluta privada fuera del proyecto. Generar una vez la clave con `(umask 077 && python -c 'from cryptography.fernet import Fernet; import sys; sys.stdout.buffer.write(Fernet.generate_key())' > "$CF_GMAIL_KEY_FILE")` únicamente si el archivo aún no existe. Respaldar la clave separada de la base. Esto solo cubre Gmail, SMTP sigue usando DPAPI.
 3. Reiniciar el servidor. Habilitar Gmail API en Google Cloud. Configurar el cliente OAuth web con la URL base exacta seguida de `/api/gmail/callback`. Añadir la cuenta destinataria como usuario de prueba si corresponde. Usar HTTPS o localhost para desarrollo. Desactivar la captura de solicitudes en túneles y evitar registrar la consulta del callback o cuerpos de solicitudes en el proxy.
 4. Ingresar como administrador global a Configuración → Meta · Recibos de WhatsApp. Seleccionar el JSON web descargado de Google desde fuera del repositorio, pulsar Conectar con Google y autorizar la cuenta. El permiso `gmail.readonly` permite leer el buzón completo. La aplicación busca los recibos en español del remitente de WhatsApp y no guarda el cuerpo ni los adjuntos. Desconectar borra las credenciales locales. Para revocar el permiso en Google usar la página de conexiones de la cuenta.
 5. Con el servidor activo, el primer ciclo empieza en unos 30 segundos. Gmail se consulta una vez por hora, con una ventana de 30 días y hasta 40 mensajes por lote. Consultar ahora adelanta la consulta y reinicia el plazo. Importar historial quita el límite de fechas y avanza por páginas. Los avisos del panel se actualizan desde la base, sin consultas adicionales al buzón.

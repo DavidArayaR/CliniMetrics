@@ -112,12 +112,6 @@ def routes(cfg):
                     previous = daily.get(day-timedelta(days=1))
                     if previous and value >= 2*previous:
                         warnings.append(f"{day:%d/%m} · Gasto de al menos el doble del día anterior.")
-            cur.execute("""SELECT c.snw_ref,MAX(i.synced_at),UTC_TIMESTAMP()-INTERVAL 24 HOUR
-                           FROM centers c LEFT JOIN integrations i ON c.id=i.center_id AND i.source_name='snw'
-                           WHERE c.id=%s GROUP BY c.snw_ref""", (center,))
-            ref,last,limit = cur.fetchone()
-            if not ref or not last or last < limit:
-                warnings.append("SNW sin referencia." if not ref else "SNW sin entregas en las últimas 24 horas.")
             return ok(dict(items=items, warnings=warnings))
     return router
 

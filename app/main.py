@@ -23,7 +23,6 @@ from .auth import routes
 from .catalog import routes as catalog_routes
 from .collaboration import routes as collaboration_routes
 from .periods import routes as period_routes
-from .snw import routes as snw_routes
 from .recurring import routes as recurring_routes
 from .reports import routes as report_routes
 from .schedules import routes as schedule_routes
@@ -88,7 +87,6 @@ def create_app(cfg):
     api.include_router(schedule_routes(cfg))
     api.include_router(report_routes(cfg))
     api.include_router(recurring_routes(cfg))
-    api.include_router(snw_routes(cfg))
     api.include_router(period_routes(cfg))
     api.include_router(collaboration_routes(cfg))
     api.include_router(catalog_routes(cfg))

@@ -116,7 +116,7 @@ async function budgetView(chosen,current){
         cards.append(card);
       }
     }
-    warnings.append(node("small","Proyección según gasto acumulado y días calendario transcurridos. Los avisos de SNW indican actividad reciente."));
+    warnings.append(node("small","Proyección según gasto acumulado y días calendario transcurridos."));
   }
   form.onsubmit=async e=>{
     e.preventDefault();

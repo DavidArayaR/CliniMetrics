@@ -24,9 +24,6 @@ def inspect_status(cfg):
                        GROUP BY center_id,period_start) c USING(center_id,period_start)
                       WHERE s.last_seq<>COALESCE(c.n,0) OR s.last_seq<>COALESCE(c.last_seq,0)""")
         due=count("SELECT COUNT(*) FROM recurrences WHERE active AND next_date<=%s",(day,))
-        unmapped=count("SELECT COUNT(*) FROM centers WHERE active AND snw_ref IS NULL")
-        cur.execute("SELECT reason,COUNT(*) FROM inbound_snw GROUP BY reason")
-        pending=dict(cur.fetchall())
         cur.execute("SELECT status,COUNT(*) FROM delivery_log GROUP BY status")
         mail=dict(cur.fetchall())
         scheduled=count("SELECT COUNT(*) FROM report_schedules WHERE active")
@@ -34,11 +31,11 @@ def inspect_status(cfg):
         alerts=count("""SELECT COUNT(*) FROM budget_alerts a JOIN budgets b ON b.id=a.budget_id
                         LEFT JOIN delivery_log d ON d.delivery_key=SHA2(CONCAT('budget/',a.id),256)
                         WHERE a.recipient=b.subscribe AND d.id IS NULL""")
-    review=bool(gaps or pending or due or alerts or (scheduled and not enabled) or
+    review=bool(gaps or due or alerts or (scheduled and not enabled) or
                 any(mail.get(k) for k in ("uncertain","failed","sending")))
     return dict(estado="revisar" if review else "ok",corte_utc=now.isoformat(),migraciones=len(migrations()),
                 eventos=events,secuencias_inconsistentes=gaps,recurrencias_vencidas=due,
-                snw_sin_referencia=unmapped,snw_pendientes=pending,correo_habilitado=enabled,
+                correo_habilitado=enabled,
                 entregas=mail,programaciones_activas=scheduled,avisos_por_procesar=alerts)
 
 

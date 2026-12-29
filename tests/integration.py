@@ -162,7 +162,7 @@ def check_catalog(client):
         response=client.post(url+"/"+kind,json=payload)
         assert response.status_code==200,response.text
         return response.json()["data"]["id"],payload
-    clinic,values=item("centers",snw_ref="clinic-1")
+    clinic,values=item("centers")
     assert client.put(url+f"/centers/{clinic}",json=dict(values,active=False)).status_code==200
     assert clinic not in [c["id"] for c in client.get("/api/me").json()["data"]["centers"]]
     category,values=item("categories")

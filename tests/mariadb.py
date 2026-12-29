@@ -49,9 +49,9 @@ with tempfile.TemporaryDirectory() as tmp:
         from app.operations import inspect_status
         status=inspect_status(cfg)
         assert status["estado"]=="revisar" and status["entregas"]["uncertain"]==1
-        assert status["snw_pendientes"] and not status["secuencias_inconsistentes"]
+        assert "snw_pendientes" not in status and not status["secuencias_inconsistentes"]
         assert status["eventos"]>100 and "@" not in str(status)
-        print("OK: estado operativo, secuencias, SNW y correo incierto")
+        print("OK: estado operativo, secuencias y correo incierto")
         if os.getenv("CF_UI_NODE"):
             import threading
             import uvicorn
@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as tmp:
                             from tests.configuration import verify_configuration
                             verify_configuration(cfg)
                         subprocess.run([os.environ["CF_UI_NODE"],script],check=True,
-                                   env={**os.environ,"CF_UI_TEST_URL":cfg.public_url,"CF_TEST_TOKEN":cfg.snw_token.get_secret_value()},timeout=150)
+                                   env={**os.environ,"CF_UI_TEST_URL":cfg.public_url},timeout=150)
                 finally:
                     server.should_exit=True
                     thread.join(5)

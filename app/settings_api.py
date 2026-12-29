@@ -19,8 +19,8 @@ def public(values):
     if not values:
         raise HTTPException(503)
     return {**{k: values[k] for k in ("version","public_url","smtp_host","smtp_port","smtp_from","smtp_user",
-                                       "reports_enabled","snw_actor")},
-            "has_password": bool(values["smtp_password"]), "has_token": bool(values["snw_token"])}
+                                       "reports_enabled")},
+            "has_password": bool(values["smtp_password"])}
 
 
 def routes(cfg):
@@ -54,25 +54,17 @@ def routes(cfg):
             except ValueError:
                 raise Conflict("INVALID_PUBLIC_URL")
             password = body.smtp_password.get_secret_value()
-            token = body.snw_token.get_secret_value()
-            if token and (len(token)<32 or not token.isascii() or not token.isprintable() or " " in token):
-                raise HTTPException(422)
             changed = any(old[k] != getattr(body,k) for k in ("smtp_host","smtp_port","smtp_user"))
             if changed and old["smtp_password"] and not password and not body.clear_password:
                 raise Conflict("SMTP_PASSWORD_REQUIRED")
             secret = None if body.clear_password else protect(password) or old["smtp_password"]
-            bearer = None if body.clear_token else protect(token) or old["snw_token"]
             if body.reports_enabled and not secret:
                 raise Conflict("SMTP_PASSWORD_REQUIRED")
-            if body.snw_actor:
-                cur.execute("SELECT id FROM users WHERE active AND id=%s",(body.snw_actor,))
-                if not cur.fetchone():
-                    raise Conflict("INVALID_ACTOR")
             cur.execute("""UPDATE app_settings SET version=version+1,smtp_host=%s,smtp_port=%s,
-                smtp_from=%s,smtp_user=%s,smtp_password=%s,reports_enabled=%s,snw_actor=%s,
-                snw_token=%s,public_url=%s,updated_by=%s WHERE id=1""",
+                smtp_from=%s,smtp_user=%s,smtp_password=%s,reports_enabled=%s,
+                public_url=%s,updated_by=%s WHERE id=1""",
                 (body.smtp_host,body.smtp_port,body.smtp_from,body.smtp_user,secret,
-                 body.reports_enabled,body.snw_actor,bearer,origin,actor))
+                 body.reports_enabled,origin,actor))
             result = public(read(cur))
             db.commit()
             if cfg.env != "production":

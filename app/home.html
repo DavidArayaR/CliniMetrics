@@ -29,7 +29,6 @@ header h1{margin:0 auto 0 0;font-size:18px;color:inherit}
 #sources{width:min(780px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;padding:22px}
 #sources .dialogTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
 #sources h2{margin:0}
-#sources .modePills{display:inline-flex}
 #sources section[hidden]{display:none}
 #sources section{padding:0;border:0;box-shadow:none}
 #sources label{min-width:0}
@@ -98,8 +97,7 @@ window.addEventListener("load",()=>{
 
 <dialog id="sources" aria-labelledby="sourceTitle">
   <div class="dialogTitle"><h2 id="sourceTitle">Integraciones</h2><button id="closeSources" data-icon="close" aria-label="Cerrar"></button></div>
-  <div class="modePills"><button aria-pressed="true">WhatsApp · Meta</button><button aria-pressed="false">SNW</button></div>
-  <section class="metaSettings"></section><section hidden></section>
+  <section class="metaSettings"></section>
 </dialog>
 <div id="workspace">
 <div id="scopeBar" hidden><select id="center" aria-label="Clínica"></select><input id="month" type="month" required aria-label="Periodo"><span hidden id="permission"></span></div>
@@ -124,22 +122,21 @@ window.addEventListener("load",()=>{
 </div></main>
 <dialog id="standardDialog"><form method="dialog"><h2 id="title"></h2><p id="body"></p><div class="row"><button value="cancel">Cerrar</button><button id="confirm" value="ok">Confirmar</button></div></form></dialog>
 <script src="/modules/stitch.js?v=simple4"></script>
-<script defer src="/modules/catalog.js?v=5"></script>
+<script defer src="/modules/catalog.js?v=6"></script>
 <script defer src="/modules/sync.js?v=7"></script>
 
 <script defer src="/modules/gmail.js?v=3"></script>
 <script defer src="/modules/meta.js?v=simple3"></script>
-<script defer src="/modules/settings.js?v=simple3"></script>
+<script defer src="/modules/settings.js?v=simple5"></script>
 <script defer src="/modules/periods.js?v=7"></script>
 <script defer src="/modules/views.js?v=4"></script>
 <script defer src="/modules/history.js?v=5"></script>
-<script defer src="/modules/reports.js?v=simple3"></script>
+<script defer src="/modules/reports.js?v=simple5"></script>
 <script defer src="/modules/grid.js?v=4"></script>
 <script defer src="/modules/overview.js?v=7"></script>
-<script defer src="/modules/snw.js?v=simple3"></script>
 
-<script defer src="/modules/sheet.js?v=simple3"></script>
-<script defer src="/modules/daily.js?v=simple3"></script>
+<script defer src="/modules/sheet.js?v=simple5"></script>
+<script defer src="/modules/daily.js?v=simple5"></script>
 
 <script>
 const demoMode=false;

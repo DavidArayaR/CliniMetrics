@@ -56,10 +56,10 @@ async function run(){
     await y.dblclick();await y.locator("input").fill("45500");await b.keyboard.press("Enter");
     await cell(a,24,"payable").filter({hasText:"45.500"}).waitFor();
     assert.deepEqual(await snapshot(),before);
-    const snw=await a.request.post(url+"/api/snw/deliveries",{headers:{Authorization:"Bearer "+process.env.CF_TEST_TOKEN},
-      data:{clinic:"1",reference:"LIVE",revision:1,effective_date:"2025-01-15",currency:"CLP",messages:1,
-        unit_cost:"25",estimate:"25",cut_amount:"0",payable:"25"}});
-    assert.ok(snw.ok());
+    const extra=await b.request.post(url+"/api/movements",{data:{
+      operation_id:require("node:crypto").randomUUID(),center_id:1,effective_date:"2025-01-15",
+      category_id:3,channel_id:3,cut_amount:"0",payable:"25",description:"Prueba en vivo"}});
+    assert.ok(extra.ok());
     await a.waitForFunction(()=>document.querySelectorAll("#daily tbody tr").length===51);
     assert.deepEqual(await snapshot(),before);
     await a.keyboard.press("Enter");

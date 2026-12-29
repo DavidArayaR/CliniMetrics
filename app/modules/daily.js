@@ -132,11 +132,6 @@ function movementDetail(r,chosen,initialField){
   box.append(node("h2",title+" #"+r.id),node("p",r.labels.filter(Boolean).join(" · ")),
     node("p",displayCode(r.origin)+" · "+r.date.split("-").reverse().join("/")+" · Versión "+r.version),node("p",r.description||"Sin descripción"));
   box.append(node("p","Creado por "+r.author+" · Último cambio de "+r.editor+" · "+timeCL(r.updated)));
-  if(r.origin==="snw")box.append(button("Ver envío y conciliación",async()=>{
-    const list=await get("centers/"+chosen.id+"/snw");
-    const item=list.find(row=>row.id===r.id);
-    if(item){box.close();snwDetail(item,chosen)}
-  }));
   if(r.reference)box.append(node("p","Referencia · "+r.reference));
   box.append(content,button("Cerrar",()=>box.close()));
   box.onclose=()=>box.remove();document.body.append(box);

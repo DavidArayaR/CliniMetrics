@@ -24,8 +24,6 @@ class Settings(BaseModel):
     db_password: SecretStr = SecretStr("")
     demo: bool = False
     reports_enabled: bool = False
-    snw_actor: int | None = None
-    snw_token: SecretStr = SecretStr('')
     admin_name: str = ""
     admin_email: str = ""
     smtp_host: str = "mail.somosprosalud.cl"
