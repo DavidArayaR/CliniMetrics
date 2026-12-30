@@ -27,12 +27,44 @@ def verify_startup(cfg):
         migrate(admin)
     before=startup()
     assert before.returncode!=0 and b"-Migrate" in before.stderr and b"Traceback" not in before.stderr
+    with connect(admin) as db,db.cursor() as cur:
+        cur.execute("""INSERT INTO users(name,email,password_hash,active) VALUES
+          ('Mixed','mixed@example.invalid','test',1),('Revoked','revoked@example.invalid','test',1),
+          ('Inactive','inactive@example.invalid','test',0),('Editor','editor@example.invalid','test',1)""")
+        cur.execute("""INSERT INTO memberships VALUES (1,1,1),(1,2,2),(1,3,3),(3,1,2),(4,1,2)""")
+        db.commit()
     migrate(admin)
+    with connect(admin) as db,db.cursor() as cur:
+        cur.execute("SELECT user_id,center_id,role_id FROM memberships ORDER BY user_id,center_id")
+        assert cur.fetchall()==((1,1,1),(1,2,2),(1,3,3),(1,4,3),(3,1,2),
+                                (4,1,2),(4,2,2),(4,3,2),(4,4,2))
     assert check_database(web)
     assert startup().returncode==0 and runtime(web).smtp_host=="test.invalid"
     env["CF_SMTP_HOST"]="ignored.invalid"
     assert startup().returncode==0 and runtime(web).smtp_host=="test.invalid"
     from app.main import create_app
+    from app.auth import password_hash
     from fastapi.testclient import TestClient
-    assert TestClient(create_app(runtime(web))).get("/api/ready").status_code==200
+    client=TestClient(create_app(runtime(web)))
+    assert client.get("/api/ready").status_code==200
+    with connect(admin) as db,db.cursor() as cur:
+        cur.execute("INSERT INTO users(name,email,password_hash) VALUES ('Admin','admin@example.invalid',%s)",
+                    (password_hash(password),))
+        owner=cur.lastrowid
+        cur.execute("INSERT INTO memberships SELECT %s,id,1 FROM centers",(owner,))
+        db.commit()
+    assert client.post("/api/login",json=dict(email="admin@example.invalid",password=password)).is_success
+    with patch("app.auth.send_link") as mail:
+        assert client.post("/api/invitations",json=dict(email="new@example.invalid",role="editor")).is_success
+        token=mail.call_args.args[-1]
+    created=client.post("/api/centers/1/catalog/centers",json=dict(
+        name="Nueva",code="NEW",color="#123456",sort_order=9,active=True))
+    assert created.is_success,created.text
+    center=created.json()["data"]["id"]
+    with connect(admin) as db,db.cursor() as cur:
+        cur.execute("SELECT user_id,role_id FROM memberships WHERE center_id=%s ORDER BY user_id",(center,))
+        assert cur.fetchall()==((1,3),(4,2),(owner,1))
+    assert client.post("/api/accept",json=dict(token=token,name="Test",password=password)).is_success
+    team=client.get(f"/api/centers/{center}/team").json()["data"]
+    assert any(u["email"]=="new@example.invalid" and u["role"]=="editor" for u in team["members"])
     print("OK: inicio sin CREATE, mantenimiento separado y configuración persistente")

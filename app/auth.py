@@ -72,7 +72,7 @@ class Login(Address):
 
 
 class Invite(Address):
-    centers: set[int] = Field(min_length=1, max_length=100)
+    model_config = {"extra":"forbid"}
     role: str = Field(pattern="^(admin|editor|viewer)$")
 
 
@@ -161,6 +161,19 @@ def ok(data=True):
     return {"data":data,"error":None}
 
 
+def admin_centers(cur, actor):
+    """Exigir administración global incluso al aceptar un enlace emitido anteriormente."""
+    cur.execute("""SELECT c.id,c.active,r.code FROM centers c
+                   LEFT JOIN memberships m ON m.center_id=c.id AND m.user_id=%s
+                   LEFT JOIN users u ON u.id=m.user_id AND u.active
+                   LEFT JOIN roles r ON r.id=m.role_id AND u.id IS NOT NULL
+                   ORDER BY c.id LOCK IN SHARE MODE""",(actor,))
+    rows=cur.fetchall()
+    if not any(active for _,active,_ in rows) or any(role!="admin" for _,_,role in rows):
+        raise Forbidden()
+    return [center for center,_,_ in rows]
+
+
 def routes(cfg):
     router = APIRouter(prefix="/api")
 
@@ -211,14 +224,14 @@ def routes(cfg):
         with connect(cfg) as db, db.cursor() as cur:
             actor,_=identity(cur,request)
             require(cur,actor,center,("admin",))
+            admin_centers(cur,actor)
             cur.execute("""SELECT u.id,u.name,u.email,r.code,u.active FROM memberships m
                            JOIN users u ON u.id=m.user_id JOIN roles r ON r.id=m.role_id
                            WHERE m.center_id=%s ORDER BY u.name,u.id""",(center,))
             members=[dict(id=i,name=n,email=e,role=r,active=bool(a)) for i,n,e,r,a in cur]
             cur.execute("""SELECT i.id,i.email,r.code,i.expires_at,i.expires_at<=UTC_TIMESTAMP()
-                           FROM invitation_centers x JOIN invitations i ON x.invitation_id=i.id
-                           JOIN roles r ON r.id=i.role_id WHERE x.center_id=%s
-                           AND i.used_at IS NULL AND i.revoked_at IS NULL ORDER BY i.id DESC""",(center,))
+                           FROM invitations i JOIN roles r ON r.id=i.role_id
+                           WHERE i.used_at IS NULL AND i.revoked_at IS NULL ORDER BY i.id DESC""")
             invitations=[dict(id=i,email=e,role=r,expires=t.isoformat()+"Z",expired=bool(expired))
                          for i,e,r,t,expired in cur]
             return ok(dict(members=members,invitations=invitations))
@@ -227,8 +240,7 @@ def routes(cfg):
     def invite(payload: Invite,request: Request):
         with connect(cfg) as db, db.cursor() as cur:
             actor,_ = identity(cur,request)
-            for center in sorted(payload.centers):
-                require(cur,actor,center,("admin",))
+            centers = admin_centers(cur,actor)
             cur.execute("SELECT id FROM users WHERE email=%s",(payload.email,))
             if cur.fetchone():
                 raise Conflict("ACCOUNT_EXISTS")
@@ -237,8 +249,8 @@ def routes(cfg):
                            SELECT %s,id,%s,%s,UTC_TIMESTAMP()+INTERVAL 48 HOUR FROM roles WHERE code=%s""",
                         (payload.email,actor,digest(token),payload.role))
             key = cur.lastrowid
-            cur.executemany("INSERT INTO invitation_centers VALUES (%s,%s)",[(key,c) for c in payload.centers])
-            for center in sorted(payload.centers):
+            cur.executemany("INSERT INTO invitation_centers VALUES (%s,%s)",[(key,c) for c in centers])
+            for center in centers:
                 record(cur,actor,center,"invitation",key,"invite",None,{"role":payload.role})
             send_link(cfg,payload.email,"invite",token)
             db.commit()
@@ -253,9 +265,7 @@ def routes(cfg):
             row = cur.fetchone()
             if not row or action not in ("cancel","resend"):
                 raise HTTPException(404)
-            cur.execute("SELECT center_id FROM invitation_centers WHERE invitation_id=%s",(key,))
-            for (center,) in cur.fetchall():
-                require(cur,actor,center,("admin",))
+            for center in admin_centers(cur,actor):
                 record(cur,actor,center,"invitation",key,action,{"pending":True},{"pending":action=="resend"})
             if action == "cancel":
                 cur.execute("UPDATE invitations SET revoked_at=UTC_TIMESTAMP() WHERE id=%s",(key,))
@@ -277,16 +287,12 @@ def routes(cfg):
             if not row:
                 raise HTTPException(400,"INVALID_LINK")
             key,email,role,admin = row
-            cur.execute("SELECT center_id FROM invitation_centers WHERE invitation_id=%s",(key,))
-            for (center,) in cur.fetchall():
-                require(cur,admin,center,("admin",))
+            centers = admin_centers(cur,admin)
             cur.execute("INSERT INTO users(name,email,password_hash) VALUES (%s,%s,%s)",
                         (payload.name.strip(),email,password_hash(payload.password)))
             user = cur.lastrowid
-            cur.execute("""INSERT INTO memberships SELECT %s,center_id,%s FROM invitation_centers
-                           WHERE invitation_id=%s""",(user,role,key))
-            cur.execute("SELECT center_id FROM invitation_centers WHERE invitation_id=%s ORDER BY center_id",(key,))
-            for (center,) in cur.fetchall():
+            cur.executemany("INSERT INTO memberships VALUES (%s,%s,%s)",[(user,c,role) for c in centers])
+            for center in centers:
                 record(cur,user,center,"membership",user,"accept",None,{"role_id":role,"invitation":key})
             cur.execute("UPDATE invitations SET used_at=UTC_TIMESTAMP() WHERE id=%s",(key,))
             db.commit()
@@ -324,23 +330,21 @@ def routes(cfg):
             db.commit()
         return ok()
 
-    @router.delete("/centers/{center}/members/{user}")
-    def remove(center:int,user:int,request:Request):
+    @router.delete("/members/{user}")
+    def remove(user:int,request:Request):
         with connect(cfg) as db, db.cursor() as cur:
             actor,_ = identity(cur,request)
-            require(cur,actor,center,("admin",))
+            admin_centers(cur,actor)
             if user == actor:
                 raise Forbidden()
-            cur.execute("SELECT role_id FROM memberships WHERE center_id=%s AND user_id=%s FOR UPDATE",(center,user))
-            prior = cur.fetchone()
+            cur.execute("SELECT center_id,role_id FROM memberships WHERE user_id=%s ORDER BY center_id FOR UPDATE",(user,))
+            prior = cur.fetchall()
             if not prior:
                 raise HTTPException(404)
-            record(cur,actor,center,"membership",user,"revoke",{"role_id":prior[0]},None)
-            cur.execute("DELETE FROM memberships WHERE center_id=%s AND user_id=%s",(center,user))
-            if not cur.rowcount:
-                raise HTTPException(404)
-            cur.execute("""DELETE l FROM cell_locks l JOIN sessions s ON s.id=l.session_id
-                           JOIN movements m ON m.id=l.movement_id WHERE s.user_id=%s AND m.center_id=%s""",(user,center))
+            for center,role in prior:
+                record(cur,actor,center,"membership",user,"revoke",{"role_id":role},None)
+            cur.execute("DELETE FROM memberships WHERE user_id=%s",(user,))
+            revoke(cur,user)
             db.commit()
         return ok()
 

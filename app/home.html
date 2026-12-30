@@ -16,7 +16,7 @@
 .metaSettings h3{margin:22px 0 10px}
 .metaSettings p{margin:8px 0}
 .metaControls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
-.metaControls label,.metaControls input{max-width:100%;min-width:0}
+.metaControls label,.metaControls input,.metaControls select{max-width:100%;min-width:0}
 .metaSettings article{padding:16px;border:1px solid var(--line);border-radius:10px;margin:12px 0}
 .metaSettings .metaAccount{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .metaSettings .metaAccount small{display:block;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -117,7 +117,7 @@ window.addEventListener("load",()=>{
 <label>Correo electrónico<input name="email" type="email" required maxlength="254"></label>
 <label>Rol<select name="role"><option value="viewer">Consulta</option><option value="editor">Editor</option><option value="admin">Administrador</option></select></label>
 </div>
-<fieldset><legend>Clínicas autorizadas</legend><div class="row" id="scope"></div></fieldset>
+<p>El rol se aplicará a todas las clínicas actuales y futuras.</p>
 <output id="inviteStatus" role="status"></output>
 <div class="row dialogActions"><button type="button" id="cancelInvite">Cancelar</button><button type="submit" class="primary">Enviar invitación</button></div>
 </form>
@@ -125,13 +125,13 @@ window.addEventListener("load",()=>{
 <section id="module" hidden></section>
 </div></main>
 <dialog id="standardDialog"><form method="dialog"><h2 id="title"></h2><p id="body"></p><div class="row"><button value="cancel">Cerrar</button><button id="confirm" value="ok">Confirmar</button></div></form></dialog>
-<script src="/modules/stitch.js?v=simple4"></script>
+<script src="/modules/stitch.js?v=allclinics1"></script>
 <script defer src="/modules/catalog.js?v=6"></script>
 <script defer src="/modules/sync.js?v=7"></script>
 
-<script defer src="/modules/gmail.js?v=payments1"></script>
+<script defer src="/modules/gmail.js?v=payments2"></script>
 <script defer src="/modules/meta.js?v=month1"></script>
-<script defer src="/modules/settings.js?v=payments1"></script>
+<script defer src="/modules/settings.js?v=payments2"></script>
 <script defer src="/modules/periods.js?v=7"></script>
 <script defer src="/modules/views.js?v=4"></script>
 <script defer src="/modules/history.js?v=5"></script>
@@ -268,7 +268,8 @@ async function render(){
   const links=Array.from(pages.querySelectorAll("a"));
   const link=links.find(a=>a.hash===location.hash)||links[0];
   for(const a of links){
-    a.hidden=views[a.textContent][2]===true&&chosen.role!=="admin";
+    const access=views[a.textContent][2];
+    a.hidden=access==="global"?!profile.global_admin:access===true&&chosen.role!=="admin";
     a.toggleAttribute("aria-current",a===link);
   }
   $("#openNav").disabled=false;
@@ -277,13 +278,23 @@ async function render(){
   $("header h1 a").textContent=view==="table_chart"?"Planilla de gastos":name;
   document.title=name+" · CliniMetrics";
   applyScope();
-  $("#scopeBar").hidden=view==="table_chart";
+  $("#scopeBar").hidden=view==="table_chart"||view==="receipt_long";
   month.hidden=!["summarize","category"].includes(view);
   $("#heading").dataset.short=$("#heading").textContent=heading;
   $("#message").textContent="";
   $("#status").hidden=view!=="table_chart";
   $("#sync").textContent=pending.size?"Cambios pendientes":"Todos los cambios guardados";
   if(link.hidden){$("#message").textContent="No tienes permiso en esta clínica.";return}
+  if(name==="Historial de pagos"){
+    const section=node("section",null,"metaSettings");
+    panel.hidden=false;
+    panel.append(section);
+    // Los eventos de gastos no deben reiniciar los filtros de recibos.
+    panel.refresh=events=>{
+      if(!profile.global_admin||events.some(e=>e.entity==="centers"))return render();
+    };
+    return gmailSettings(section);
+  }
   if(name==="Configuración")return settingsView(chosen);
   if(name==="Reportes")return statsView(chosen,current,true).catch(e=>{
     if(current===generation)$("#message").textContent=e.message;
@@ -297,12 +308,6 @@ async function render(){
       $("#invites").showModal();
     },true);
     teamView(chosen,current);
-    $("#scope").replaceChildren();
-    for(const c of profile.centers.filter(c=>c.role==="admin")){
-      const label=document.createElement("label"),box=document.createElement("input");
-      box.type="checkbox";box.name="centers";box.value=c.id;box.checked=c.id===chosen.id;
-      label.append(box,c.code);$("#scope").append(label);
-    }
     return;
   }
   return moduleView(name,chosen,current);
@@ -388,15 +393,13 @@ $("#cancelInvite").onclick=$("#closeInvite").onclick=()=>$("#invites").close();
 $("#invite").onsubmit=async event=>{
   event.preventDefault();
   const form=event.target,values=new FormData(form);
-  const centers=values.getAll("centers").map(Number);
-  if(!centers.length){$("#inviteStatus").textContent="Selecciona una clínica.";return}
   const button=form.querySelector("button[type=submit]");
   const email=values.get("email"),role=values.get("role");
   button.disabled=true;
   $("#inviteStatus").textContent="Enviando invitación…";$("#notice").textContent="";
   try{
     const response=await apiFetch("/api/invitations",{method:"POST",headers:{"Content-Type":"application/json","X-CF-User":String(profile.id)},
-      body:JSON.stringify({email,role,centers})});
+      body:JSON.stringify({email,role})});
     if(!response.ok)throw Error(({403:"Permisos insuficientes.",409:"La cuenta ya existe.",503:"Correo no disponible."})[response.status]||"No se pudo enviar la invitación.");
     $("#invites").close();state("Invitación enviada");
     if(!$("#invites").hidden)panel.refresh?.([]);

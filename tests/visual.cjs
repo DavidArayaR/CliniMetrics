@@ -80,17 +80,35 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
       await page.click("#themeToggle");
       await capture("sheet-"+width);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      for(const [name,target] of [["Reportes",".download"],["Historial de cambios","[name=entity]"],["Categorías",".cards article"],["Usuarios e invitaciones","#module table"],["Configuración","[name=smtp_host]"],["Planilla de gastos","#daily"]]){
+      for(const [name,target] of [["Reportes",".download"],["Historial de pagos","#module [name=received_waba]"],["Historial de cambios","[name=entity]"],["Categorías",".cards article"],["Usuarios e invitaciones","#module table"],["Configuración","[name=smtp_host]"],["Planilla de gastos","#daily"]]){
         if(width<=850)await page.click("#openNav");
-        assert.equal(await page.locator("#pages :is(a,button):visible").count(),7);
+        assert.equal(await page.locator("#pages :is(a,button):visible").count(),8);
         await page.locator("#pages").getByText(name,{exact:true}).click();
         await page.locator(target).first().waitFor({state:"attached"});
+        if(name==="Usuarios e invitaciones"){
+          await page.getByRole("button",{name:"Invitar usuario"}).click();
+          await page.locator("#invite").getByText("El rol se aplicará a todas las clínicas actuales y futuras.").waitFor();
+          assert.equal(await page.locator("#invite [name=centers]").count(),0);
+          await page.click("#cancelInvite");
+        }
+        if(name==="Historial de pagos"){
+          await page.locator("#module article").filter({hasText:"119.000"}).waitFor();
+          assert.equal(await page.locator("#module [name=received_waba] option[value='99999999999999999']").textContent(),"SNW · Salud Mental Para Todos");
+          await page.fill("#module [name=received_start]","2026-11-30");
+          await page.getByText("Sin recibos para estos filtros.").waitFor();
+          await page.fill("#module [name=received_end]","2026-12-01");
+          await page.locator("#module article").filter({hasText:"119.000"}).waitFor();
+          await page.getByRole("button",{name:"Ver todos"}).click();
+          assert.equal(await page.inputValue("#module [name=received_start]"),"");
+          assert.equal(await page.locator("#pages [aria-current]").innerText(),name);
+          assert.ok(await page.locator("#scopeBar").isHidden());
+        }
         if(name==="Configuración"){
           assert.equal(await page.locator("#module").getByText("Abrir integraciones",{exact:true}).count(),0);
           assert.equal(await page.locator("#module [name=public_url]").count(),1);
           assert.doesNotMatch(await page.locator("#module").innerText(),/Invitaciones y recuperación de contraseña|Usa la dirección donde los destinatarios/);
-          await page.locator("#module summary").filter({hasText:"Gmail"}).click();
-          await page.getByText("Buscar por fecha de recepción",{exact:true}).waitFor();
+          assert.equal(await page.locator("#module summary").filter({hasText:"Gmail"}).count(),0);
+          assert.equal(await page.locator("#module [name=received_waba],#module [name=gmail_client]").count(),0);
           if(width===1366){
             const settings=async()=> (await (await page.request.get(url+"/api/settings")).json()).data;
             const before=await settings();
@@ -125,17 +143,22 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
       await page.click("#metaPayments");
       await page.locator("#sources article").filter({hasText:"119.000"}).waitFor();
       await page.locator("#sources strong").filter({hasText:"Total facturado"}).filter({hasText:"19.000"}).waitFor();
+      const filtered=page.waitForResponse(r=>r.url().includes("/api/gmail?waba=99999999999999999"));
       await page.selectOption("[name=received_waba]","99999999999999999");
+      await filtered;
       await page.fill("[name=received_start]","2026-11-30");
-      await page.getByRole("button",{name:"Filtrar guardados"}).click();
-      await page.getByText("Sin recibos para las fechas seleccionadas.").waitFor();
+      assert.equal(await page.getByRole("button",{name:"Filtrar guardados"}).count(),0);
+      await page.getByText("Sin recibos para estos filtros.").waitFor();
       assert.ok(await page.locator("#sources").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await page.click("#metaCosts");
       await page.locator("[name=meta_month]").waitFor();
       await page.click("#closeSources");
       await page.locator("#daily").waitFor();
     }
+    await page.goto(url+"/api/gmail/callback?error=access_denied");
+    await page.getByRole("link",{name:"Volver al historial de pagos"}).click();
+    await page.locator("#module [name=received_waba]").waitFor();
     assert.deepEqual(errors,[]);
-    console.log("OK: planilla y seis secciones, tema, integraciones, escritorio y móvil");
+    console.log("OK: planilla, historial de pagos, tema, integraciones, escritorio y móvil");
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

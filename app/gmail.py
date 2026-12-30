@@ -84,8 +84,9 @@ def routes(cfg):
             cur.execute("""SELECT client_id IS NOT NULL,mailbox,last_sync,last_error,page_token IS NOT NULL
                            FROM gmail_settings WHERE id=1""")
             configured,mailbox,last,error,more = cur.fetchone()
-            cur.execute("SELECT waba,center_id,system_code FROM meta_accounts ORDER BY center_id,system_code")
-            accounts = [dict(waba=w,center=c,system=s) for w,c,s in cur]
+            cur.execute("""SELECT a.waba,a.center_id,a.system_code,c.name FROM meta_accounts a
+                           JOIN centers c ON c.id=a.center_id ORDER BY c.sort_order,a.system_code""")
+            accounts = [dict(waba=w,center=c,system=s,clinic_name=name) for w,c,s,name in cur]
             filters = (lower,lower,upper,waba,waba)
             cur.execute("""SELECT COUNT(*), COUNT(*)-COUNT(reviewed_at),
                            COALESCE(SUM(CASE WHEN issue IS NULL THEN subtotal END),0),

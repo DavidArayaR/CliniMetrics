@@ -1,9 +1,10 @@
 const views={
   "Planilla de gastos":["table_chart","Registro diario de gastos"],
   "Reportes":["summarize","Reportes"],
+  "Historial de pagos":["receipt_long","Historial de pagos","global"],
   "Historial de cambios":["history","Historial de cambios",true],
   "Categorías":["category","Categorías",true],
-  "Usuarios e invitaciones":["group","Usuarios e invitaciones",true],
+  "Usuarios e invitaciones":["group","Usuarios e invitaciones","global"],
   "Configuración":["settings","Configuración",true]
 };
 function action(label,icon,fn,primary=false){
@@ -43,8 +44,8 @@ function teamView(chosen,current){
         if(demoMode)actions.textContent="—";
         else if(user.id===profile.id)actions.textContent="Mi cuenta";
         else actions.append(button("Revocar acceso",async()=>{
-          if(!confirm("¿Revocar el acceso de "+user.name+" a "+chosen.code+"?"))return;
-          try{await write(base+"/members/"+user.id,undefined,"DELETE");await load()}catch{}
+          if(!confirm("¿Revocar el acceso de "+user.name+" a todas las clínicas y cerrar sus sesiones?"))return;
+          try{await write("members/"+user.id,undefined,"DELETE");await load()}catch{}
         }));
       }
       const pending=makeTable("Invitaciones pendientes",["Correo","Rol","Vencimiento","Estado","Acciones"]);

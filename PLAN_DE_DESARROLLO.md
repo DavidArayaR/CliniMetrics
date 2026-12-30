@@ -1,6 +1,18 @@
 # CliniMetrics — Plan de desarrollo
 
+## 30 de diciembre de 2026 — Acceso a todas las clínicas
+
+- [x] Invitación por correo y rol, sin selector de clínicas. Administración global de invitaciones y revocación de acceso en todas las clínicas con cierre de sesiones.
+- [x] Migración 014 para completar las asignaciones de cuentas activas. Conserva los roles actuales y asigna el menor privilegio a las clínicas faltantes y futuras. Las cuentas revocadas permanecen sin acceso.
+- [x] Verificados roles mixtos, usuarios inactivos, nuevas clínicas, invitaciones pendientes, revocación en vivo y formulario en navegador con MariaDB temporal. La base real aún requiere la migración.
+
 ## 30 de diciembre de 2026 — Carga mensual de Meta
+
+- [x] Se retiró el apartado de recibos de Gmail de Configuración. El retorno de Google dirige al Historial de pagos. Verificados Configuración, Integraciones, el historial y el regreso tras cancelar la autorización en navegador con MariaDB temporal.
+
+- [x] Filtrado automático del historial por cuenta y fecha sin consultar Gmail. El selector muestra el sistema y el nombre completo de la clínica. Verificados cambios de fecha, selección de cuenta y limpieza de filtros en escritorio y móvil con recibos simulados.
+
+- [x] Historial de pagos como vista propia del menú lateral para administradores globales. Verificada la navegación en escritorio y móvil con recibos simulados y la ocultación del enlace para editores.
 
 - [x] Historial de pagos de WhatsApp en Integraciones con recibos de Gmail, totales de neto, IVA y monto facturado, filtros por WABA y recepción en Chile. Probados filtros, paginación de totales, recibos sin duplicar y acceso en escritorio y móvil con Gmail simulado. El historial no altera los gastos.
 

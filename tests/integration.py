@@ -70,7 +70,7 @@ def check_access(cfg,expense):
         assert msg["From"]==cfg.smtp_from and "/access#invite=test-code" in msg.get_content()
     with patch("app.auth.send_link") as mail:
         def invite(email):
-            response=admin.post("/api/invitations",json=dict(email=email,role="viewer",centers=[1]))
+            response=admin.post("/api/invitations",json=dict(email=email,role="viewer"))
             assert response.status_code==200,response.text
             return response.json()["data"]["id"],mail.call_args.args[-1]
 
@@ -89,7 +89,8 @@ def check_access(cfg,expense):
         team_url="/api/centers/1/team"
         team=admin.get(team_url).json()["data"]
         assert team["invitations"][0]["id"]==key and token not in str(team)
-        assert not admin.get("/api/centers/2/team").json()["data"]["invitations"]
+        assert admin.get("/api/centers/2/team").json()["data"]["invitations"][0]["id"]==key
+        assert admin.post("/api/invitations",json=dict(email="legacy@example.invalid",role="viewer",centers=[1])).status_code==422
         assert admin.post(f"/api/invitations/{key}/resend").status_code==200
         assert accept(token).status_code==400
         token=mail.call_args.args[-1]
@@ -100,12 +101,13 @@ def check_access(cfg,expense):
         team=admin.get(team_url).json()["data"]
         assert len(team["members"])==2 and all(i["id"]!=key for i in team["invitations"])
         profile=guest.get("/api/me").json()["data"]
-        assert profile["centers"]==[dict(id=1,code="SMPT",role="viewer")]
+        assert profile["centers"]==[dict(id=i,code=c,role="viewer") for i,c in enumerate(["SMPT","MVyS","CMS","Prosalud"],1)]
+        assert guest.post("/api/invitations",json=dict(email="other@example.invalid",role="admin")).status_code==403
         assert guest.get("/api/centers/1/movements").status_code==200
-        assert guest.get("/api/centers/2/movements?export=true").status_code==403
+        assert guest.get("/api/centers/2/movements?export=true").status_code==200
         assert guest.post("/api/movements",json=expense.model_dump(mode="json")).status_code==403
         assert guest.post("/api/centers/1/catalog/categories",json=dict(name="X",code="X",color="#112233",sort_order=1,active=True)).status_code==403
-        assert guest.get("/api/centers/2/catalog").status_code==403
+        assert guest.get("/api/centers/2/catalog").status_code==200
         assert guest.post("/api/forgot",json=dict(email=credentials["email"])).status_code==200
         reset=dict(token=mail.call_args.args[-1],password="Reemplazo_test_123")
         assert guest.post("/api/reset",json=reset).status_code==200
@@ -122,13 +124,16 @@ def check_access(cfg,expense):
         with guest.websocket_connect("/api/centers/1/events",headers={"origin":cfg.public_url}) as ws:
             packet = ws.receive_json()
             assert len(packet["events"])==2 and packet["presence"]==[{"id":user,"name":"Invitado"}]
-            assert admin.delete(f"/api/centers/1/members/{user}").status_code==200
+            assert admin.delete(f"/api/members/{user}").status_code==200
             try:
                 ws.receive_json()
                 raise AssertionError("Suscripción activa tras retirar acceso")
             except WebSocketDisconnect as e:
                 assert e.code==1008
-        assert guest.get("/api/centers/1/movements").status_code==403
+        assert guest.get("/api/centers/1/movements").status_code==401
+        assert guest.post("/api/login",json=credentials).is_success
+        assert guest.get("/api/me").json()["data"]["centers"]==[]
+        assert guest.get("/api/centers/2/movements").status_code==403
         with connect(cfg) as db,db.cursor() as cur:
             cur.execute("SELECT COUNT(*) FROM cell_locks")
             assert cur.fetchone()[0]==0

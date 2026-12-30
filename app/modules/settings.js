@@ -86,12 +86,6 @@ async function systemSettings(section){
   form.append(node("h3","Enlaces de correo"),links,node("h3","Correo SMTP"),smtp,node("p","Al cambiar servidor, puerto o usuario, vuelve a ingresar la contraseña o elimínala."),
     submit,status);
   section.append(form);
-  const receipts=node("details"),gmail=node("div");
-  receipts.append(node("summary","Recibos de WhatsApp · Gmail"),gmail);
-  receipts.ontoggle=()=>{
-    if(receipts.open&&!gmail.childNodes.length)gmailSettings(gmail);
-  };
-  section.append(receipts);
   form.onsubmit=async e=>{
     e.preventDefault();
     submit.disabled=true;

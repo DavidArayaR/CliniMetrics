@@ -127,7 +127,14 @@ def routes(cfg):
                 cur.execute(f"INSERT INTO {kind} ({columns}) VALUES ({marks})",tuple(values.values()))
                 key = cur.lastrowid
                 if kind=="centers":
-                    cur.execute("INSERT INTO memberships SELECT %s,%s,id FROM roles WHERE code='admin'",(actor,key))
+                    # Igual que en 014: conservar los roles existentes y no rehabilitar cuentas revocadas.
+                    cur.execute("""INSERT INTO memberships (user_id,center_id,role_id)
+                        SELECT access_roles.user_id,%s,r.id FROM (
+                            SELECT m.user_id,MIN(CASE existing.code WHEN 'admin' THEN 3 WHEN 'editor' THEN 2 ELSE 1 END) AS level_id
+                            FROM memberships m JOIN roles existing ON existing.id=m.role_id
+                            JOIN users u ON u.id=m.user_id AND u.active GROUP BY m.user_id
+                        ) access_roles JOIN roles r ON r.code=CASE access_roles.level_id
+                            WHEN 3 THEN 'admin' WHEN 2 THEN 'editor' ELSE 'viewer' END""",(key,))
             if kind=="centers":
                 targets = [key]
             else:
