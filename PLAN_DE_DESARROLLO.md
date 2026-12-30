@@ -1,5 +1,13 @@
 # CliniMetrics — Plan de desarrollo
 
+## 30 de diciembre de 2026 - Preparación para Ubuntu
+
+- La rama `feat/despliegue-ubuntu` admite la raíz local y el prefijo público `/clinimetrics/`. SNW y CliniMetrics mantienen usuarios, sesiones, permisos y bases independientes.
+- Se adaptaron la planilla, los recursos, las descargas, los enlaces de acceso, las cookies, los WebSockets y la autorización de Gmail. La negrita de los importes se aplica al total consolidado.
+- Se añadieron cifrado Fernet para Linux, plantillas de systemd y OpenResty y una [guía de instalación y reversión](deploy/INSTALACION_UBUNTU.md).
+- Se verificaron ambos modos en Windows con MariaDB aislada y Apache temporal, navegación en escritorio y móvil, restauración, Gmail y Meta simulados.
+- Quedan pendientes el ensayo en Ubuntu con el motor de destino, systemd y OpenResty, la configuración de credenciales y la publicación en el servidor.
+
 ## 30 de diciembre de 2026 — Filtros y densidad de la planilla
 
 - [x] Vista semanal de lunes a domingo y rango inclusivo Desde/Hasta. Selector de fecha integrado en la barra de filtros. Filas y totales más compactos. La tabla anterior sigue visible mientras se solicitan los datos.

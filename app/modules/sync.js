@@ -2,7 +2,7 @@
 const localStore=(()=>{
   let db;
   const open=()=>db??=new Promise((resolve,reject)=>{
-    const req=indexedDB.open("clinicas-finanzas",1);
+    const req=indexedDB.open(cfURLs.storage("clinicas-finanzas"),1);
     req.onupgradeneeded=()=>req.result.createObjectStore("local");
     req.onsuccess=()=>resolve(req.result);
     req.onerror=()=>reject(req.error);
@@ -49,7 +49,7 @@ async function recover(id){
 async function requestJSON(path,method,payload){
   const response=await apiFetch("/api/"+path,{method,headers:{"Content-Type":"application/json","X-CF-User":String(profile.id)},body:JSON.stringify(payload)});
   const json=await response.json();
-  if(response.status===401)location.replace("/access");
+  if(response.status===401)location.replace(cfURLs.path("/access"));
   if(!response.ok)throw Object.assign(Error(json.error.code),json.error,{status:response.status});
   return json.data;
 }
