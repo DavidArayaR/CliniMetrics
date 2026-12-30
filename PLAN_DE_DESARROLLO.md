@@ -1,5 +1,12 @@
 # CliniMetrics — Plan de desarrollo
 
+## 30 de diciembre de 2026 — Carga mensual de Meta
+
+- [x] Historial de pagos de WhatsApp en Integraciones con recibos de Gmail, totales de neto, IVA y monto facturado, filtros por WABA y recepción en Chile. Probados filtros, paginación de totales, recibos sin duplicar y acceso en escritorio y móvil con Gmail simulado. El historial no altera los gastos.
+
+- [x] Selector de mes en Integraciones para rellenar Por pagar por día y cuenta. El mes actual termina hoy según la hora de Chile. Se mantiene el intervalo manual y el ciclo horario.
+- [x] Pasaron 23 pruebas unitarias. Con Meta simulado y MariaDB temporal se verificaron 155 gastos en 31 días, repetición sin duplicados y una cuenta sin permiso. En navegador se comprobaron febrero normal y bisiesto, el mes actual y las vistas móvil y de escritorio. No se consultaron cuentas reales.
+
 ## 29 de diciembre de 2026 · Rama feat/planilla-simple
 
 - [x] Reportes en pesos chilenos. Excel conserva los valores numéricos con formato de moneda según la configuración regional. PDF y CSV muestran el símbolo de peso y puntos de miles. Se verificaron 23 pruebas unitarias, incluidos importes negativos, ceros, celdas sin monto e identificadores.

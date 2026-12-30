@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import re
 import secrets
 from contextlib import contextmanager
 from datetime import date, datetime, time, timedelta, timezone
@@ -72,8 +73,11 @@ def routes(cfg):
             return ok(dict(pending=cur.fetchone()[0]))
 
     @router.get("")
-    def status(request: Request, offset: int=0, start: date|None=None, end: date|None=None):
+    def status(request: Request, offset: int=0, start: date|None=None, end: date|None=None,
+               waba: str|None=None):
         with admin(request) as (cur,_):
+            if waba is not None and not re.fullmatch(r"[0-9]{5,32}",waba):
+                raise HTTPException(422)
             bounds = received_bounds(start,end)
             lower,upper = (tuple(datetime.fromtimestamp(t,timezone.utc).replace(tzinfo=None)
                                  for t in bounds) if bounds else (None,None))
@@ -82,9 +86,15 @@ def routes(cfg):
             configured,mailbox,last,error,more = cur.fetchone()
             cur.execute("SELECT waba,center_id,system_code FROM meta_accounts ORDER BY center_id,system_code")
             accounts = [dict(waba=w,center=c,system=s) for w,c,s in cur]
-            cur.execute("""SELECT COUNT(*) FROM meta_receipts WHERE reviewed_at IS NULL
-                           AND (%s IS NULL OR (received>=%s AND received<%s))""",(lower,lower,upper))
-            pending = cur.fetchone()[0]
+            filters = (lower,lower,upper,waba,waba)
+            cur.execute("""SELECT COUNT(*), COUNT(*)-COUNT(reviewed_at),
+                           COALESCE(SUM(CASE WHEN issue IS NULL THEN subtotal END),0),
+                           COALESCE(SUM(CASE WHEN issue IS NULL THEN vat END),0),
+                           COALESCE(SUM(CASE WHEN issue IS NULL THEN total END),0),
+                           COUNT(issue) FROM meta_receipts
+                           WHERE (%s IS NULL OR (received>=%s AND received<%s))
+                           AND (%s IS NULL OR waba=%s)""",filters)
+            count,pending,subtotal,vat,total,invalid = cur.fetchone()
             cur.execute("""SELECT r.id,r.waba,r.received,r.start_day,r.end_day,r.subtotal,r.vat,r.total,
                 r.issue,r.reviewed_at,a.system_code,c.code,
                 (SELECT SUM(m.cut_amount+m.payable) FROM movements m
@@ -96,13 +106,15 @@ def routes(cfg):
                 FROM meta_receipts r LEFT JOIN meta_accounts a ON a.waba=r.waba
                 LEFT JOIN centers c ON c.id=a.center_id
                 WHERE (%s IS NULL OR (r.received>=%s AND r.received<%s))
-                ORDER BY r.received DESC,r.id DESC LIMIT 51 OFFSET %s""",(lower,lower,upper,max(0,offset)))
+                AND (%s IS NULL OR r.waba=%s)
+                ORDER BY r.received DESC,r.id DESC LIMIT 51 OFFSET %s""",(*filters,max(0,offset)))
             receipts = [dict(id=i,waba=w,received=d.isoformat()+"Z",start=b,end=e,subtotal=sub,vat=v,
                              total=t,issue=err,reviewed=bool(done),system=s,clinic=c,
                              registered=str(int(reg)) if reg is not None else None)
                         for i,w,d,b,e,sub,v,t,err,done,s,c,reg in cur]
             return ok(dict(configured=bool(configured),mailbox=mailbox,error=error,
                            last=last.isoformat()+"Z" if last else None,more=bool(more),
+                           totals=dict(count=count,subtotal=str(subtotal),vat=str(vat),total=str(total),invalid=invalid),
                            accounts=accounts,receipts=receipts[:50],next=len(receipts)>50,pending=pending))
 
     @router.post("/accounts")

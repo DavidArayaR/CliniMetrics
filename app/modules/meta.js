@@ -52,6 +52,22 @@ async function metaSettings(root){
   const test=node("button","Probar conexiones");
   const sync=node("button","Actualizar planilla","primary");
   query.append(test,sync);
+  const monthly=node("form",null,"metaControls");
+  const current=date.slice(0,7),selected=$("#month").value;
+  const period=control(monthly,"Mes de consumo","meta_month","month",selected&&selected<=current?selected:current);
+  period.required=true;period.min="1971-01";period.max=current;
+  const fill=node("button","Rellenar mes","primary"),range=node("small");
+  monthly.append(fill,range);
+  function monthRange(){
+    const [year,number]=period.value.split("-").map(Number);
+    if(!period.validity.valid||!year||!number){range.textContent="";return}
+    const last=period.value===current?today.day:new Date(Date.UTC(year,number,0)).getUTCDate();
+    range.textContent="Del 1 al "+Number(last)+" · Todas las cuentas vinculadas";
+    return {start:period.value+"-01",end:period.value+"-"+last};
+  }
+  period.oninput=monthRange;
+  monthRange();
+  resultLabel.setAttribute("role","status");
   const add=node("form",null,"metaControls"),mappingStatus=node("p");
   mappingStatus.setAttribute("role","status");
   const waba=control(add,"WABA ID","waba");
@@ -64,8 +80,8 @@ async function metaSettings(root){
   add.append(node("button","Vincular cuenta"));
   root.append(node("p","La actualización horaria revisa hoy y ayer en Chile. Registra el costo diario de cada cuenta en Por pagar, solo en CLP y sin agregar IVA. Probar conexiones solo consulta. Actualizar planilla aplica el intervalo seleccionado."),
     form,node("h3","Cuentas del portafolio"),node("p","Se consulta la cuenta completa en su moneda original."),
-    query,resultLabel,list,add,mappingStatus);
-  function render(result){
+    monthly,query,resultLabel,list,add,mappingStatus);
+  function render(result,fullMonth=false){
     list.replaceChildren();
     resultLabel.textContent=result?"Consumo informado por Meta · "+result.start+" a "+result.end:
       data.accounts.length+" cuentas activas · Sin consultar";
@@ -85,7 +101,12 @@ async function metaSettings(root){
           const modified=entries.filter(([,state])=>["CREATED","UPDATED"].includes(state)).length;
           const pending=entries.filter(([,state])=>!["CREATED","UPDATED","UNCHANGED","ZERO"].includes(state)).length;
           details.append(node("summary",modified+" cambios · "+pending+" por revisar"));
-          for(const [day,state] of entries)details.append(node("small",day+" · "+outcomes[state]));
+          if(fullMonth){
+            for(let i=1;i<=Number(result.end.slice(-2));i++){
+              const day=result.start.slice(0,8)+String(i).padStart(2,"0");
+              details.append(node("small",day+" · "+(outcomes[row.changes[day]]||"Sin datos de Meta")));
+            }
+          }else for(const [day,state] of entries)details.append(node("small",day+" · "+outcomes[state]));
           output.append(details);
         }
       }else output.textContent="Sin probar";
@@ -126,20 +147,37 @@ async function metaSettings(root){
       update();status.textContent="Configuración de Meta guardada.";
     });
   };
-  query.onsubmit=e=>{
-    e.preventDefault();
+  function runQuery(write,dates,fullMonth=false){
     if(!data.has_token||token.value||version.value!==data.api_version||clear.checked){
-      status.textContent="Guarda el token y la versión antes de probar las conexiones.";return;
+      status.textContent="Guarda el token y la versión antes de consultar Meta.";return;
     }
-    const write=e.submitter===sync;
+    if(fullMonth&&!confirm("¿Actualizar Por pagar del "+dates.start+" al "+dates.end+" para todas las cuentas vinculadas? Se conservarán los pagos y los gastos manuales."))return;
     perform(status,async()=>{
-      const result=await requestJSON(write?"meta/sync":"meta/test","POST",{start:start.value,end:end.value});
-      render(result);
+      const result=await requestJSON(write?"meta/sync":"meta/test","POST",dates);
+      render(result,fullMonth);
+      if(fullMonth){
+        const days=new Set(),issues=result.rows.filter(r=>r.error||r.issue).length;
+        for(const row of result.rows)for(const [day,state] of Object.entries(row.changes||{})){
+          if(["CREATED","UPDATED","UNCHANGED"].includes(state))days.add(day);
+        }
+        resultLabel.textContent+=" · "+days.size+" de "+Number(dates.end.slice(-2))+" días con gastos en al menos una cuenta";
+        if(issues)resultLabel.textContent+=" · Cuentas con problemas: "+issues;
+        if(result.rows.some(r=>!r.error&&r.cost===null))resultLabel.textContent+=" · Hay cuentas sin datos";
+      }
       if(write)await panel.refreshSheet?.();
       const changes=result.rows.flatMap(r=>Object.values(r.changes||{}));
       status.textContent=write?"Gastos nuevos "+changes.filter(k=>k==="CREATED").length+" · Actualizados "+changes.filter(k=>k==="UPDATED").length+". Revisa el detalle por cuenta.":
         result.rows.filter(r=>!r.error).length+" de "+result.rows.length+" conexiones correctas.";
     });
+  }
+  query.onsubmit=e=>{
+    e.preventDefault();
+    runQuery(e.submitter===sync,{start:start.value,end:end.value});
+  };
+  monthly.onsubmit=e=>{
+    e.preventDefault();
+    const dates=monthRange();
+    if(dates)runQuery(true,dates,true);
   };
   function changeAccount(path,method,payload){
     perform(mappingStatus,async()=>{

@@ -49,6 +49,17 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
     await page.locator("#daily").waitFor();
     assert.equal(await page.locator("header [aria-label=Integraciones],#sheetNav").count(),0);
     assert.equal(await page.locator("#actions button").count(),1);
+    const account={clinic:"SMPT",system:"CRM",waba:"123456789"};
+    const requests=[];
+    await page.route("**/api/meta",route=>route.fulfill({json:{data:{
+      has_token:true,api_version:"v27.0",accounts:[account],enabled:false
+    }}}));
+    await page.route("**/api/meta/sync",route=>{
+      const dates=route.request().postDataJSON();
+      requests.push(dates);
+      return route.fulfill({json:{data:{...dates,rows:[{...account,cost:"55",currency:"CLP",volume:1,
+        changes:{[dates.start]:"CREATED"}}]}}});
+    });
     for(const width of [1366,390,340]){
       await page.setViewportSize({width,height:850});
       if(width>850){
@@ -98,11 +109,29 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
       await page.locator("#pages button[aria-label=Integraciones]").click();
       await page.locator("[name=meta_token]").waitFor();
       assert.equal(await page.inputValue("[name=meta_token]"),"");
+      const period=page.locator("[name=meta_month]");
+      const today=await page.evaluate(()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Santiago"}).format(new Date()));
+      const end=width===1366?"2024-02-29":width===390?"2023-02-28":today;
+      await period.fill(end.slice(0,7));
+      page.once("dialog",dialog=>dialog.accept());
+      await page.getByRole("button",{name:"Rellenar mes"}).click();
+      await page.getByText("1 de "+Number(end.slice(-2))+" días con gastos",{exact:false}).waitFor();
+      assert.deepEqual(requests.splice(0),[{start:end.slice(0,8)+"01",end}]);
       await capture("sources-"+width);
       assert.ok(await page.locator("#sources").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       assert.equal(await page.locator("[name=snw_token],[name=snw_actor]").count(),0);
       assert.equal(await page.locator("[name=system] option").count(),2);
       assert.equal(await page.locator("[name=smtp_host]").count(),0);
+      await page.click("#metaPayments");
+      await page.locator("#sources article").filter({hasText:"119.000"}).waitFor();
+      await page.locator("#sources strong").filter({hasText:"Total facturado"}).filter({hasText:"19.000"}).waitFor();
+      await page.selectOption("[name=received_waba]","99999999999999999");
+      await page.fill("[name=received_start]","2026-11-30");
+      await page.getByRole("button",{name:"Filtrar guardados"}).click();
+      await page.getByText("Sin recibos para las fechas seleccionadas.").waitFor();
+      assert.ok(await page.locator("#sources").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await page.click("#metaCosts");
+      await page.locator("[name=meta_month]").waitFor();
       await page.click("#closeSources");
       await page.locator("#daily").waitFor();
     }

@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 import unittest
 from unittest.mock import patch
 
@@ -62,6 +62,8 @@ def verify_meta(cfg,admin,other):
         start=int(request.url.params["start"])
         if request.url.params["granularity"]=="HALF_HOUR":
             points=[dict(start=start,cost=cost,volume=5),dict(start=start+1800,cost=1,volume=2)]
+            if int(request.url.params["end"])-start==31*86400:
+                points=[dict(start=start+i*86400,cost=i+1,volume=3) for i in range(31)]
         else:
             points=[dict(start=start,cost=99.5,volume=10)]
         return httpx.Response(200,json={"data":[{"data_points":points}]})
@@ -119,6 +121,17 @@ def verify_meta(cfg,admin,other):
         assert any(r.get("changes",{}).get(interval["start"])=="OVERLAP" for r in sync_day())
         assert admin.put("/api/centers/1/periods/2023-03-01",json=dict(state="closed",previous="open")).is_success
         assert sum(r.get("changes",{}).get(interval["start"])=="CLOSED" for r in sync_day())==2
+        interval=dict(start="2022-01-01",end="2022-01-31")
+        for outcome in ("CREATED","UNCHANGED"):
+            rows=sync_day()
+            assert sum(r.get("error")=="PERMISSION" for r in rows)==1
+            expected={(datetime(2022,1,1)+timedelta(days=i)).date().isoformat():outcome for i in range(31)}
+            assert sum(r.get("changes")==expected for r in rows)==5
+        with connect(cfg) as db,db.cursor() as cur:
+            cur.execute("""SELECT effective_date,SUM(payable),COUNT(*) FROM movements
+                           WHERE origin='meta' AND period_start='2022-01-01'
+                           GROUP BY effective_date ORDER BY effective_date""")
+            assert [(day.day,int(amount),count) for day,amount,count in cur]==[(i,i*5,5) for i in range(1,32)]
         secret=secrets.token_urlsafe(40)
         rotated=admin.put("/api/meta",json=dict(values,token=secret,version=3))
         assert rotated.is_success and secret not in rotated.text

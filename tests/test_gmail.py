@@ -103,6 +103,12 @@ def verify_gmail(cfg,admin,other):
         info=result.json()["data"]
         receipt=info["receipts"][0]
         assert info["pending"]==1 and receipt["clinic"]=="SMPT" and receipt["total"]==119000
+        assert info["totals"]==dict(count=1,subtotal="100000",vat="19000",total="119000",invalid=0)
+        assert admin.get(base+"?waba="+WABA+"&start=2026-12-01").json()["data"]["totals"]==info["totals"]
+        empty=admin.get(base+"?waba=111111").json()["data"]
+        assert not empty["receipts"] and empty["pending"]==0 and empty["totals"]["total"]=="0"
+        assert admin.get(base+"?waba=invalid").status_code==422
+        assert admin.get(base+"?offset=50").json()["data"]["totals"]==info["totals"]
         assert admin.post(base+"/review/"+str(receipt["id"])).is_success
         assert admin.get(base+"/alerts").json()["data"]["pending"]==0
         assert admin.delete(base).is_success

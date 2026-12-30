@@ -23,11 +23,24 @@ function loadPreferences(){
 
 function openSources(){
   if(!profile?.global_admin)return;
-  const box=$("#sources"),section=node("section",null,"metaSettings");
-  box.querySelector("section").replaceWith(section);
-  box.onclose=()=>section.replaceChildren();
+  const box=$("#sources"),costs=$("#metaCosts"),payments=$("#metaPayments");
+  function show(history){
+    const section=node("section",null,"metaSettings");
+    box.querySelector("section").replaceWith(section);
+    for(const el of [costs,payments]){
+      const active=el===(history?payments:costs);
+      el.classList.toggle("primary",active);
+      el.setAttribute("aria-pressed",String(active));
+    }
+    if(history)gmailSettings(section);
+    else metaSettings(section);
+    box.scrollTop=0;
+  }
+  costs.onclick=()=>show(false);
+  payments.onclick=()=>show(true);
+  box.onclose=()=>box.querySelector("section").replaceWith(node("section"));
   box.showModal();
-  metaSettings(section);
+  show(false);
 }
 
 async function systemSettings(section){
