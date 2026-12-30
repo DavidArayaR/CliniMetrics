@@ -1,25 +1,29 @@
 #sheetNav,.mobileMode{display:none}
-body[data-view=table_chart] .titleRow{margin-bottom:16px}
+body[data-view=table_chart] .titleRow{margin-bottom:10px}
+body[data-view=table_chart] #summary{gap:10px;margin-bottom:10px}
 body[data-view=table_chart] .titleRow>div:first-child,.daySwitch,.dateNav,.sheetBar,.clinicPills,.modePills,.sheetHead,.sheetTools,.panelHeading,.clinicLine>div:first-child{
  display:flex;align-items:center;gap:12px;flex-wrap:wrap
 }
 .sheetBar, .sheetHead,.panelHeading,.clinicLine>div:first-child{justify-content:space-between}
-body[data-view=table_chart] .dateNav{gap:12px}
+body[data-view=table_chart] .dateNav{gap:6px}
+.sheetRange label{display:flex;align-items:center;gap:6px;min-width:0}
+.sheetRange input{width:auto;min-width:0;min-height:32px}
+.weekDates{color:var(--muted);font-variant-numeric:tabular-nums}
 .daySwitch,.sheetTools{gap:0;background:white;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:nowrap}
 .daySwitch button,.sheetTools button{border:0;border-radius:0;min-height:30px;width:32px;color:var(--muted);padding:0}
 .daySwitch input{height:30px;min-height:30px;border:solid var(--line);border-width:0 1px;border-radius:0;padding:0 10px;text-align:center;font:500 14px var(--mono);width:116px;position:relative}
 .daySwitch input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .dateNav>button{min-height:32px;padding:6px 12px}
-.sheetBar{background:white;border:1px solid var(--line);padding:12px;border-radius:8px;margin-bottom:16px;gap:8px}
+.sheetBar{background:white;border:1px solid var(--line);padding:8px 10px;border-radius:8px;margin-bottom:10px;gap:8px;justify-content:flex-start}
 .sheetBar select{min-height:32px;padding:5px 9px;max-width:220px}
 .clinicPills,.modePills{gap:4px;padding:2px;border:1px solid var(--line);border-radius:6px;background:#f1f5f9}
 .modePills{margin-left:auto;gap:0}
 .clinicPills button,.modePills button{background:transparent;color:var(--muted);font-size:12px;font-weight:500;border:0;min-height:24px;line-height:16px;padding:4px 8px;border-radius:4px}
-.modePills button{padding-inline:12px}
+.modePills button{padding-inline:8px}
 .clinicPills button:hover,.modePills button:hover{color:var(--ink);background:#e2e8f0}
 .clinicPills button[aria-pressed=true]{background:#00467d;color:white}
 .modePills button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 3px #0f293321}
-body[data-view=table_chart] #summary article{padding:12px 16px;position:relative}
+body[data-view=table_chart] #summary article{padding:7px 12px;position:relative}
 body[data-view=table_chart] #summary strong{font-size:24px;margin:0;line-height:30px}
 body[data-view=table_chart] #summary span:before{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#00467d;z-index:1}
 body[data-view=table_chart] #summary span:after{content:"";width:36px;height:36px;border-radius:6px;position:absolute;right:16px;top:50%;transform:translateY(-50%);background:#eaf1ff}
@@ -32,7 +36,7 @@ body[data-view=table_chart] #summary article:last-child span:before{color:white}
 body[data-view=table_chart] #summary article:last-child{border-color:#00467d66}
 body[data-view=table_chart] #summary article{padding-right:57px}
 #module .sheetBox{padding:0;overflow:hidden}
-.sheetHead{padding:8px 16px;background:#f1f5f9;border-bottom:1px solid var(--line);min-height:46px}
+.sheetHead{padding:5px 10px;background:#f1f5f9;border-bottom:1px solid var(--line);min-height:38px}
 .sheetHead h3,.panelHeading h3{font-size:16px;margin:0;line-height:22px}
 .sheetHead #status{flex:1;margin:0;gap:10px}
 .sheetHead #presence{gap:0;flex-wrap:nowrap;padding-left:16px;border-left:1px solid #d6dfe9;white-space:nowrap}
@@ -46,7 +50,7 @@ body[data-view=table_chart] #summary article{padding-right:57px}
 .sheetTools button+button{border-left:1px solid var(--line)}
 .sheetTools button:disabled{opacity:.45}
 #daily th{padding:8px 12px;text-transform:uppercase;letter-spacing:.04em;line-height:16px;font-size:12px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
-#daily td{padding:8px 12px;font-size:14px;line-height:20px}
+#daily td{padding:4px 10px;font-size:14px;line-height:19px;font-variant-numeric:tabular-nums}
 #daily th:nth-child(n+3),#daily td:nth-child(n+3){text-align:right}
 #daily td:nth-child(6){font-size:12px;color:var(--muted)}
 #daily td:last-child{width:172px}
@@ -56,7 +60,7 @@ body[data-view=table_chart] #summary article{padding-right:57px}
 #daily td:last-child button[data-icon=block]:not(:disabled):hover{color:#bf0715;background:#fee2e2}
 #daily td button:disabled{opacity:.32}
 #daily .voided td:not(:last-child){opacity:.55;text-decoration:line-through}
-#daily td:nth-child(2) small{display:block}
+#daily td:nth-child(2) small{display:inline-block;margin-left:8px;color:var(--muted);white-space:nowrap}
 #daily td:nth-child(5){font-weight:600}
 #daily tfoot td{background:#f1f5f9;font-weight:600;border-top:1px solid #cbd5e1;border-bottom:0;font-family:var(--mono)}
 #daily tfoot td:first-child{font:600 16px var(--heading)}
@@ -65,7 +69,12 @@ body[data-view=table_chart] #summary article{padding-right:57px}
 #daily tbody td[data-owner]:not([data-owner=""]){box-shadow:inset 0 0 0 2px #0f766e;background:#ecfdf5}
 #daily tbody td[data-field]:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
 #daily input{padding:2px 4px;width:96px;min-height:24px;font:500 14px var(--mono)}
-.compact #daily td{padding-block:4px}
+.compact #daily td{padding-block:2px}
+@media(min-width:1001px) and (max-width:1650px){
+ .sheetBar .clinicPills{order:-2}
+ .sheetBar .modePills{order:-1}
+ .sheetBar .dateNav{flex:1 0 48%}
+}
 [data-code]{--clinic:#00467d;--tint:#eaf1ff}
 [data-code=SMPT]{--clinic:#1d4ed8;--tint:#dbeafe}
 [data-code=MVyS]{--clinic:#0f766e;--tint:#ccfbf1}
@@ -95,6 +104,9 @@ body[data-view=table_chart] .split{grid-template-columns:repeat(2,minmax(0,1fr))
  body[data-view=table_chart] .split{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:700px){
+ body[data-view=table_chart] .sheetBar .dateNav{grid-column:1/-1;gap:8px}
+ .sheetRange label{display:grid;flex:1;gap:3px}
+ .sheetRange input{width:100%;padding:4px;font-size:12px}
  body[data-view=table_chart] #workspace{padding:12px 12px 86px}
  body[data-view=table_chart] #selectors,.sheetHead h3,.sheetTools,.sheetHead label,.modePills,.sheetBar select[name=filterChannel],.dateNav>button{display:none}
  body[data-view=table_chart] .titleRow{display:grid;gap:8px;margin-bottom:8px;grid-template-columns:minmax(0,1fr)}
@@ -139,11 +151,13 @@ body[data-view=table_chart] .split{grid-template-columns:repeat(2,minmax(0,1fr))
  .sheetHead #sync{font-size:11px;padding:3px 5px;text-align:center}
  .sheetHead #presence{border:0;padding:0;font-size:11px}
  #daily,#daily tbody{display:block}
- #daily tbody tr{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;gap:0;margin:0;border-radius:0;border:none;border-bottom:1px solid var(--line)}
+ #daily tbody tr{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 12px;gap:0;margin:0;border-radius:0;border:none;border-bottom:1px solid var(--line)}
+ .compact #daily tbody tr{padding-block:6px}
  #daily tbody td{display:block;padding:0;border:0;white-space:normal;min-width:0}
  #daily tbody td:before{content:none}
- #daily tbody td:first-child{position:absolute;left:12px;top:12px;z-index:1}
- #daily tbody td:nth-child(2){display:flex;grid-column:1/-1;height:21px;padding-left:62px;gap:4px;margin-bottom:8px;align-items:center}
+ #daily tbody td:first-child{position:absolute;left:12px;top:8px;z-index:1}
+ #daily tbody td:nth-child(2){display:flex;grid-column:1/-1;height:21px;padding-left:62px;gap:4px;margin-bottom:4px;align-items:center}
+ #daily tbody td:nth-child(2) small{margin-left:0}
  #daily tbody tr[data-code=Prosalud] td:nth-child(2){padding-left:73px}
  .expenseName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500}
  .expenseTag{font-size:10px;white-space:nowrap;margin-left:0;padding-inline:4px}

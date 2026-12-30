@@ -10,7 +10,7 @@ const views={
 function action(label,icon,fn,primary=false){
   const b=button(label,fn);
   b.dataset.icon=icon;
-  const compact={"Nueva regla de envío":"Regla","Agregar centro":"Centro","Nuevo gasto recurrente":"Nueva","Invitar usuario":"Invitar","Nueva categoría":"Nueva","Guardar cambios":"Guardar","Exportar bitácora CSV":"CSV","Actualizar registros":"Actualizar"};
+  const compact={"Nueva regla de envío":"Regla","Agregar centro":"Centro","Nuevo gasto recurrente":"Nueva","Nueva categoría":"Nueva","Guardar cambios":"Guardar","Exportar bitácora CSV":"CSV","Actualizar registros":"Actualizar"};
   if(compact[label])b.dataset.short=compact[label];
   if(primary)b.className="primary";
   $("#actions").append(b);return b;
@@ -19,8 +19,7 @@ function timeCL(value){
   return new Date(value).toLocaleString("es-CL",{timeZone:"America/Santiago",hour12:false,
     year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).replaceAll("-","/");
 }
-function teamView(chosen,current){
-  const base="centers/"+chosen.id;
+function teamView(current){
   panel.hidden=false;
   let revision=0;
   function makeTable(title,fields){
@@ -33,12 +32,19 @@ function teamView(chosen,current){
   async function load(){
     const ticket=++revision;
     try{
-      const data=await get(base+"/team");
+      const data=await get("team");
       if(current!==generation||ticket!==revision)return;
-      const members=makeTable("Miembros del equipo · "+chosen.code,["Nombre","Correo","Rol","Estado","Acciones"]);
+      const members=makeTable("Miembros del equipo",["Nombre","Correo","Rol","Estado","Acciones"]);
       for(const user of data.members){
         const row=members.body.insertRow();
-        for(const val of [user.name,user.email,roles[user.role]])row.insertCell().textContent=val;
+        for(const val of [user.name,user.email])row.insertCell().textContent=val;
+        const role=row.insertCell();
+        if(user.role==="mixed"){
+          const detail=node("details");
+          detail.append(node("summary","Roles por clínica"));
+          for(const entry of user.clinic_roles)detail.append(node("div",entry.clinic+" · "+roles[entry.role]));
+          role.append(detail);
+        }else role.textContent=roles[user.role];
         row.insertCell().append(node("span",user.active?"Activo":"Inactivo",user.active?"pill success":"pill"));
         const actions=row.insertCell();
         if(demoMode)actions.textContent="—";
@@ -67,10 +73,10 @@ function teamView(chosen,current){
       const layout=node("div",null,"masterDetail");
       layout.append(members.card,pending.card);
       panel.replaceChildren(viewMetrics([
-        ["Usuarios activos",active.length,chosen.code],
+        ["Usuarios activos",active.length,"Todas las clínicas"],
         ["Invitaciones pendientes",data.invitations.filter(i=>!i.expired).length,"Vigencia de 48 horas"],
-        ["Administradores",active.filter(u=>u.role==="admin").length,"Acceso administrativo"],
-        ["Editores",active.filter(u=>u.role==="editor").length,"Edición de planilla"]
+        ["Administradores",active.filter(u=>u.role==="admin").length,"Administración global"],
+        ["Editores",active.filter(u=>u.role==="editor"||u.clinic_roles?.some(c=>c.role==="editor")).length,"Edición de planilla"]
       ]),layout);
     }catch{
       if(current===generation)panel.textContent="No se pudo consultar el equipo. Comprueba la versión del servidor.";

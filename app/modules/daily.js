@@ -187,7 +187,12 @@ async function daily(data,chosen,base,current){
   }
   let entries=await fetchEntries();
   if(generation!==current)return;
-  const title={day:"Registro diario de gastos",month:"Registro mensual de gastos",year:"Registro anual de gastos"}[sheetMode];
+  if($("#daily")){
+    clearData(false);
+    panel.hidden=false;
+    if($("#notice").textContent.startsWith("No se pudo actualizar la planilla."))$("#notice").textContent="";
+  }
+  const title={day:"Registro diario de gastos",week:"Registro semanal de gastos",month:"Registro mensual de gastos",year:"Registro anual de gastos",range:"Gastos por rango"}[sheetMode];
   $("#heading").textContent=title;
   $("#heading").dataset.short=title.replace(" de gastos","");
   const toolbar=node("div",null,"sheetBar"),day=control(toolbar,"Fecha","day","date",date);
@@ -209,17 +214,36 @@ async function daily(data,chosen,base,current){
   filterOptions();
   const nav=node("div",null,"dateNav"),switcher=node("div",null,"daySwitch");
   function step(n){
-    return sheetIcon(n<0?"chevron_left":"chevron_right",n<0?"Día anterior":"Día siguiente",()=>{
+    const unit={day:"Día",week:"Semana",month:"Mes",year:"Año"}[sheetMode];
+    return sheetIcon(n<0?"chevron_left":"chevron_right",unit+(n<0?" anterior":" siguiente"),()=>{
       const d=new Date(date);
-      if(dailyMode)d.setUTCDate(d.getUTCDate()+n);
+      if(dailyMode||sheetMode==="week")d.setUTCDate(d.getUTCDate()+n*(dailyMode?1:7));
       else{d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n*(sheetMode==="year"?12:1))}
       day.value=d.toISOString().slice(0,10);day.onchange();
     });
   }
   day.setAttribute("aria-label","Fecha");day.parentElement.remove();
-  switcher.append(step(-1),day,step(1));
-  nav.append(switcher,button("Hoy",()=>{day.value=today;day.onchange()}));
-  $("#heading").after(nav);
+  if(sheetMode==="range"){
+    nav.classList.add("sheetRange");
+    const from=control(nav,"Desde","sheet_from","date",start);
+    const until=control(nav,"Hasta","sheet_until","date",end);
+    from.required=until.required=true;
+    from.onchange=until.onchange=event=>{
+      if(!from.value||!until.value)return;
+      if(from.value>until.value){
+        if(event.target===from)until.value=from.value;
+        else from.value=until.value;
+      }
+      sheetUntil=until.value;
+      day.value=from.value;
+      day.onchange();
+    };
+  }else{
+    switcher.append(step(-1),day,step(1));
+    nav.append(switcher,button("Hoy",()=>{day.value=today;day.onchange()}));
+    if(sheetMode==="week")nav.append(node("small",sheetIntervalLabel(start,end),"weekDates"));
+  }
+  toolbar.prepend(nav);
   const writable=profile.centers.filter(c=>["admin","editor"].includes(c.role));
   let modal,form;
   if(!demoMode&&writable.length){
@@ -277,7 +301,7 @@ async function daily(data,chosen,base,current){
   foot.insertCell().colSpan=2;
   for(let i=0;i<5;i++)foot.insertCell();
   const grid=demoMode||chosen.role==="viewer"||!dailyMode?null:installGrid(table,chosen,date,()=>entries);
-  const totalName={day:"Total del día",month:"Total del mes",year:"Total del año"}[sheetMode];
+  const totalName={day:"Total del día",week:"Total de la semana",month:"Total del mes",year:"Total del año",range:"Total del rango"}[sheetMode];
   $("#summary article:last-child span").textContent=totalName;
   $("#summary article:last-child span").dataset.short=totalName.replace(" del "," ");
   const blank=node("div",null,"noRows");

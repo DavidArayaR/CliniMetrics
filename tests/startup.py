@@ -65,6 +65,9 @@ def verify_startup(cfg):
         cur.execute("SELECT user_id,role_id FROM memberships WHERE center_id=%s ORDER BY user_id",(center,))
         assert cur.fetchall()==((1,3),(4,2),(owner,1))
     assert client.post("/api/accept",json=dict(token=token,name="Test",password=password)).is_success
-    team=client.get(f"/api/centers/{center}/team").json()["data"]
+    team=client.get("/api/team").json()["data"]
+    assert len(team["members"])==len({u["id"] for u in team["members"]})
+    mixed=next(u for u in team["members"] if u["id"]==1)
+    assert mixed["role"]=="mixed" and len(mixed["clinic_roles"])==5
     assert any(u["email"]=="new@example.invalid" and u["role"]=="editor" for u in team["members"])
     print("OK: inicio sin CREATE, mantenimiento separado y configuración persistente")

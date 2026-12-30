@@ -1,8 +1,19 @@
-let sheetMode="day";
-const sheetModes={day:"Diaria",month:"Mensual",year:"Anual"};
+let sheetMode="day",sheetUntil="";
+const sheetModes={day:"Diaria",week:"Semanal",month:"Mensual",year:"Anual",range:"Rango"};
+function sheetIntervalLabel(start,end){
+  return [start,end].map(d=>d.split("-").reverse().join("/")).join(" – ");
+}
 const clinicNames={SMPT:"Salud Mental Para Todos",MVyS:"Más Vida y Salud",CMS:"Centro Mentalidad Saludable",Prosalud:"Prosalud"};
 function sheetDates(day){
   if(sheetMode==="day")return [day,day];
+  if(sheetMode==="range")return [day,sheetUntil>=day?sheetUntil:day];
+  if(sheetMode==="week"){
+    const date=new Date(day+"T00:00:00Z");
+    date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
+    const start=date.toISOString().slice(0,10);
+    date.setUTCDate(date.getUTCDate()+6);
+    return [start,date.toISOString().slice(0,10)];
+  }
   if(sheetMode==="year")return [day.slice(0,4)+"-01-01",day.slice(0,4)+"-12-31"];
   const [y,m]=day.split("-").map(Number);
   return [day.slice(0,7)+"-01",new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)];
@@ -44,7 +55,7 @@ function distribution(rows,total,clinics,day){
   const chart=$("#distribution");
   if(!chart)return;
   const head=node("div",null,"panelHeading");
-  const date=sheetMode==="day"?day.split("-").reverse().join("/"):sheetMode==="month"?day.slice(0,7).split("-").reverse().join("/"):day.slice(0,4);
+  const date=sheetMode==="day"?day.split("-").reverse().join("/"):sheetMode==="month"?day.slice(0,7).split("-").reverse().join("/"):sheetMode==="year"?day.slice(0,4):sheetIntervalLabel(...sheetDates(day));
   head.append(node("h3","Distribución por clínica"),node("small",date));
   chart.replaceChildren(head);
   for(const c of clinics){

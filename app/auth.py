@@ -219,22 +219,28 @@ def routes(cfg):
             return ok(dict(id=actor,name=name,email=email,preferences=preferences,global_admin=admin,centers=[
                 dict(id=i,code=c,role=r) for i,c,r in cur]))
 
-    @router.get("/centers/{center}/team")
-    def team(center:int,request:Request):
+    @router.get("/team")
+    def team(request:Request):
         with connect(cfg) as db, db.cursor() as cur:
             actor,_=identity(cur,request)
-            require(cur,actor,center,("admin",))
             admin_centers(cur,actor)
-            cur.execute("""SELECT u.id,u.name,u.email,r.code,u.active FROM memberships m
+            cur.execute("""SELECT u.id,u.name,u.email,r.code,u.active,c.code FROM memberships m
                            JOIN users u ON u.id=m.user_id JOIN roles r ON r.id=m.role_id
-                           WHERE m.center_id=%s ORDER BY u.name,u.id""",(center,))
-            members=[dict(id=i,name=n,email=e,role=r,active=bool(a)) for i,n,e,r,a in cur]
+                           JOIN centers c ON c.id=m.center_id
+                           ORDER BY u.name,u.id,c.sort_order,c.id""")
+            members={}
+            for i,name,email,role,active,clinic in cur:
+                user=members.setdefault(i,dict(id=i,name=name,email=email,role=role,
+                                               active=bool(active),clinic_roles=[]))
+                if user["role"]!=role:
+                    user["role"]="mixed"
+                user["clinic_roles"].append(dict(clinic=clinic,role=role))
             cur.execute("""SELECT i.id,i.email,r.code,i.expires_at,i.expires_at<=UTC_TIMESTAMP()
                            FROM invitations i JOIN roles r ON r.id=i.role_id
                            WHERE i.used_at IS NULL AND i.revoked_at IS NULL ORDER BY i.id DESC""")
             invitations=[dict(id=i,email=e,role=r,expires=t.isoformat()+"Z",expired=bool(expired))
                          for i,e,r,t,expired in cur]
-            return ok(dict(members=members,invitations=invitations))
+            return ok(dict(members=list(members.values()),invitations=invitations))
 
     @router.post("/invitations")
     def invite(payload: Invite,request: Request):

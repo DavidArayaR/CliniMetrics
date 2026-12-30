@@ -1,6 +1,13 @@
 # CliniMetrics — Plan de desarrollo
 
+## 30 de diciembre de 2026 — Filtros y densidad de la planilla
+
+- [x] Vista semanal de lunes a domingo y rango inclusivo Desde/Hasta. Selector de fecha integrado en la barra de filtros. Filas y totales más compactos. La tabla anterior sigue visible mientras se solicitan los datos.
+- [x] Pasaron 23 pruebas unitarias y las pruebas con MariaDB temporal. Se verificaron en navegador la carga lenta, la navegación semanal entre años, los totales de ambos extremos del intervalo y la adaptación a escritorio y móvil.
+
 ## 30 de diciembre de 2026 — Acceso a todas las clínicas
+
+- [x] Equipo e invitaciones globales sin selector de clínica. Cada usuario aparece una vez y se detallan los roles mixtos. Se verificó en escritorio y móvil que «Invitar usuario» se alinea a la izquierda entre el título y el aviso de vigencia.
 
 - [x] Invitación por correo y rol, sin selector de clínicas. Administración global de invitaciones y revocación de acceso en todas las clínicas con cierre de sesiones.
 - [x] Migración 014 para completar las asignaciones de cuentas activas. Conserva los roles actuales y asigna el menor privilegio a las clínicas faltantes y futuras. Las cuentas revocadas permanecen sin acceso.

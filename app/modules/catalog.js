@@ -157,7 +157,7 @@ async function catalogView(data,path,clinics){
   }
 }
 async function moduleView(title,chosen,current){
-  $("#message").textContent="Cargando…";
+  if(!$("#daily"))$("#message").textContent="Cargando…";
   const base="centers/"+chosen.id, path=base+"/catalog";
   try{
     const data=await get(path);
@@ -165,5 +165,11 @@ async function moduleView(title,chosen,current){
     panel.hidden=false;
     if(title==="Planilla de gastos")await daily(data,chosen,base,current);
     else await catalogView(data,path,title==="Clínicas y centros");
-  }catch(e){if(current===generation)$("#message").textContent=e.message}
+  }catch(e){
+    if(current!==generation)return;
+    if($("#daily")){
+      panel.removeAttribute("aria-busy");
+      $("#notice").textContent="No se pudo actualizar la planilla. Se muestran los resultados anteriores. Vuelve a seleccionar el filtro.";
+    }else $("#message").textContent=e.message;
+  }
 }

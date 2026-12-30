@@ -2,7 +2,9 @@
 
 ## Rama de planilla simplificada
 
-Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas diaria, mensual y anual. Un administrador global puede abrir **Integraciones** en el menú lateral para configurar el token, vincular cuentas de WhatsApp y activar la sincronización horaria de Meta.
+Al iniciar sesión se abre la planilla con el filtro de clínicas y las vistas Diaria, Semanal, Mensual, Anual y Rango. Un administrador global puede abrir **Integraciones** en el menú lateral para configurar el token, vincular cuentas de WhatsApp y activar la sincronización horaria de Meta.
+
+**Semanal** muestra de lunes a domingo según la fecha elegida. Las flechas cambian de semana. En **Rango**, selecciona Desde y Hasta. La planilla incluye ambas fechas y actualiza los importes y la distribución por clínica al cambiar la selección. Si inviertes el intervalo, la otra fecha se ajusta a la que acabas de elegir. En esta vista los nuevos gastos y las notas del día corresponden a la fecha Desde.
 
 El menú lateral se contrae a iconos en escritorio y recuerda la elección por usuario en el navegador. En móvil se cierra al elegir una opción, tocar fuera o pulsar Escape. Reúne la planilla, Reportes e Integraciones. Historial de cambios, Categorías, Usuarios e invitaciones y Configuración se habilitan para administradores según la clínica. El historial de una fila se abre desde su detalle. Reportes permite descargar XLSX, PDF y CSV.
 

@@ -79,6 +79,38 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
       }
       await page.click("#themeToggle");
       await capture("sheet-"+width);
+      const mode=async(key,label)=>{
+        if(width<=700)await page.selectOption(".mobileMode",key);
+        else await page.locator(".modePills").getByText(label,{exact:true}).click();
+      };
+      assert.equal(await page.locator("#sheetFilters [name=day]").count(),1);
+      const delayed=async route=>{
+        await page.waitForTimeout(150);
+        await route.continue();
+      };
+      await page.route("**/movements?*day=2026-12-31",delayed);
+      await page.fill("[name=day]","2026-12-31");
+      await page.locator('#module[aria-busy=true] #daily').waitFor();
+      assert.ok(await page.locator("#summary").isVisible());
+      await page.locator('#module:not([aria-busy]) #daily').waitFor();
+      await page.unroute("**/movements?*day=2026-12-31",delayed);
+      await mode("week","Semanal");
+      await page.locator(".weekDates").filter({hasText:"28/12/2026 – 03/01/2027"}).waitFor();
+      await page.getByRole("button",{name:"Semana siguiente"}).click();
+      await page.locator(".weekDates").filter({hasText:"04/01/2027 – 10/01/2027"}).waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await mode("range","Rango");
+      const fromRequest=page.waitForResponse(r=>r.url().includes("start=2026-12-18&end="));
+      await page.fill("[name=sheet_from]","2026-12-18");
+      assert.ok((await fromRequest).ok());
+      await page.locator("#module:not([aria-busy]) #daily").waitFor();
+      const interval=page.waitForResponse(r=>r.url().includes("start=2026-12-18&end=2027-01-08"));
+      await page.fill("[name=sheet_until]","2027-01-08");
+      assert.ok((await interval).ok());
+      await page.locator("#module:not([aria-busy]) #daily").waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await mode("day","Diaria");
+      await page.locator("[name=day]").waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       for(const [name,target] of [["Reportes",".download"],["Historial de pagos","#module [name=received_waba]"],["Historial de cambios","[name=entity]"],["Categorías",".cards article"],["Usuarios e invitaciones","#module table"],["Configuración","[name=smtp_host]"],["Planilla de gastos","#daily"]]){
         if(width<=850)await page.click("#openNav");
@@ -86,6 +118,13 @@ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(url||""))throw Error("Usar el servidor te
         await page.locator("#pages").getByText(name,{exact:true}).click();
         await page.locator(target).first().waitFor({state:"attached"});
         if(name==="Usuarios e invitaciones"){
+          assert.ok(await page.locator("#center").isHidden());
+          await page.locator("#module").getByText("Miembros del equipo",{exact:true}).waitFor();
+          const title=await page.locator("#heading").boundingBox();
+          const invite=await page.locator("#actions button").boundingBox();
+          const note=await page.locator("#message").boundingBox();
+          assert.ok(Math.abs(invite.x-title.x)<1 && invite.y>=title.y+title.height);
+          assert.ok(note.y>=invite.y+invite.height);
           await page.getByRole("button",{name:"Invitar usuario"}).click();
           await page.locator("#invite").getByText("El rol se aplicará a todas las clínicas actuales y futuras.").waitFor();
           assert.equal(await page.locator("#invite [name=centers]").count(),0);

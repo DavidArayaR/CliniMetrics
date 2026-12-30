@@ -67,11 +67,12 @@ body[data-view=mail] #module>.split{grid-template-columns:minmax(0,2fr) minmax(2
 @media(min-width:851px){
  #module .plots{grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-view=category] #module>.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
- #daily th{white-space:normal;font-weight:600}
+ #daily th{white-space:nowrap;font-weight:600;padding:6px 10px}
  #daily th:nth-child(3){width:130px}
- #daily th:nth-child(4){width:95px}
+ #daily th:nth-child(4){width:110px}
  #daily td:nth-child(2){white-space:normal}
- #daily td{height:45px}
+ #daily td{height:35px}
+ .compact #daily td{height:31px}
  .daySwitch input{width:96px;font-size:12px;padding:0 4px}
  .clinicPills button,.modePills button{font-weight:600}
 }
@@ -241,7 +242,6 @@ body[data-view=hub] #module>.cards h3{margin-bottom:12px}
  .daySwitch input{width:84px;min-height:28px;height:28px}
  .daySwitch button{width:26px}
  .clinicPills button{padding-inline:10px}
- #daily tbody tr{padding-top:11px;padding-bottom:11px}
  #daily tbody td:nth-child(n+3):nth-child(-n+5){padding-block:6px}
  .auditToggle,.statToggle{display:flex}
  body[data-view=history] #module form.fields:not(.showFilters){display:none}

@@ -86,10 +86,10 @@ def check_access(cfg,expense):
         assert admin.post(f"/api/invitations/{key}/cancel").status_code==200
         assert accept(token).status_code==400
         key,token=invite(credentials["email"])
-        team_url="/api/centers/1/team"
+        team_url="/api/team"
         team=admin.get(team_url).json()["data"]
         assert team["invitations"][0]["id"]==key and token not in str(team)
-        assert admin.get("/api/centers/2/team").json()["data"]["invitations"][0]["id"]==key
+        assert sum(i["id"]==key for i in team["invitations"])==1
         assert admin.post("/api/invitations",json=dict(email="legacy@example.invalid",role="viewer",centers=[1])).status_code==422
         assert admin.post(f"/api/invitations/{key}/resend").status_code==200
         assert accept(token).status_code==400

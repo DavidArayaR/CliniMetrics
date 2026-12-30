@@ -7,8 +7,8 @@
 <title>Planilla de gastos · CliniMetrics</title>
 <link rel="stylesheet" href="/modules/style.css">
 <link rel="stylesheet" href="/modules/stitch.css?v=5">
-<link rel="stylesheet" href="/modules/sheet.css?v=4">
-<link rel="stylesheet" href="/modules/views.css?v=6">
+<link rel="stylesheet" href="/modules/sheet.css?v=5">
+<link rel="stylesheet" href="/modules/views.css?v=7">
 <link rel="stylesheet" href="/modules/theme.css?v=2">
 
 <style>
@@ -35,6 +35,9 @@ header h1{margin:0 auto 0 0;font-size:18px;color:inherit}
 #sources input,#sources select{max-width:100%;min-width:0}
 #sources [role=status]{overflow-wrap:anywhere}
 body[data-view=table_chart] #actions{grid-template-columns:1fr}
+body[data-view=group] .titleRow{display:block}
+body[data-view=group] #actions{width:fit-content;margin:12px 0 8px}
+body[data-view=group] .titleRow #message{white-space:normal}
 @media(max-width:650px){
 
  header h1{font-size:16px;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -125,8 +128,8 @@ window.addEventListener("load",()=>{
 <section id="module" hidden></section>
 </div></main>
 <dialog id="standardDialog"><form method="dialog"><h2 id="title"></h2><p id="body"></p><div class="row"><button value="cancel">Cerrar</button><button id="confirm" value="ok">Confirmar</button></div></form></dialog>
-<script src="/modules/stitch.js?v=allclinics1"></script>
-<script defer src="/modules/catalog.js?v=6"></script>
+<script src="/modules/stitch.js?v=globalteam1"></script>
+<script defer src="/modules/catalog.js?v=7"></script>
 <script defer src="/modules/sync.js?v=7"></script>
 
 <script defer src="/modules/gmail.js?v=payments2"></script>
@@ -139,8 +142,8 @@ window.addEventListener("load",()=>{
 <script defer src="/modules/grid.js?v=4"></script>
 <script defer src="/modules/overview.js?v=7"></script>
 
-<script defer src="/modules/sheet.js?v=simple5"></script>
-<script defer src="/modules/daily.js?v=simple5"></script>
+<script defer src="/modules/sheet.js?v=dates1"></script>
+<script defer src="/modules/daily.js?v=dates1"></script>
 
 <script>
 const demoMode=false;
@@ -241,13 +244,16 @@ setInterval(async()=>{
   catch{if(refresh===$("#module").refreshAll)$("#notice").textContent="No se pudo actualizar el consolidado."}
   finally{refreshingAll=false}
 },15000);
-function clearData(){
+function clearData(invalidate=true){
+  $("#module").removeAttribute("aria-busy");
+  $("#module").inert=$("#actions").inert=false;
   $("#sheetFilters").replaceChildren();
   $("#sheetFilters").after($("#status"));
   if($("#invites").open)$("#invites").close();
   $("#invites").hidden=true;
 
   $(".titleRow>div").append($("#message"));
+  $(".titleRow").append($("#actions"));
   $(".dateNav")?.remove();
 
   $("#module").refreshSheet=null;
@@ -255,18 +261,23 @@ function clearData(){
   $("#module").dispose?.();$("#module").dispose=null;
   $("#module").refresh=null;$("#module").hidden=true;$("#module").replaceChildren();
   $("#actions").replaceChildren();$("#module").className="";
-  generation++;$("#summary").hidden=true;
+  if(invalidate)generation++;
+  $("#summary").hidden=true;
   for(const node of document.querySelectorAll("article strong"))node.textContent="";
 }
 async function render(){
-  clearData();
-
-  const current=generation;
   const chosen=profile?.centers.find(c=>String(c.id)===activeId);
-  if(!chosen){$("#message").textContent="No tienes centros asignados.";return}
-  $("#permission").textContent=roles[chosen.role];
   const links=Array.from(pages.querySelectorAll("a"));
   const link=links.find(a=>a.hash===location.hash)||links[0];
+  const updating=chosen&&link===links[0]&&$("#daily");
+  if(updating){
+    generation++;
+    $("#module").setAttribute("aria-busy","true");
+    $("#module").inert=$("#actions").inert=true;
+  }else clearData();
+  const current=generation;
+  if(!chosen){$("#message").textContent="No tienes centros asignados.";return}
+  $("#permission").textContent=roles[chosen.role];
   for(const a of links){
     const access=views[a.textContent][2];
     a.hidden=access==="global"?!profile.global_admin:access===true&&chosen.role!=="admin";
@@ -278,10 +289,12 @@ async function render(){
   $("header h1 a").textContent=view==="table_chart"?"Planilla de gastos":name;
   document.title=name+" · CliniMetrics";
   applyScope();
-  $("#scopeBar").hidden=view==="table_chart"||view==="receipt_long";
+  $("#scopeBar").hidden=["table_chart","receipt_long","group"].includes(view);
   month.hidden=!["summarize","category"].includes(view);
-  $("#heading").dataset.short=$("#heading").textContent=heading;
-  $("#message").textContent="";
+  if(!updating){
+    $("#heading").dataset.short=$("#heading").textContent=heading;
+    $("#message").textContent="";
+  }
   $("#status").hidden=view!=="table_chart";
   $("#sync").textContent=pending.size?"Cambios pendientes":"Todos los cambios guardados";
   if(link.hidden){$("#message").textContent="No tienes permiso en esta clínica.";return}
@@ -301,13 +314,14 @@ async function render(){
   });
   if(name==="Historial de cambios")return historyView(chosen,current);
   if(link.textContent==="Usuarios e invitaciones"){
+    $("#message").before($("#actions"));
     $("#message").textContent="El enlace vence en 48 horas y solo se puede utilizar una vez.";
     $("#invites").hidden=false;
     if(!demoMode)action("Invitar usuario","add",()=>{
       $("#inviteStatus").textContent="";
       $("#invites").showModal();
     },true);
-    teamView(chosen,current);
+    teamView(current);
     return;
   }
   return moduleView(name,chosen,current);
@@ -416,7 +430,7 @@ center.onchange=async()=>{
   if(preferredScope||next===activeId)return render();
   if(!profile.centers.some(c=>String(c.id)===next))return;
   activeId=next;
-  clearData();
+  if(!$("#daily"))clearData();
   try{await recover(next)}catch{}
   if(activeId===next){connect();render()}
 };
